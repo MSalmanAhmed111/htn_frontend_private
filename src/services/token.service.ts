@@ -4,6 +4,7 @@ import Cookies from "js-cookie";
 import {cookieAuth,cookieRefresh,cookieUserData,tokenRetries} from "@/lib/constants/cookies";
 import {z} from "zod";
 import {authSchema} from "@/lib/schema/auth.ts";
+import {companySchema} from "@/lib/schema/company.ts";
 type userDataType=z.infer<typeof authSchema>;
 class TokenService {
     getLocalAccessToken = () => {
@@ -23,6 +24,13 @@ class TokenService {
     };
     getUser = (): null | userDataType => {
         const userData = Cookies.get(cookieUserData);
+        if (typeof window !== "undefined" && !!userData) {
+            return JSON.parse(userData);
+        }
+        return null;
+    };
+    getCompany = (): null | z.infer<typeof companySchema> => {
+        const userData = Cookies.get("company");
         if (typeof window !== "undefined" && !!userData) {
             return JSON.parse(userData);
         }

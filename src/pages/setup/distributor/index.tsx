@@ -1,5 +1,5 @@
 import {DataTable} from "@/components/ui/data-table.tsx";
-import {DISTRIBUTOR_COLS} from "@/components/modules/distributor/distributor-columns.tsx";
+import {DISTRIBUTOR_COLS} from "@/components/modules/setup/distributor/distributor-columns.tsx";
 import DashboardLayout from "@/components/layouts/dashboard-layout.tsx";
 
 

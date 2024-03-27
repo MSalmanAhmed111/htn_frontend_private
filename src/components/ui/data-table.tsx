@@ -4,7 +4,6 @@ import {
     ColumnDef,
     flexRender,
     getCoreRowModel,
-    ColumnFiltersState,
     getFilteredRowModel,
     useReactTable,
 } from "@tanstack/react-table"
@@ -29,17 +28,15 @@ export function DataTable<TData, TValue>({
                                              columns,
                                              data,
                                          }: DataTableProps<TData, TValue>) {
-    const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>(
-        []
-    )
+   const [filtering,setFiltering]=useState("");
     const table = useReactTable({
         data,
-        onColumnFiltersChange: setColumnFilters,
+        onGlobalFilterChange: setFiltering,
         getFilteredRowModel: getFilteredRowModel(),
         columns,
         getCoreRowModel: getCoreRowModel(),
         state:{
-            columnFilters,
+            globalFilter:filtering,
         }
     })
 
@@ -48,9 +45,9 @@ export function DataTable<TData, TValue>({
         <div className="flex items-center py-4">
             <Input
                 placeholder="Search..."
-                value={(table.getColumn("name")?.getFilterValue() as string) ?? ""}
+                value={filtering}
                 onChange={(event) =>
-                    table.getColumn("name")?.setFilterValue(event.target.value)
+                    setFiltering(event.target.value)
                 }
                 className="max-w-sm"
             />
@@ -84,7 +81,7 @@ export function DataTable<TData, TValue>({
                                 data-state={row.getIsSelected() && "selected"}
                             >
                                 {row.getVisibleCells().map((cell) => (
-                                    <TableCell className={"border-b border-[#eee]  px-4 py-5 pl-9 dark:border-strokedark xl:pl-11"} key={cell.id}>
+                                    <TableCell className={"border-b border-[#eee] text-zinc-900 font-[500]  px-4 py-5 pl-9 dark:border-strokedark xl:pl-11"} key={cell.id}>
                                         {flexRender(cell.column.columnDef.cell, cell.getContext())}
                                     </TableCell>
                                 ))}

@@ -11,49 +11,37 @@ import {
 import {useForm} from "react-hook-form";
 import {zodResolver} from "@hookform/resolvers/zod";
 import {Input} from "@/components/ui/input";
-
-export const generalProfileFormSchema = z.object({
-    name_id_dist:z.string({
-        required_error: "Distributor Name Is Required",
-    }),
-    area:z.string({
-        required_error: "Area Is Required",
-    }),
-    address:z.string({
-        required_error: "Address Is Required",
-    }),
-    propriter:z.string({
-        required_error: "Propriter Name Is Required",
-    }),
-    telephone:z.number({
-        required_error: "Office Telephone Is Required",
-    }),
-    fax:z.number({
-        required_error: "Fax Number Is Required",
-    }),
-    mobile:z.number({
-        required_error: "Mobile Number Is Required",
-    }),
-    tel_res:z.number({
-        required_error: "Telephone Number Is Required",
-    }),
-    office_email:z.string({
-        required_error: "Email Is Required",
-    }).email({message:"Must Be A Valid Email"}),
-    work_holiday:z.string({
-        required_error: "Weekly Holiday Is Required",
-    }),
-})
+import {generalProfileFormSchema, profileDataApiResponse} from "@/lib/schema/profile.ts";
+import ProfileService from "@/services/profile.service.tsx";
+import DefaultLoader from "@/components/common/loaders/default-loader.tsx";
 
 
-const GeneralInfoForm = () => {
+
+const GeneralInfoForm = ({profile}:{profile:profileDataApiResponse|undefined}) => {
     const form = useForm<z.infer<typeof generalProfileFormSchema>>({
         resolver: zodResolver(generalProfileFormSchema),
+        defaultValues:{
+          name_id_dist: profile?.data[0].DIST_NAME,
+            area:profile?.data[0].AREA||"",
+            address:profile?.data[0].ADDRESS||"",
+            fax:profile?.data[0].FAX_NO||"",
+            comp_code:profile?.data[0].COMP_CODE,
+            propriter: profile?.data[0].NAME_OF_PROPRITER||"",
+            mobile:profile?.data[0].MOBILE||"",
+            telephone:profile?.data[0].TEL_OFFICE||"",
+            office_email:profile?.data[0].OFF_EMAIL||"",
+            tel_res: profile?.data[0].TEL_RES||"",
+            work_holiday:profile?.data[0].WEEKLY_HOLIDAY||"",
+            id:profile?.data[0].PROFILE_ID||"",
+            userID:profile?.data[0].DIST||""
+        }
     })
+    const {useHandleCreateProfile}=ProfileService();
+    const {mutate:handleCreateProfile,isPending:isHandleCreateProfilePending}=useHandleCreateProfile();
 
 
     function onSubmit(data: z.infer<typeof generalProfileFormSchema>) {
-       console.log(data)
+       handleCreateProfile(data);
     }
     return (
         <div className="w-full mx-auto">
@@ -228,7 +216,7 @@ const GeneralInfoForm = () => {
                                             className="flex justify-center rounded bg-primary px-6 py-2 font-medium text-gray hover:bg-opacity-90"
                                             type="submit"
                                         >
-                                            Save & Next
+                                            {isHandleCreateProfilePending?<DefaultLoader/>:"Save & Next"}
                                         </button>
                                     </div>
                                 </form>

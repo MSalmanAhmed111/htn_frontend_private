@@ -3,10 +3,12 @@ import { Navigate, Route, Routes } from "react-router-dom";
 import {ROUTE_PATHS} from "@/lib/constants/route-paths.ts";
 import {UNPROTECTED_ROUTES,DISTRIBUTOR_ROUTES,ADMIN_ROUTES} from "@/lib/constants/routes.tsx";
 import AuthGuard from "./auth-guard";
+import {useUserStore} from "@/store/user.store.ts";
 import tokenService from "@/services/token.service.ts";
 
 export default function AllRoutes() {
-   const isAuthenticated=!!tokenService.getLocalAccessToken();
+    const { isAuthenticated } = useUserStore();
+    const company=tokenService.getCompany();
     return (
         <>
             <Routes>
@@ -17,7 +19,7 @@ export default function AllRoutes() {
                         element={
                             <AuthGuard
                                 isRouteAccessible={!isAuthenticated}
-                                redirectRoute={ROUTE_PATHS.HOME_PAGE}
+                                redirectRoute={company?ROUTE_PATHS.HOME_PAGE:ROUTE_PATHS.COMPANY_SELECT}
                                 component={route.element}
                             />
                         }

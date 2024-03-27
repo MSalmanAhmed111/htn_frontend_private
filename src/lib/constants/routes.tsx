@@ -3,7 +3,12 @@ import DashboardPage from "@/pages/dashboard";
 import { ROUTE_PATHS } from "./route-paths";
 import {LoginPage} from "@/pages/auth/login-page.tsx";
 import ProfilePage from "@/pages/profile";
-import DistributorPage from "@/pages/distributor";
+import DistributorPage from "@/pages/setup/distributor";
+import CompanyPage from "@/pages/company";
+import ProductPage from "@/pages/setup/products";
+import CategoryPage from "@/pages/setup/category";
+import DocumentsPage from "@/pages/order/documents";
+import CompanySelect from "@/pages/auth/company-select.tsx";
 
 type RouteShape = {
     title: string;
@@ -26,14 +31,19 @@ export const DISTRIBUTOR_ROUTES: RouteShape[] = [
         element: <DashboardPage />,
     },
     {
-        title: "Distributor",
-        path: ROUTE_PATHS.DISTRIBUTOR,
-        element: <DistributorPage />,
-    },
-    {
         title: "Profile",
         path: ROUTE_PATHS.USER_PROFILE_PAGE,
         element: <ProfilePage/>,
+    },
+    {
+        title: "Documents Page",
+        path: ROUTE_PATHS.DOWNLOAD_DOCUMENTS,
+        element: <DocumentsPage/>,
+    },
+    {
+        title: "Company Select Page",
+        path: ROUTE_PATHS.COMPANY_SELECT,
+        element: <CompanySelect/>,
     },
 ];
 
@@ -49,8 +59,33 @@ export const ADMIN_ROUTES: RouteShape[] = [
         element: <DistributorPage />,
     },
     {
+        title: "Company",
+        path: ROUTE_PATHS.COMPANY,
+        element: <CompanyPage />,
+    },
+    {
         title: "Profile",
         path: ROUTE_PATHS.USER_PROFILE_PAGE,
         element: <ProfilePage/>,
+    },
+    {
+        title: "Product Page",
+        path: ROUTE_PATHS.PRODUCT,
+        element: <ProductPage/>,
+    },
+    {
+        title: "Category Page",
+        path: ROUTE_PATHS.CATEGORY,
+        element: <CategoryPage/>,
+    },
+    {
+        title: "Documents Page",
+        path: ROUTE_PATHS.DOWNLOAD_DOCUMENTS,
+        element: <DocumentsPage/>,
+    },
+    {
+        title: "Company Select Page",
+        path: ROUTE_PATHS.COMPANY_SELECT,
+        element: <CompanySelect/>,
     },
 ];

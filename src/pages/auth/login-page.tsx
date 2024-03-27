@@ -14,7 +14,7 @@ import {
     FormLabel,
     FormMessage,
 } from "@/components/ui/form"
-import AuthService from "@/services/auth/auth.service";
+import AuthService from "@/services/auth.service.tsx";
 import {loginFormSchema} from "@/lib/schema/auth.ts";
 import {Link} from "react-router-dom";
 export function LoginPage() {
@@ -75,7 +75,7 @@ export function LoginPage() {
                                     render={({ field }) => (
                                         <FormItem>
                                             <FormControl>
-                                                <Input {...field} id="pwd" type="password"/>
+                                                <Input placeholder={"********"} {...field} id="pwd" type="password"/>
                                             </FormControl>
                                             <FormMessage />
                                         </FormItem>

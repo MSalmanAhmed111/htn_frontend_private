@@ -1,0 +1,191 @@
+
+
+import {useMutation, useQuery, useQueryClient} from "@tanstack/react-query";
+import axios from "@/lib/config/axios-instance";
+import {z} from "zod";
+import {
+    bankDetailsSchema,
+    businessTurnoverSchema,
+    fetchAllBusinessTurnoverApiResponse,
+    fetchAllIdentitesApiResponse,
+    fetchAllStaffApiResponse,
+    fetchBankProfileApiResponse,
+    generalProfileFormSchema,
+    identitySchema,
+    profileDataApiResponse, staffDetailsSchema
+} from "@/lib/schema/profile.ts";
+import {toast} from "sonner";
+import {errorType, userPayloadType} from "@/lib/types";
+import {viewError} from "@/lib/helpers";
+const ProfileService = () => {
+    const queryClient=useQueryClient();
+    const useFetchProfileData = (data:userPayloadType) => {
+        function fetchProfile(): Promise<profileDataApiResponse> {
+            return axios.post("/api/distributor/get-profile", data).then((res) => res.data);
+        }
+
+        return useQuery({
+            queryFn: fetchProfile,
+            enabled:!!data.userID&&!!data.userID,
+            queryKey: [`distributor-profile`],
+            retry: 0,
+        });
+    };
+    const useFetchGetBankDetails = (data:userPayloadType) => {
+        function fetchProfile(): Promise<fetchBankProfileApiResponse> {
+            return axios.post("/api/distributor/get-bank", data).then((res) => res.data);
+        }
+
+        return useQuery({
+            queryFn: fetchProfile,
+            queryKey: [`distributor-bank`],
+            enabled:!!data.userID&&!!data.userID,
+            retry: 0,
+        });
+    };
+    const useFetchIdentityDetails = (data:userPayloadType) => {
+        function fetchProfile(): Promise<fetchAllIdentitesApiResponse> {
+            return axios.post("/api/distributor/get-identities", data).then((res) => res.data);
+        }
+
+        return useQuery({
+            queryFn: fetchProfile,
+            enabled:!!data.userID&&!!data.userID,
+            queryKey: [`distributor-identity`],
+            retry: 0,
+        });
+    };
+    const useFetchBusinessTurnoverDetails = (data:userPayloadType) => {
+        function fetchProfile(): Promise<fetchAllBusinessTurnoverApiResponse> {
+            return axios.post("/api/distributor/get-business-turnover-info", data).then((res) => res.data);
+        }
+
+        return useQuery({
+            queryFn: fetchProfile,
+            queryKey: [`distributor-turnover`],
+            enabled:!!data.userID&&!!data.userID,
+            retry: 0,
+        });
+    };
+    const useFetchStaffInfo = (data:userPayloadType) => {
+        function fetchProfile(): Promise<fetchAllStaffApiResponse> {
+            return axios.post("/api/distributor/get-distribution-staff-info", data).then((res) => res.data);
+        }
+
+        return useQuery({
+            queryFn: fetchProfile,
+            queryKey: [`distributor-staff`],
+            retry: 0,
+        });
+    };
+    const useHandleCreateProfile = () => {
+        function handleLogin(data:z.infer<typeof generalProfileFormSchema>): Promise<z.infer<typeof generalProfileFormSchema>> {
+            return axios.post("/api/distributor/save-profile", data).then((res) => res.data);
+        }
+        const onSuccess = async () => {
+            toast.success("Profile Updated Successfully");
+            await queryClient.invalidateQueries({queryKey:["distributor-profile"]})
+        };
+        const onError = (error: errorType) => {
+            toast.error(viewError(error.response.data.statusDescription));
+        };
+
+        return useMutation({
+            mutationFn: handleLogin,
+            onError,
+            onSuccess,
+            retry: 0,
+        });
+    };
+    const useHandleCreateBank = () => {
+        function handleLogin(data:z.infer<typeof bankDetailsSchema>): Promise<z.infer<typeof bankDetailsSchema>> {
+            return axios.post("/api/distributor/save-bank", data).then((res) => res.data);
+        }
+        const onSuccess = async () => {
+            toast.success("Bank Details Updated Successfully");
+            await queryClient.invalidateQueries({queryKey:["distributor-bank"]})
+        };
+        const onError = (error: errorType) => {
+            toast.error(viewError(error.response.data.statusDescription));
+        };
+
+        return useMutation({
+            mutationFn: handleLogin,
+            onError,
+            onSuccess,
+            retry: 0,
+        });
+    };
+
+    const useHandleCreateIdentity = () => {
+        function handleLogin(data:z.infer<typeof identitySchema>): Promise<z.infer<typeof identitySchema>> {
+            return axios.post("/api/distributor/save-identities", data).then((res) => res.data);
+        }
+        const onSuccess = async () => {
+            toast.success("Identity Details Updated Successfully");
+            await queryClient.invalidateQueries({queryKey:["distributor-identity"]})
+        };
+        const onError = (error: errorType) => {
+            toast.error(viewError(error.response.data.statusDescription));
+        };
+
+        return useMutation({
+            mutationFn: handleLogin,
+            onError,
+            onSuccess,
+            retry: 0,
+        });
+    };
+    const useHandleCreateBusinessTurnover = () => {
+        function handleLogin(data:z.infer<typeof businessTurnoverSchema>): Promise<z.infer<typeof businessTurnoverSchema>> {
+            return axios.post("/api/distributor/get-business-turnover-info", data).then((res) => res.data);
+        }
+        const onSuccess = async () => {
+            toast.success("Identity Details Updated Successfully");
+            await queryClient.invalidateQueries({queryKey:["distributor-turnover"]})
+        };
+        const onError = (error: errorType) => {
+            toast.error(viewError(error.response.data.statusDescription));
+        };
+
+        return useMutation({
+            mutationFn: handleLogin,
+            onError,
+            onSuccess,
+            retry: 0,
+        });
+    };
+
+    const useHandleCreateStaff = () => {
+        function handleLogin(data:z.infer<typeof staffDetailsSchema>): Promise<z.infer<typeof staffDetailsSchema>> {
+            return axios.post("/api/distributor/save-distribution-staff-info", data).then((res) => res.data);
+        }
+        const onSuccess = async () => {
+            toast.success("Staff Updated Successfully");
+            await queryClient.invalidateQueries({queryKey:["distributor-staff"]})
+        };
+        const onError = (error: errorType) => {
+            toast.error(viewError(error.response.data.statusDescription));
+        };
+
+        return useMutation({
+            mutationFn: handleLogin,
+            onError,
+            onSuccess,
+            retry: 0,
+        });
+    };
+    return {
+        useFetchProfileData,
+        useHandleCreateProfile,
+        useFetchGetBankDetails,
+        useHandleCreateBank,
+        useFetchIdentityDetails,
+        useHandleCreateIdentity,
+        useFetchBusinessTurnoverDetails,
+        useHandleCreateBusinessTurnover,
+        useFetchStaffInfo,
+        useHandleCreateStaff
+    };
+};
+export default ProfileService;

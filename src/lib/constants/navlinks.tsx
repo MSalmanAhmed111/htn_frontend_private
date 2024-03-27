@@ -1,22 +1,25 @@
 import { RxDashboard } from "react-icons/rx";
+import {USER_ROLES} from "@/lib/enums";
 
 export const ROUTES = [
     {
         title: "Dashboard",
-        route: "/",
+        route: "/dashboard",
         icon: <RxDashboard/>,
+        roles:[USER_ROLES.ADMIN,USER_ROLES.DISTRIBUTOR]
     },
     {
         route: "/setup",
         icon: <RxDashboard/>,
         title: "Setup",
+        roles:[USER_ROLES.ADMIN],
         children: [
             {
                 route: "/setup/company",
                 title: "Company",
             },
             {
-                route: "/setup/product",
+                route: "/setup/products",
                 title: "Product",
             },
             {
@@ -33,6 +36,7 @@ export const ROUTES = [
         route: "/orders",
         icon: <RxDashboard/>,
         title: "Orders",
+        roles:[USER_ROLES.ADMIN,USER_ROLES.DISTRIBUTOR],
         children: [
             {
                 route: "/orders/proposed-orders",
@@ -56,6 +60,7 @@ export const ROUTES = [
         route: "/claim-orders",
         icon: <RxDashboard/>,
         title: "Claim Orders",
+        roles:[USER_ROLES.ADMIN,USER_ROLES.DISTRIBUTOR],
         children: [
             {
                 route: "/claim-orders/claim",
@@ -65,20 +70,13 @@ export const ROUTES = [
                 route: "/claim-orders/imitation",
                 title: "Intimation Of Claims",
             },
-            {
-                route: "/orders/afghanistan-orders",
-                title: "Afghanistan Orders",
-            },
-            {
-                route: "/orders/download-documents",
-                title: "Download Documents",
-            },
         ],
     },
     {
         route: "/general",
         icon: <RxDashboard/>,
         title: "General",
+        roles:[USER_ROLES.ADMIN,USER_ROLES.DISTRIBUTOR],
         children: [
             {
                 route: "/general/profile",
@@ -93,10 +91,12 @@ export const ROUTES = [
     {
         title: "Complains",
         route: "/complains",
+        roles:[USER_ROLES.ADMIN,USER_ROLES.DISTRIBUTOR],
         icon: <RxDashboard/>,
     },
     {
         title: "Replinishment",
+        roles:[USER_ROLES.ADMIN,USER_ROLES.DISTRIBUTOR],
         route: "/replinishment",
         icon: <RxDashboard/>,
     },
