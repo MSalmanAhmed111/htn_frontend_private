@@ -392,3 +392,10 @@ span.flatpickr-weekday,
 [x-cloak] {
   display: none !important;
 }
+
+.vertical-timeline-element-content-arrow{
+  border-right: #b91c1c !important;
+}
+.vertical-timeline-element-date{
+  color:#1c1917 !important;
+}

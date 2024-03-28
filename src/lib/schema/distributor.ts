@@ -10,3 +10,11 @@ export const distributorSchema=z.object({
     ADVANCE_TAX:z.string(),
     USER_ID:z.string()
 })
+
+
+
+export type fetchAllDistributorApiResponse = {
+    data: distributorType[];
+    statusCode: number;
+    statusDescription: string;
+};

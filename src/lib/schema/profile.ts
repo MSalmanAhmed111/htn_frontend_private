@@ -122,23 +122,23 @@ export type fetchAllBusinessTurnoverApiResponse= {
 
 export type  businessTurnover= {
     id: string;
-    sales_2019: number | null;
-    sales_2020: number | null;
-    sales_2021: number | null;
-    sales_2022: number | null;
-    sales_2023: number | null;
-    startup_date: Date;
+    sales:{
+        sale:number;
+        year:number;
+    }[];
+    particulars:string;
+    company_name:string;
+    startup_date: string;
 }
 
 export const businessTurnoverSchema=z.object({
     data:z.array(z.object({
         company_name:z.string(),
         particulars:z.string(),
-        numbers:z.string(),
         startup_date:z.string(),
         sales:z.array(z.object({
-            year:z.string(),
-            sale:z.string(),
+            year:z.number(),
+            sale:z.number(),
         })),
     })),
     userID:z.string(),
@@ -170,3 +170,49 @@ export const staffDetailsSchema=z.object({
     userID:z.string(),
     comp_code:z.string()
 })
+
+
+export const drugLicenseFormSchema=z.object({
+    userID:z.string(),
+    comp_code:z.string(),
+    data:z.object({
+        FORM_NO:z.string(),
+        NATURE_OF_LICENSE:z.string(),
+        FROMS:z.string(),
+        TOS:z.string(),
+        DRUG_LICENSE_NO:z.string(),
+        CONFIRMATION_DATE:z.string(),
+        PROPRIETOR_NAME:z.string(),
+        PROPRIETORS_FATHER_NAME:z.string(),
+        CNIC:z.string(),
+        DIST_ADDRESS:z.string()
+    })
+})
+
+export type licenseType={
+    ID: string;
+    FORM_NO: string | null;
+    NATURE_OF_LICENSE: string | null;
+    DRUG_LICENSE_NO: string | null;
+    FROMS: string | null; // Consider changing this to a Date type if the value is expected to be a valid date string
+    TOS: string | null; // Consider changing this to a Date type if the value is expected to be a valid date string
+    CONFIRMATION_DATE: string | null; // Consider changing this to a Date type if the value is expected to be a valid date string
+    PROPRIETOR_NAME: string | null;
+    DIST_DRUG_LICENSE_ID:string;
+    PROPRIETORS_FATHER_NAME: string | null;
+    CNIC: string | null;
+    DIST_ADDRESS: string | null;
+    STATUS:string|null;
+}
+
+export type fetchAllLicenseApiRes = {
+    data: licenseType[];
+    statusCode: number;
+    statusDescription: string;
+};
+
+export type approveDrugLicenseType={
+    user_type:string;
+    id:string;
+    status:string;
+}

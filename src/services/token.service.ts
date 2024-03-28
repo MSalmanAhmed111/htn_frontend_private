@@ -61,6 +61,8 @@ class TokenService {
         Cookies.remove(cookieAuth);
         Cookies.remove(cookieUserData);
         Cookies.remove(tokenRetries);
+        Cookies.remove("company");
+
     };
 }
 export default new TokenService();

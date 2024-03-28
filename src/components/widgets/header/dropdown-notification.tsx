@@ -1,5 +1,7 @@
-import { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
+import ActivityService from "@/services/activity.service.tsx";
+import Moment from "react-moment";
 
 const DropdownNotification = () => {
   const [dropdownOpen, setDropdownOpen] = useState(false);
@@ -8,6 +10,8 @@ const DropdownNotification = () => {
   const trigger = useRef<any>(null);
   const dropdown = useRef<any>(null);
 
+  const {useFetchActivityLogs}=ActivityService();
+  const {data:activityData}=useFetchActivityLogs();
   useEffect(() => {
     const clickHandler = ({ target }: MouseEvent) => {
       if (!dropdown.current) return;
@@ -71,7 +75,7 @@ const DropdownNotification = () => {
         ref={dropdown}
         onFocus={() => setDropdownOpen(true)}
         onBlur={() => setDropdownOpen(false)}
-        className={`absolute -right-27 mt-2.5 flex h-90 w-75 flex-col rounded-sm border border-stroke bg-white shadow-default dark:border-strokedark dark:bg-boxdark sm:right-0 sm:w-80 ${
+        className={`absolute -right-27 mt-2.5 flex h-90 w-90 flex-col rounded-sm border border-stroke bg-white shadow-default dark:border-strokedark dark:bg-boxdark sm:right-0 sm:w-80 ${
           dropdownOpen === true ? 'block' : 'hidden'
         }`}
       >
@@ -80,69 +84,86 @@ const DropdownNotification = () => {
         </div>
 
         <ul className="flex h-auto flex-col overflow-y-auto">
-          <li>
-            <Link
-              className="flex flex-col gap-2.5 border-t border-stroke px-4.5 py-3 hover:bg-gray-2 dark:border-strokedark dark:hover:bg-meta-4"
-              to="#"
-            >
-              <p className="text-sm">
-                <span className="text-black dark:text-white">
-                  Edit your information in a swipe
-                </span>{' '}
-                Sint occaecat cupidatat non proident, sunt in culpa qui officia
-                deserunt mollit anim.
-              </p>
+          {activityData?.data.map((el,index)=>{
+            return (
+                <React.Fragment key={index}>
+                  {index<=5&&<li>
+                    <Link
+                        className="flex flex-col gap-2.5 border-t border-stroke px-4.5 py-3 hover:bg-gray-2 dark:border-strokedark dark:hover:bg-meta-4"
+                        to="/activity-logs"
+                    >
+                      <p className="text-sm break-all text-zinc-900 dark:text-white">
+                        {el.MESSAGE}
+                      </p>
+                      <Moment date={el.created_at} format={"LL"}/>
+                    </Link>
+                  </li>}
+                </React.Fragment>
+            )
+          })}
+          {/*<li>*/}
+          {/*  <Link*/}
+          {/*      className="flex flex-col gap-2.5 border-t border-stroke px-4.5 py-3 hover:bg-gray-2 dark:border-strokedark dark:hover:bg-meta-4"*/}
+          {/*      to="#"*/}
+          {/*  >*/}
+          {/*    <p className="text-sm">*/}
+          {/*      <span className="text-black dark:text-white">*/}
+          {/*        Edit your information in a swipe*/}
+          {/*      </span>{' '}*/}
+          {/*      Sint occaecat cupidatat non proident, sunt in culpa qui officia*/}
+          {/*      deserunt mollit anim.*/}
+          {/*    </p>*/}
 
-              <p className="text-xs">12 May, 2025</p>
-            </Link>
-          </li>
-          <li>
-            <Link
-              className="flex flex-col gap-2.5 border-t border-stroke px-4.5 py-3 hover:bg-gray-2 dark:border-strokedark dark:hover:bg-meta-4"
-              to="#"
-            >
-              <p className="text-sm">
-                <span className="text-black dark:text-white">
-                  It is a long established fact
-                </span>{' '}
-                that a reader will be distracted by the readable.
-              </p>
+          {/*    <p className="text-xs">12 May, 2025</p>*/}
+          {/*  </Link>*/}
+          {/*</li>*/}
+          {/*<li>*/}
+          {/*  <Link*/}
+          {/*    className="flex flex-col gap-2.5 border-t border-stroke px-4.5 py-3 hover:bg-gray-2 dark:border-strokedark dark:hover:bg-meta-4"*/}
+          {/*    to="#"*/}
+          {/*  >*/}
+          {/*    <p className="text-sm">*/}
+          {/*      <span className="text-black dark:text-white">*/}
+          {/*        It is a long established fact*/}
+          {/*      </span>{' '}*/}
+          {/*      that a reader will be distracted by the readable.*/}
+          {/*    </p>*/}
 
-              <p className="text-xs">24 Feb, 2025</p>
-            </Link>
-          </li>
-          <li>
-            <Link
-              className="flex flex-col gap-2.5 border-t border-stroke px-4.5 py-3 hover:bg-gray-2 dark:border-strokedark dark:hover:bg-meta-4"
-              to="#"
-            >
-              <p className="text-sm">
-                <span className="text-black dark:text-white">
-                  There are many variations
-                </span>{' '}
-                of passages of Lorem Ipsum available, but the majority have
-                suffered
-              </p>
+          {/*    <p className="text-xs">24 Feb, 2025</p>*/}
+          {/*  </Link>*/}
+          {/*</li>*/}
+          {/*<li>*/}
+          {/*  <Link*/}
+          {/*    className="flex flex-col gap-2.5 border-t border-stroke px-4.5 py-3 hover:bg-gray-2 dark:border-strokedark dark:hover:bg-meta-4"*/}
+          {/*    to="#"*/}
+          {/*  >*/}
+          {/*    <p className="text-sm">*/}
+          {/*      <span className="text-black dark:text-white">*/}
+          {/*        There are many variations*/}
+          {/*      </span>{' '}*/}
+          {/*      of passages of Lorem Ipsum available, but the majority have*/}
+          {/*      suffered*/}
+          {/*    </p>*/}
 
-              <p className="text-xs">04 Jan, 2025</p>
-            </Link>
-          </li>
-          <li>
-            <Link
-              className="flex flex-col gap-2.5 border-t border-stroke px-4.5 py-3 hover:bg-gray-2 dark:border-strokedark dark:hover:bg-meta-4"
-              to="#"
-            >
-              <p className="text-sm">
-                <span className="text-black dark:text-white">
-                  There are many variations
-                </span>{' '}
-                of passages of Lorem Ipsum available, but the majority have
-                suffered
-              </p>
+          {/*    <p className="text-xs">04 Jan, 2025</p>*/}
+          {/*  </Link>*/}
+          {/*</li>*/}
+          {/*<li>*/}
+          {/*  <Link*/}
+          {/*    className="flex flex-col gap-2.5 border-t border-stroke px-4.5 py-3 hover:bg-gray-2 dark:border-strokedark dark:hover:bg-meta-4"*/}
+          {/*    to="#"*/}
+          {/*  >*/}
+          {/*    <p className="text-sm">*/}
+          {/*      <span className="text-black dark:text-white">*/}
+          {/*        There are many variations*/}
+          {/*      </span>{' '}*/}
+          {/*      of passages of Lorem Ipsum available, but the majority have*/}
+          {/*      suffered*/}
+          {/*    </p>*/}
 
-              <p className="text-xs">01 Dec, 2024</p>
-            </Link>
-          </li>
+          {/*    <p className="text-xs">01 Dec, 2024</p>*/}
+          {/*  </Link>*/}
+          {/*</li>*/}
         </ul>
       </div>
     </li>

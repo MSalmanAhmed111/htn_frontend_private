@@ -14,6 +14,8 @@ import {Input} from "@/components/ui/input";
 import {generalProfileFormSchema, profileDataApiResponse} from "@/lib/schema/profile.ts";
 import ProfileService from "@/services/profile.service.tsx";
 import DefaultLoader from "@/components/common/loaders/default-loader.tsx";
+import {useProfileStore} from "@/store/profile.store.ts";
+import {useEffect} from "react";
 
 
 
@@ -37,12 +39,19 @@ const GeneralInfoForm = ({profile}:{profile:profileDataApiResponse|undefined}) =
         }
     })
     const {useHandleCreateProfile}=ProfileService();
-    const {mutate:handleCreateProfile,isPending:isHandleCreateProfilePending}=useHandleCreateProfile();
+    const {mutate:handleCreateProfile,isPending:isHandleCreateProfilePending,isSuccess}=useHandleCreateProfile();
 
 
     function onSubmit(data: z.infer<typeof generalProfileFormSchema>) {
        handleCreateProfile(data);
     }
+    const {step,setStep}=useProfileStore();
+    useEffect(() => {
+        if(isSuccess){
+            setStep(step+1);
+        }
+    }, [isSuccess]);
+
     return (
         <div className="w-full mx-auto">
             <div className="max-w-[800px] m-auto gap-8">

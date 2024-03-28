@@ -4,21 +4,25 @@ import { ColumnDef } from "@tanstack/react-table"
 import {identityData} from "@/lib/schema/profile.ts";
 
 
-export const BANK_COLS: ColumnDef<identityData>[] = [
+export const IDENTITY_COLS: ColumnDef<identityData>[] = [
     {
-        accessorKey: "BANK_NAME",
-        header: "Bank Name",
+        accessorKey: "particulars",
+        header: "Particulars",
     },
     {
-        accessorKey: "BRANCH_NAME",
-        header: "Branch Name",
+        accessorKey: "numbers",
+        header: "Identity No.",
     },
     {
-        accessorKey: "city",
-        header: "CITY",
+        accessorKey: "active_from",
+        header: "Active From",
     },
     {
-        accessorKey: "ACCOUNT_NUMBER",
-        header: "Account Number",
+        accessorKey: "valid_till",
+        header: "Valid Till",
+    },
+    {
+        accessorKey: "strn_id",
+        header: "STRN",
     },
 ]

@@ -4,11 +4,14 @@ import DropdownNotification from './dropdown-notification.tsx';
 import DropdownUser from './dropdown-user.tsx';
 import LogoIcon from '/hilton.png';
 import DarkModeSwitcher from './dark-mode-switcher.tsx';
+import {useUserStore} from "@/store/user.store.ts";
+import {USER_ROLES} from "@/lib/enums";
 
 const Header = (props: {
   sidebarOpen: string | boolean | undefined;
   setSidebarOpen: (arg0: boolean) => void;
 }) => {
+  const {userRole}=useUserStore();
   return (
     <header className="sticky top-0 z-999 flex w-full bg-white drop-shadow-1 dark:bg-boxdark dark:drop-shadow-none">
       <div className="flex flex-grow items-center justify-between px-4 py-4 shadow-2 md:px-6 2xl:px-11">
@@ -104,7 +107,7 @@ const Header = (props: {
             {/* <!-- Dark Mode Toggler --> */}
 
             {/* <!-- Notification Menu Area --> */}
-            <DropdownNotification />
+            {userRole===USER_ROLES.ADMIN&&<DropdownNotification />}
             {/* <!-- Notification Menu Area --> */}
 
             {/* <!-- Chat Notification Area --> */}

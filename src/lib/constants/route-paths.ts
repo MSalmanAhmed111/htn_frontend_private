@@ -8,6 +8,10 @@ export const ROUTE_PATHS = {
     PRODUCT:"/setup/products",
     CATEGORY:"/setup/category",
     DOWNLOAD_DOCUMENTS:"/orders/download-documents",
-    COMPANY_SELECT:"/company-select"
-
+    COMPANY_SELECT:"/company-select",
+    PROPOSED_ORDERS:"/orders/proposed-orders",
+    PROPOSED_ORDERS_DETAIL:"/orders/proposed-orders-detail",
+    DRUG_LICENSE:"/general/drug-license",
+    ADD_DRUG_LICENSE:"/general/drug-license/add",
+    LOGS:"/activity-logs"
 } as const;

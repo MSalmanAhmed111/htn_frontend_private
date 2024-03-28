@@ -9,7 +9,6 @@ const CompanyPage=()=>{
     return(
         <DashboardLayout>
                 {companyData&&!isCompanyDataLoading&&<DataTable columns={COMPANY_COLS} data={companyData?.data}/>}
-
         </DashboardLayout>
     )
 }

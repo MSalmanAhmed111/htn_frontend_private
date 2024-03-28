@@ -15,10 +15,11 @@ import {bankDetailsSchema, fetchBankProfileApiResponse} from "@/lib/schema/profi
 import ProfileService from "@/services/profile.service.tsx";
 import {toast} from "sonner";
 import DefaultLoader from "@/components/common/loaders/default-loader.tsx";
-import {useState} from "react";
+import {useEffect, useState} from "react";
 import {DataTable} from "@/components/ui/data-table.tsx";
 import {BANK_COLS} from "@/components/modules/profile/bank/bank-columns.tsx";
 import tokenService from "@/services/token.service.ts";
+import {useProfileStore} from "@/store/profile.store.ts";
 
 
 
@@ -50,29 +51,36 @@ const BankDetailsForm = ({bank}:{bank:fetchBankProfileApiResponse|undefined}) =>
         name: "data"
     });
     const {useHandleCreateBank}=ProfileService();
-    const {mutate:handleCreateBank,isPending:isHandleCreateBankPending}=useHandleCreateBank();
+    const {mutate:handleCreateBank,isPending:isHandleCreateBankPending,isSuccess:isHandleBankAddSuccess}=useHandleCreateBank();
     const banks=form.watch("data");
 
     function onSubmit(data: z.infer<typeof bankDetailsSchema>) {
         handleCreateBank(data);
     }
     const [isEdit,setIsEdit]=useState(false);
+    useEffect(() => {
+        if(isHandleBankAddSuccess){
+            setIsEdit(false);
+        }
+    }, [isHandleBankAddSuccess]);
+
+    const {step,setStep}=useProfileStore();
 
     return (
         <div className="w-full mx-auto">
-            <button
+            {!isEdit && <button
                 className="flex justify-center rounded bg-primary px-6 py-2 font-medium text-gray hover:bg-opacity-90"
                 type="button"
                 onClick={() => setIsEdit(!isEdit)}
             >
-                {isEdit ? "Edit" : "View"}
-            </button>
-            {!isEdit &&bank&& <div className={"max-w-[800px] m-auto"}>
+                Edit Banks
+            </button>}
+            {!isEdit && bank && <div className={"m-auto"}>
                 <DataTable columns={BANK_COLS} data={bank?.data}/>
             </div>}
             {isEdit && <div className="max-w-[800px] m-auto gap-8">
                 <div className="col-span-5 xl:col-span-3">
-                <div
+                    <div
                         className="rounded-sm  border border-stroke bg-white shadow-default dark:border-strokedark dark:bg-boxdark">
                         <div
                             className="flex justify-between items-center w-full border-b border-stroke px-7 py-4 dark:border-strokedark">
@@ -169,12 +177,19 @@ const BankDetailsForm = ({bank}:{bank:fetchBankProfileApiResponse|undefined}) =>
                                         )
                                     })}
 
-                                    <div className="flex justify-end gap-4.5">
+                                    <div className="flex justify-between gap-4.5">
+                                        <button
+                                            className="flex justify-center rounded bg-zinc-900 text-white px-6 py-2 font-medium hover:bg-opacity-90"
+                                            type="button"
+                                            onClick={() => setIsEdit(false)}
+                                        >
+                                            Back To View Mode
+                                        </button>
                                         <button
                                             className="flex justify-center rounded bg-primary px-6 py-2 font-medium text-gray hover:bg-opacity-90"
                                             type="submit"
                                         >
-                                            {isHandleCreateBankPending ? <DefaultLoader/> : "Save & Next"}
+                                            {isHandleCreateBankPending ? <DefaultLoader/> : "Save"}
                                         </button>
                                     </div>
                                 </form>
@@ -183,6 +198,13 @@ const BankDetailsForm = ({bank}:{bank:fetchBankProfileApiResponse|undefined}) =>
                     </div>
                 </div>
             </div>}
+            {!isEdit&&<button
+                onClick={()=>setStep(step+1)}
+                className="flex mt-4 justify-center rounded bg-primary px-6 py-2 font-medium text-gray hover:bg-opacity-90"
+                type="button"
+            >
+                Next
+            </button>}
         </div>
     );
 };

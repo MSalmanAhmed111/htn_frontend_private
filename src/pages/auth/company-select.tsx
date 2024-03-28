@@ -17,7 +17,19 @@ import {
 } from "@/components/ui/form"
 import Cookies from "js-cookie";
 import {useNavigate} from "react-router-dom";
-const COMPANY_ASSETS=["/hilton.png","/hinovex.png","/hinucon.png","/hinucon.png"]
+
+const getAssetByCode=(code:string)=>{
+    switch (code){
+        case "004":
+            return "/hinovex.png"
+        case "005":
+            return "/hinucon.png"
+        case "002":
+            return "/hilton.png"
+        case "006":
+            return "/hinucon.png"
+    }
+}
 
 
 const formSchema = z.object({
@@ -57,12 +69,12 @@ const CompanySelectPage=()=>{
                         <div className={"flex  mt-20 justify-center gap-4 items-center flex-wrap"}>
                             {companyData?.data.map((el, index) => {
                                 return (
-                                    <Card onClick={()=>{
+                                    <Card key={index} onClick={()=>{
                                         field.onChange(el.COMP_CODE)
                                     }} className={`w-[320px] ${el.COMP_CODE===field.value&&"border-2 ring-2 ring-red-700 border-red-700"}`}>
                                         <CardContent className={"p-4"}>
                                             <div className="flex flex-col justify-center items-center">
-                                                <img width={100} height={100} src={COMPANY_ASSETS[index]}/>
+                                                <img width={100} height={100} src={getAssetByCode(el.COMP_CODE)}/>
                                                 <p className="text-2xl mt-4 font-[700]  leading-none">
                                                     {el.COMP_DESC}
                                                 </p>

@@ -15,7 +15,7 @@ const ProductPage=()=>{
   return(
       <DashboardLayout>
           {isProductDataLoading?<LoadingPage/>:<>
-          {productData&&<ProductDataTable columns={PRODUCT_COLS} data={productData?.data}/>}
+        <ProductDataTable columns={PRODUCT_COLS} data={productData?.data||[]}/>
           </>}
       </DashboardLayout>
   )

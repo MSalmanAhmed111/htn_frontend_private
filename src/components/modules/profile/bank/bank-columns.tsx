@@ -14,7 +14,7 @@ export const BANK_COLS: ColumnDef<fetchBankProfile>[] = [
         header: "Branch Name",
     },
     {
-        accessorKey: "city",
+        accessorKey: "CITY",
         header: "CITY",
     },
     {

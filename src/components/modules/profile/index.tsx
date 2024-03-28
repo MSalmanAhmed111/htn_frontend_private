@@ -1,13 +1,13 @@
 import { Stepper} from 'react-form-stepper';
-import {useState} from "react";
 import GeneralInfoForm from "@/components/modules/profile/general-info.tsx";
 import ProfileService from "@/services/profile.service.tsx";
 import LoadingPage from "@/components/common/loaders/loading-page.tsx";
 import BankDetailsForm from "@/components/modules/profile/bank/bank-details.tsx";
 import IdentityDetails from "@/components/modules/profile/identity/identity-details.tsx";
-import BusinessTurnoverForm from "@/components/modules/profile/business-turnover.tsx";
-import StaffDetailsForm from "@/components/modules/profile/staff-details.tsx";
+import BusinessTurnoverForm from "@/components/modules/profile/turnover/business-turnover.tsx";
+import StaffDetailsForm from "@/components/modules/profile/staff/staff-details.tsx";
 import tokenService from "@/services/token.service.ts";
+import {useProfileStore} from "@/store/profile.store.ts";
 
 const steps = [
     { label: 'General Information' },
@@ -21,10 +21,9 @@ const ProfileStepper=()=>{
     const user=tokenService.getUser();
     const payload={
         COMP_CODE:company?.COMP_CODE,
-        userID:user?.data.userID
+        USER_ID:user?.data.userID
     }
-
-    const [ activeStep, setActiveStep ] = useState(0);
+    const {step}=useProfileStore();
     const {useFetchProfileData,useFetchGetBankDetails,useFetchIdentityDetails,useFetchBusinessTurnoverDetails,useFetchStaffInfo}=ProfileService();
     const {data:profileData,isLoading:isProfileDataLoading}=useFetchProfileData(
         payload
@@ -43,7 +42,7 @@ const ProfileStepper=()=>{
     );
     function getSectionComponent() {
 
-        switch(activeStep) {
+        switch(step) {
             case 0: return(
                 <>
                     {isProfileDataLoading&&<LoadingPage/>}
@@ -65,7 +64,7 @@ const ProfileStepper=()=>{
             case 3: return(
                 <>
                     {isTurnoverDataLoading&&<LoadingPage/>}
-                    {!isTurnoverDataLoading&&<BusinessTurnoverForm turnoverData={turnoverData}/>}
+                    {!isTurnoverDataLoading&&<BusinessTurnoverForm turnover={turnoverData}/>}
                 </>
             );
             case 4: return(
@@ -81,15 +80,10 @@ const ProfileStepper=()=>{
         <div>
             <Stepper
                 steps={steps}
-                activeStep={activeStep}/>
+                activeStep={step}/>
             <div style={{padding: '20px'}}>
                 {getSectionComponent()}
-                {(activeStep !== 0 && activeStep !== steps.length - 1)
-                    && <button onClick={() => setActiveStep(activeStep - 1)}>Previous</button>
-                }
-                {activeStep !== steps.length - 1
-                    && <button onClick={() => setActiveStep(activeStep + 1)}>Next</button>
-                }
+
             </div>
         </div>
     )

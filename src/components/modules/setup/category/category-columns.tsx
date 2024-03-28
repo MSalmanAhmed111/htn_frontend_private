@@ -37,9 +37,9 @@ export const CATEGORY_COLS: ColumnDef<categoryType>[] = [
             return(
                 <Dialog>
                     <DialogTrigger  asChild>
-                        <IoEyeOutline className={"text-zinc-900 cursor-pointer"} size={20}/>
+                        <IoEyeOutline className={"text-zinc-900 dark:text-white cursor-pointer"} size={20}/>
                     </DialogTrigger>
-                    <DialogContent className="text-zinc-900 sm:max-w-[425px]">
+                    <DialogContent className="text-zinc-900 dark:text-white sm:max-w-[425px]">
                         <DialogHeader>
                             <DialogTitle>Sub Category List</DialogTitle>
                             <DialogDescription>

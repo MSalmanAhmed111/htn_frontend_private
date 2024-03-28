@@ -23,6 +23,10 @@ import {
     SelectValue,
 } from "@/components/ui/select.tsx"
 import {toast} from "sonner";
+import {useEffect, useState} from "react";
+import {useProfileStore} from "@/store/profile.store.ts";
+import {DataTable} from "@/components/ui/data-table.tsx";
+import {IDENTITY_COLS} from "@/components/modules/profile/identity/identity-columns.tsx";
 
 const IdentityDetailsForm = ({identity}:{identity:fetchAllIdentitesApiResponse|undefined}) => {
     const company=tokenService.getCompany();
@@ -53,14 +57,33 @@ const IdentityDetailsForm = ({identity}:{identity:fetchAllIdentitesApiResponse|u
         name: "data"
     });
     const {useHandleCreateIdentity}=ProfileService();
-    const {mutate:handleCreateIdentity,isPending:isHandleCreateIdentityPending}=useHandleCreateIdentity();
+    const {mutate:handleCreateIdentity,isPending:isHandleCreateIdentityPending,isSuccess:isHandleCreateIdentitySuccess}=useHandleCreateIdentity();
      const data=form.watch("data");
     function onSubmit(data: z.infer<typeof identitySchema>) {
         handleCreateIdentity(data);
     }
+    const [isEdit,setIsEdit]=useState(false);
+    useEffect(() => {
+        if(isHandleCreateIdentitySuccess){
+            setIsEdit(false);
+        }
+    }, [isHandleCreateIdentitySuccess]);
+    const {step,setStep}=useProfileStore();
+
+
     return (
         <div className="w-full mx-auto">
-            <div className="max-w-[800px] m-auto gap-8">
+            {!isEdit && <button
+                className="flex justify-center rounded bg-primary px-6 py-2 font-medium text-gray hover:bg-opacity-90"
+                type="button"
+                onClick={() => setIsEdit(!isEdit)}
+            >
+                Edit Identity
+            </button>}
+            {!isEdit && identity && <div className={"m-auto"}>
+                <DataTable columns={IDENTITY_COLS} data={identity?.data}/>
+            </div>}
+            {isEdit&&<div className="max-w-[800px] m-auto gap-8">
                 <div className="col-span-5 xl:col-span-3">
                     <div
                         className="rounded-sm  border border-stroke bg-white shadow-default dark:border-strokedark dark:bg-boxdark">
@@ -163,12 +186,19 @@ const IdentityDetailsForm = ({identity}:{identity:fetchAllIdentitesApiResponse|u
                                         )
                                     })}
 
-                                    <div className="flex justify-end gap-4.5">
+                                    <div className="flex justify-between gap-4.5">
+                                        <button
+                                            className="flex justify-center rounded bg-zinc-900 text-white px-6 py-2 font-medium hover:bg-opacity-90"
+                                            type="button"
+                                            onClick={() => setIsEdit(false)}
+                                        >
+                                            Back To View Mode
+                                        </button>
                                         <button
                                             className="flex justify-center rounded bg-primary px-6 py-2 font-medium text-gray hover:bg-opacity-90"
                                             type="submit"
                                         >
-                                            {isHandleCreateIdentityPending?<DefaultLoader/>:"Save & Next"}
+                                            {isHandleCreateIdentityPending ? <DefaultLoader/> : "Save & Next"}
                                         </button>
                                     </div>
                                 </form>
@@ -176,7 +206,14 @@ const IdentityDetailsForm = ({identity}:{identity:fetchAllIdentitesApiResponse|u
                         </div>
                     </div>
                 </div>
-            </div>
+            </div>}
+            {!isEdit && <button
+                onClick={() => setStep(step + 1)}
+                className="flex mt-4 justify-center rounded bg-primary px-6 py-2 font-medium text-gray hover:bg-opacity-90"
+                type="button"
+            >
+                Next
+            </button>}
         </div>
     );
 };

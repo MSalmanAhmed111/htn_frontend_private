@@ -36,5 +36,5 @@ export interface DataTableFilterableColumn<TData> {
 
 export type userPayloadType={
     COMP_CODE:string|undefined;
-    userID:string|undefined;
+    USER_ID:string|undefined;
 }

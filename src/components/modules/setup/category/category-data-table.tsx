@@ -92,9 +92,9 @@ export function CategoryDataTable<TData, TValue>({
             />
             <Dialog>
                 <DialogTrigger asChild>
-                    <Button className={"bg-zinc-900 hover:bg-zinc-700 hover:text-white text-white"} variant="outline">Add A Category</Button>
+                    <Button className={"bg-zinc-900 dark:bg-red-700 dark:text-white hover:bg-zinc-700 hover:text-white text-white"} variant="outline">Add A Category</Button>
                 </DialogTrigger>
-                <DialogContent className="!text-zinc-900 sm:max-w-[425px]">
+                <DialogContent className="!text-zinc-900 dark:!text-white sm:max-w-[425px]">
                     <DialogHeader>
                         <DialogTitle>Add A New Category</DialogTitle>
                         <DialogDescription>

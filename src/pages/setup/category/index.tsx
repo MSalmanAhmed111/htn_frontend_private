@@ -10,7 +10,7 @@ const CategoryPage=()=>{
   return(
       <DashboardLayout>
           {isCategoryDataLoading?<LoadingPage/>:<>
-          {categoryData&&<CategoryDataTable columns={CATEGORY_COLS} data={categoryData?.data}/>}
+         <CategoryDataTable columns={CATEGORY_COLS} data={categoryData?.data||[]}/>
           </>}
       </DashboardLayout>
   )

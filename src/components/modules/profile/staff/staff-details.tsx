@@ -1,3 +1,4 @@
+
 "use client";
 import {z} from "zod";
 import {
@@ -7,37 +8,42 @@ import {
     FormItem,
     FormLabel,
     FormMessage,
-} from "@/components/ui/form";
+} from "@/components/ui/form.tsx";
 import {useFieldArray, useForm} from "react-hook-form";
 import {zodResolver} from "@hookform/resolvers/zod";
-import {Input} from "@/components/ui/input";
+import {Input} from "@/components/ui/input.tsx";
 import {
-    businessTurnoverSchema,
-    fetchAllBusinessTurnoverApiResponse,
+    fetchAllStaffApiResponse,
+    staffDetailsSchema
 } from "@/lib/schema/profile.ts";
 import ProfileService from "@/services/profile.service.tsx";
-import {toast} from "sonner";
 import DefaultLoader from "@/components/common/loaders/default-loader.tsx";
+import tokenService from "@/services/token.service.ts";
+import {useEffect, useState} from "react";
+import {DataTable} from "@/components/ui/data-table.tsx";
+import {STAFF_COLS} from "@/components/modules/profile/staff/staff-columns.tsx";
 
 
-const details={
-    COMP_CODE:"002",
-    USER_ID:"pharmalink",
-}
-const BusinessTurnoverForm = ({turnover}:{turnover:fetchAllBusinessTurnoverApiResponse|undefined}) => {
-    const form = useForm<z.infer<typeof businessTurnoverSchema>>({
-        resolver: zodResolver(businessTurnoverSchema),
+const StaffDetailsForm = ({staff}:{staff:fetchAllStaffApiResponse|undefined}) => {
+    const company=tokenService.getCompany();
+    const user=tokenService.getUser();
+    const payload={
+        COMP_CODE:company?.COMP_CODE,
+        userID:user?.data.userID
+    }
+    const form = useForm<z.infer<typeof staffDetailsSchema>>({
+        resolver: zodResolver(staffDetailsSchema),
         defaultValues:{
-            data:turnover?turnover.data.map((el)=>{
+            data:staff?staff.data.map((el)=>{
                 return{
-                    bank_name: el.BANK_NAME,
-                    branch_name: el.BRANCH_NAME,
-                    account_number:el.ACCOUNT_NUMBER,
-                    city:""
+                    contact_no: el.contact_no,
+                    designation: el.designation,
+                    nature_of_job:el.nature_of_job,
+                    name_of_dist_team:""
                 }
-            }):[{bank_name: "",branch_name:"",city:"",account_number:""}],
-            comp_code: details.COMP_CODE,
-            userID: details.USER_ID
+            }):[{contact_no: "",designation:"",name_of_dist_team:"",nature_of_job:""}],
+            comp_code: payload.COMP_CODE,
+            userID: payload.userID
         }
     })
     const {control}=form;
@@ -45,31 +51,42 @@ const BusinessTurnoverForm = ({turnover}:{turnover:fetchAllBusinessTurnoverApiRe
         control,
         name: "data"
     });
-    const {useHandleCreateBusinessTurnover}=ProfileService();
-    const {mutate:handleCreateBank,isPending:isHandleCreateBankPending}=useHandleCreateBusinessTurnover();
-    const banks=form.watch("data");
+    const {useHandleCreateStaff}=ProfileService();
+    const {mutate:handleCreateStaff,isPending:isHandleCreateStaffPending,isSuccess:isHandleCreateStaffSuccess}=useHandleCreateStaff();
 
-    function onSubmit(data: z.infer<typeof businessTurnoverSchema>) {
-        handleCreateBank(data);
+    function onSubmit(data: z.infer<typeof staffDetailsSchema>) {
+        handleCreateStaff(data);
     }
+    const [isEdit,setIsEdit]=useState(false);
+    useEffect(() => {
+        if(isHandleCreateStaffSuccess){
+            setIsEdit(false);
+        }
+    }, [isHandleCreateStaffSuccess]);
+
     return (
         <div className="w-full mx-auto">
-            <div className="max-w-[800px] m-auto gap-8">
+            {!isEdit && <button
+                className="flex justify-center rounded bg-primary px-6 py-2 font-medium text-gray hover:bg-opacity-90"
+                type="button"
+                onClick={() => setIsEdit(!isEdit)}
+            >
+                Edit Staff
+            </button>}
+            {!isEdit && staff && <div className={"m-auto"}>
+                <DataTable columns={STAFF_COLS} data={staff?.data||[]}/>
+            </div>}
+            {isEdit&&<div className="max-w-[800px] m-auto gap-8">
                 <div className="col-span-5 xl:col-span-3">
                     <div
                         className="rounded-sm  border border-stroke bg-white shadow-default dark:border-strokedark dark:bg-boxdark">
                         <div className="flex justify-between items-center w-full border-b border-stroke px-7 py-4 dark:border-strokedark">
                             <h3 className="font-medium text-black dark:text-white">
-                                Business Turnover Details
+                                Bank Details
                             </h3>
                             <button
                                 onClick={()=>{
-                                    if(banks.length<3) {
-                                        append({bank_name: "",branch_name:"",city:"",account_number:""})
-                                    }
-                                    else {
-                                        toast("Max 3 Banks Can Be Added")
-                                    }
+                                    append({contact_no: "",designation:"",name_of_dist_team:"",nature_of_job:""})
                                 }}
                                 className="flex justify-center rounded bg-primary px-6 py-2 font-medium text-gray hover:bg-opacity-90"
                                 type="button"
@@ -83,18 +100,18 @@ const BusinessTurnoverForm = ({turnover}:{turnover:fetchAllBusinessTurnoverApiRe
                                     {fields.map((_, index) => {
                                         return (
                                             <div key={index} className={"w-full"}>
-                                                <h4 className={"text-zinc-900 font-semibold text-lg mb-4"}>Bank # {index+1}</h4>
+                                                <h4 className={"text-zinc-900 font-semibold text-lg mb-4"}>Staff # {index+1}</h4>
                                                 <div className={"w-full grid grid-cols-1 md:grid-cols-2 gap-x-4"}>
                                                     <FormField
                                                         control={form.control}
-                                                        {...form.register(`data.${index}.bank_name`)}
+                                                        {...form.register(`data.${index}.name_of_dist_team`)}
                                                         render={({field}) => (
                                                             <FormItem className={'mb-5.5'}>
-                                                                <FormLabel>Bank Name </FormLabel>
+                                                                <FormLabel>Staff Name </FormLabel>
                                                                 <FormControl>
                                                                     <Input
                                                                         className={'w-full rounded border border-stroke bg-gray px-4.5 py-3 text-black   dark:bg-meta-4 dark:text-white'}
-                                                                        placeholder="Bank Name" {...field} />
+                                                                        placeholder="Staff Name" {...field} />
                                                                 </FormControl>
                                                                 <FormMessage/>
                                                             </FormItem>
@@ -102,14 +119,14 @@ const BusinessTurnoverForm = ({turnover}:{turnover:fetchAllBusinessTurnoverApiRe
                                                     />
                                                     <FormField
                                                         control={form.control}
-                                                        {...form.register(`data.${index}.branch_name`)}
+                                                        {...form.register(`data.${index}.designation`)}
                                                         render={({field}) => (
                                                             <FormItem className={'mb-5.5'}>
-                                                                <FormLabel>Branch Name </FormLabel>
+                                                                <FormLabel>Designation </FormLabel>
                                                                 <FormControl>
                                                                     <Input
                                                                         className={'w-full rounded border border-stroke bg-gray px-4.5 py-3 text-black   dark:bg-meta-4 dark:text-white'}
-                                                                        placeholder="Branch Name" {...field} />
+                                                                        placeholder="Designation" {...field} />
                                                                 </FormControl>
                                                                 <FormMessage/>
                                                             </FormItem>
@@ -117,14 +134,15 @@ const BusinessTurnoverForm = ({turnover}:{turnover:fetchAllBusinessTurnoverApiRe
                                                     />
                                                     <FormField
                                                         control={form.control}
-                                                        {...form.register(`data.${index}.city`)}
+                                                        {...form.register(`data.${index}.contact_no`)}
                                                         render={({field}) => (
                                                             <FormItem className={'mb-5.5'}>
-                                                                <FormLabel>City </FormLabel>
+                                                                <FormLabel>Contact </FormLabel>
                                                                 <FormControl>
                                                                     <Input
+                                                                        type={"number"}
                                                                         className={'w-full rounded border border-stroke bg-gray px-4.5 py-3 text-black   dark:bg-meta-4 dark:text-white'}
-                                                                        placeholder="City" {...field} />
+                                                                        placeholder="Contact" {...field} />
                                                                 </FormControl>
                                                                 <FormMessage/>
                                                             </FormItem>
@@ -133,14 +151,14 @@ const BusinessTurnoverForm = ({turnover}:{turnover:fetchAllBusinessTurnoverApiRe
 
                                                     <FormField
                                                         control={form.control}
-                                                        {...form.register(`data.${index}.account_number`)}
+                                                        {...form.register(`data.${index}.nature_of_job`)}
                                                         render={({field}) => (
                                                             <FormItem className={'mb-5.5'}>
-                                                                <FormLabel>Account Number</FormLabel>
+                                                                <FormLabel>Nature Of Job</FormLabel>
                                                                 <FormControl>
                                                                     <Input type={"text"}
                                                                            className={'w-full rounded border border-stroke bg-gray px-4.5 py-3 text-black dark:bg-meta-4 dark:text-white'}
-                                                                           placeholder="Account Number" {...field} />
+                                                                           placeholder="Nature Of Job" {...field} />
                                                                 </FormControl>
                                                                 <FormMessage/>
                                                             </FormItem>
@@ -152,12 +170,19 @@ const BusinessTurnoverForm = ({turnover}:{turnover:fetchAllBusinessTurnoverApiRe
                                         )
                                     })}
 
-                                    <div className="flex justify-end gap-4.5">
+                                    <div className="flex justify-between gap-4.5">
+                                        <button
+                                            className="flex justify-center rounded bg-zinc-900 text-white px-6 py-2 font-medium hover:bg-opacity-90"
+                                            type="button"
+                                            onClick={() => setIsEdit(false)}
+                                        >
+                                            Back To View Mode
+                                        </button>
                                         <button
                                             className="flex justify-center rounded bg-primary px-6 py-2 font-medium text-gray hover:bg-opacity-90"
                                             type="submit"
                                         >
-                                            {isHandleCreateBankPending?<DefaultLoader/>:"Save & Next"}
+                                            {isHandleCreateStaffPending ? <DefaultLoader/> : "Save & Next"}
                                         </button>
                                     </div>
                                 </form>
@@ -165,10 +190,16 @@ const BusinessTurnoverForm = ({turnover}:{turnover:fetchAllBusinessTurnoverApiRe
                         </div>
                     </div>
                 </div>
-            </div>
+            </div>}
+            {/*{!isEdit && <button*/}
+            {/*    onClick={() => setStep(step + 1)}*/}
+            {/*    className="flex mt-4 justify-center rounded bg-primary px-6 py-2 font-medium text-gray hover:bg-opacity-90"*/}
+            {/*    type="button"*/}
+            {/*>*/}
+            {/*    Next*/}
+            {/*</button>}*/}
         </div>
     );
 };
 
-export default BusinessTurnoverForm;
-
+export default StaffDetailsForm;

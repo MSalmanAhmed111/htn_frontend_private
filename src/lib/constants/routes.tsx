@@ -9,6 +9,11 @@ import ProductPage from "@/pages/setup/products";
 import CategoryPage from "@/pages/setup/category";
 import DocumentsPage from "@/pages/order/documents";
 import CompanySelect from "@/pages/auth/company-select.tsx";
+import ProposedOrders from "@/pages/order/proposed-orders";
+import ProposedOrderDetailsPage from "@/pages/order/proposed-orders/details";
+import AddDrugLicenseForm from "@/pages/drug-license";
+import ViewAllDrugLicense from "@/pages/drug-license/view-all-drug-license.tsx";
+import ActivityLogPage from "@/pages/logs";
 
 type RouteShape = {
     title: string;
@@ -45,6 +50,32 @@ export const DISTRIBUTOR_ROUTES: RouteShape[] = [
         path: ROUTE_PATHS.COMPANY_SELECT,
         element: <CompanySelect/>,
     },
+    {
+        title: "Proposed Orders",
+        path: ROUTE_PATHS.PROPOSED_ORDERS,
+        element: <ProposedOrders/>,
+    },
+    {
+        title: "Proposed Orders Details",
+        path: ROUTE_PATHS.PROPOSED_ORDERS_DETAIL,
+        element: <ProposedOrderDetailsPage/>,
+    },
+    {
+        title: "Drug License",
+        path: ROUTE_PATHS.DRUG_LICENSE,
+        element: <ViewAllDrugLicense/>,
+    },
+    {
+        title: "Add Drug License",
+        path: ROUTE_PATHS.ADD_DRUG_LICENSE,
+        element: <AddDrugLicenseForm/>,
+    },
+    {
+        title: "Logs Page",
+        path: ROUTE_PATHS.LOGS,
+        element: <ActivityLogPage/>,
+    },
+
 ];
 
 export const ADMIN_ROUTES: RouteShape[] = [
@@ -87,5 +118,30 @@ export const ADMIN_ROUTES: RouteShape[] = [
         title: "Company Select Page",
         path: ROUTE_PATHS.COMPANY_SELECT,
         element: <CompanySelect/>,
+    },
+    {
+        title: "Proposed Orders",
+        path: ROUTE_PATHS.PROPOSED_ORDERS,
+        element: <ProposedOrders/>,
+    },
+    {
+        title: "Proposed Orders Details",
+        path: ROUTE_PATHS.PROPOSED_ORDERS_DETAIL,
+        element: <ProposedOrderDetailsPage/>,
+    },
+    {
+        title: "Drug License",
+        path: ROUTE_PATHS.DRUG_LICENSE,
+        element: <ViewAllDrugLicense/>,
+    },
+    {
+        title: "Add Drug License",
+        path: ROUTE_PATHS.ADD_DRUG_LICENSE,
+        element: <AddDrugLicenseForm/>,
+    },
+    {
+        title: "Logs Page",
+        path: ROUTE_PATHS.LOGS,
+        element: <ActivityLogPage/>,
     },
 ];
