@@ -4,6 +4,8 @@ import SidebarLinkGroup from './SidebarLinkGroup';
 import {ROUTES} from "@/lib/constants/navlinks.tsx";
 import TokenService from "@/services/token.service.ts";
 import {USER_ROLES} from "@/lib/enums";
+import {getAssetByCode} from "@/pages/auth/company-select.tsx";
+// import {getAssetByCode} from "@/pages/auth/company-select.tsx";
 
 interface SidebarProps {
   sidebarOpen: boolean;
@@ -67,9 +69,9 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: SidebarProps) => {
       }`}
     >
       {/* <!-- SIDEBAR HEADER --> */}
-      <div className="flex items-center justify-between gap-2 px-6 py-5.5 lg:py-6.5">
-        <NavLink to="/">
-          {/*<img src={Logo} alt="Logo" />*/}
+      <div className="flex justify-center items-center gap-2 px-6 py-5.5 lg:py-6.5">
+        <NavLink to="/company-select">
+          <img className={"bg-white p-2 rounded-md shadow-md  w-[100px] h-[100px]"} src={getAssetByCode(TokenService.getCompany()?.COMP_CODE||"")} alt="Logo" />
         </NavLink>
 
         <button
@@ -98,14 +100,14 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: SidebarProps) => {
 
       <div className="no-scrollbar flex flex-col overflow-y-auto duration-300 ease-linear">
         {/* <!-- sidebar Menu --> */}
-        <nav className="mt-5 py-4 px-4 lg:mt-9 lg:px-6">
+        <nav className=" py-4 px-4 lg:px-6">
           {/* <!-- Menu Group --> */}
           <div>
             <h3 className="mb-4 ml-4 text-sm font-semibold text-bodydark2">
               MENU
             </h3>
 
-            <ul className="mb-6 flex flex-col gap-1.5">
+            <ul className="mb-6  flex flex-col gap-1.5">
               {ROUTES.map((el,index)=>{
                 return(
                     <React.Fragment key={index}>

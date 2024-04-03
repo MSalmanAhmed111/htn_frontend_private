@@ -13,5 +13,17 @@ export const ROUTE_PATHS = {
     PROPOSED_ORDERS_DETAIL:"/orders/proposed-orders-detail",
     DRUG_LICENSE:"/general/drug-license",
     ADD_DRUG_LICENSE:"/general/drug-license/add",
-    LOGS:"/activity-logs"
+    LOGS:"/activity-logs",
+    ADD_COMPLAINT:"/complaints/add-complaints",
+    VIEW_COMPLAINT:"/complaints/view-complaint",
+    ADD_CLAIMS:"/claims/add",
+    VIEW_CLAIMS:"/claims/view",
+    ADD_INTIMATION_CLAIMS:"/intimation-claims/add",
+    VIEW_INTIMATION_CLAIMS:"/intimation-claims/view",
+    PROFILE_VERIFY:"/auth/profile-verify",
+    LICENSE_VERIFY:"/auth/drug-license-verify",
+    PENDING:"/auth/pending",
+    SPECIAL_ORDERS:"/orders/special-orders",
+    SPECIAL_ORDERS_DETAIL:"/orders/special-orders-detail",
+    SPECIAL_ORDERS_ADD:"/orders/special-orders-add",
 } as const;

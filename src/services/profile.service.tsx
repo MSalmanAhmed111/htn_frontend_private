@@ -1,5 +1,3 @@
-
-
 import {useMutation, useQuery, useQueryClient} from "@tanstack/react-query";
 import axios from "@/lib/config/axios-instance";
 import {z} from "zod";
@@ -18,8 +16,10 @@ import {
 import {toast} from "sonner";
 import {errorType, userPayloadType} from "@/lib/types";
 import {viewError} from "@/lib/helpers";
+import {useSearchParams} from "react-router-dom";
 const ProfileService = () => {
     const queryClient=useQueryClient();
+    const [searchParams,setSearchParams]=useSearchParams();
     const useFetchProfileData = (data:userPayloadType) => {
         function fetchProfile(): Promise<profileDataApiResponse> {
             return axios.post("/api/distributor/get-profile", data).then((res) => res.data);
@@ -27,8 +27,8 @@ const ProfileService = () => {
 
         return useQuery({
             queryFn: fetchProfile,
-            enabled:!!data.COMP_CODE&&!!data.USER_ID,
-            queryKey: [`distributor-profile`],
+            enabled:!!data.USER_ID,
+            queryKey: [`distributor-profile`,data.USER_ID],
             retry: 0,
         });
     };
@@ -39,8 +39,8 @@ const ProfileService = () => {
 
         return useQuery({
             queryFn: fetchProfile,
-            queryKey: [`distributor-bank`],
-            enabled:!!data.COMP_CODE&&!!data.USER_ID,
+            queryKey: [`distributor-bank`,data.USER_ID],
+            enabled:!!data.USER_ID,
             retry: 0,
         });
     };
@@ -51,8 +51,8 @@ const ProfileService = () => {
 
         return useQuery({
             queryFn: fetchProfile,
-            enabled:!!data.COMP_CODE&&!!data.USER_ID,
-            queryKey: [`distributor-identity`],
+            enabled:!!data.USER_ID,
+            queryKey: [`distributor-identity`,data.USER_ID],
             retry: 0,
         });
     };
@@ -63,8 +63,8 @@ const ProfileService = () => {
 
         return useQuery({
             queryFn: fetchProfile,
-            queryKey: [`distributor-turnover`],
-            enabled:!!data.COMP_CODE&&!!data.USER_ID,
+            queryKey: [`distributor-turnover`,data.USER_ID],
+            enabled:!!data.USER_ID,
             retry: 0,
         });
     };
@@ -75,7 +75,7 @@ const ProfileService = () => {
 
         return useQuery({
             queryFn: fetchProfile,
-            queryKey: [`distributor-staff`],
+            queryKey: [`distributor-staff`,data.USER_ID],
             retry: 0,
         });
     };
@@ -85,7 +85,7 @@ const ProfileService = () => {
         }
         const onSuccess = async () => {
             toast.success("Profile Updated Successfully");
-            await queryClient.invalidateQueries({queryKey:["distributor-profile"]})
+            // await queryClient.invalidateQueries({queryKey:["distributor-profile"]})
         };
         const onError = (error: errorType) => {
             toast.error(viewError(error.response.data.statusDescription));
@@ -189,16 +189,18 @@ const ProfileService = () => {
         });
     };
     const useHandleAddDrugLicense = () => {
-        function handleLogin(data:z.infer<typeof drugLicenseFormSchema>): Promise<z.infer<typeof drugLicenseFormSchema>> {
+        function handleLogin(data:z.infer<typeof drugLicenseFormSchema>): Promise<fetchAllLicenseApiRes> {
             const mutatedData={
                 ...data,
                 data:[data.data]
             }
             return axios.post("/api/distributor/save-drug-license", mutatedData).then((res) => res.data);
         }
-        const onSuccess = async () => {
+        const onSuccess = async (response:fetchAllLicenseApiRes) => {
             toast.success("Drug License Added Successfully");
             await queryClient.invalidateQueries({queryKey:["drug-license"]})
+            searchParams.set("ID", response.data[0].ID);
+            setSearchParams(searchParams);
         };
         const onError = (error: errorType) => {
             toast.error(viewError(error.response.data.statusDescription));
@@ -218,6 +220,26 @@ const ProfileService = () => {
         }
         const onSuccess = async () => {
             toast.success("Drug License Status Updated Successfully");
+            await queryClient.invalidateQueries({queryKey:["drug-license"]})
+
+        };
+        const onError = (error: errorType) => {
+            toast.error(viewError(error.response.data.statusDescription));
+        };
+
+        return useMutation({
+            mutationFn: handleLogin,
+            onError,
+            onSuccess,
+            retry: 0,
+        });
+    };
+    const useHandleApproveUserProfile = () => {
+        function handleLogin(data:{id:string;status:string;}): Promise<any> {
+            return axios.post("/api/distributor/save_profile_status", data).then((res) => res.data);
+        }
+        const onSuccess = async () => {
+            toast.success("Profile Approved Successfully");
             await queryClient.invalidateQueries({queryKey:["drug-license"]})
         };
         const onError = (error: errorType) => {
@@ -244,7 +266,8 @@ const ProfileService = () => {
         useHandleCreateStaff,
         useFetchDrugLicense,
         useHandleAddDrugLicense,
-        useHandleApproveDrugLicense
+        useHandleApproveDrugLicense,
+        useHandleApproveUserProfile
     };
 };
 export default ProfileService;

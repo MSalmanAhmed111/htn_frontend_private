@@ -133,6 +133,13 @@ module.exports = {
         'title-md2': ['26px', '30px'],
         'title-sm': ['20px', '26px'],
         'title-xsm': ['18px', '24px'],
+        "xs":"10px",
+        "sm":"12px",
+        "base":"14px",
+        "lg":"16px",
+        "xl":"18px",
+        "2xl":"22px"
+
       },
       spacing: {
         4.5: '1.125rem',

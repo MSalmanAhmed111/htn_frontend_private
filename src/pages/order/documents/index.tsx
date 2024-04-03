@@ -27,7 +27,7 @@ const DocumentsPage=()=>{
     const {data:distributorData}=useFetchAllDistributors({
         COMP_CODE:tokenService.getCompany()?.COMP_CODE
     })
-    const [docType]=useState("INVOICE");
+    const [docType,setDocType]=useState("INVOICE");
     const payload={
         COMP_CODE:company?.COMP_CODE,
         DISTCODE:userRole===USER_ROLES.DISTRIBUTOR?user?.data.code:selectedDistributor,
@@ -83,7 +83,7 @@ const DocumentsPage=()=>{
                         </Command>
                     </PopoverContent>
                 </Popover>}
-                <DocumentsDataTable columns={DOCUMENT_COLS} data={documentData?.data||[]}/>
+                <DocumentsDataTable docType={docType} setDocType={setDocType} columns={DOCUMENT_COLS} data={documentData?.data||[]}/>
             </>}
         </DashboardLayout>
     )

@@ -4,6 +4,10 @@ import { ColumnDef } from "@tanstack/react-table"
 import {businessTurnover} from "@/lib/schema/profile.ts";
 
 
+const currentYear = new Date().getFullYear();
+const lastYear = currentYear - 1;
+const twoYearsAgo = currentYear - 2;
+
 export const TURNOVER_COLS: ColumnDef<businessTurnover>[] = [
     {
         accessorKey: "company_name",
@@ -18,8 +22,8 @@ export const TURNOVER_COLS: ColumnDef<businessTurnover>[] = [
         header: "Startup Date",
     },
     {
-        accessorKey: "sales2019",
-        header: "Sales 2019",
+        accessorKey: "currentSales",
+        header: `Sales ${currentYear}`,
         cell: ({row}) => {
             return(
                 <p>{row?.original?.sales[0].sale??0}</p>
@@ -27,8 +31,8 @@ export const TURNOVER_COLS: ColumnDef<businessTurnover>[] = [
         },
     },
     {
-        accessorKey: "sales2020",
-        header: "Sales 2020",
+        accessorKey: "lastYearSales",
+        header: `Sales ${lastYear}`,
         cell: ({row}) => {
             return(
                 <p>{row?.original?.sales[1].sale??0}</p>
@@ -36,8 +40,8 @@ export const TURNOVER_COLS: ColumnDef<businessTurnover>[] = [
         },
     },
     {
-        accessorKey: "sales2021",
-        header: "Sales 2021",
+        accessorKey: "twoYearsAgoSales",
+        header: `Sales ${twoYearsAgo}`,
         cell: ({row}) => {
             return(
                 <p>{row?.original?.sales[2].sale??0}</p>

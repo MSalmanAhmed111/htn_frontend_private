@@ -5,7 +5,7 @@ import {
     flexRender,
     getCoreRowModel,
     getFilteredRowModel,
-    useReactTable, SortingState, getSortedRowModel,
+    useReactTable, SortingState, getSortedRowModel, RowData,
 } from "@tanstack/react-table"
 
 import {
@@ -16,26 +16,47 @@ import {
     TableHeader,
     TableRow,
 } from "@/components/ui/table.tsx"
-import {useState} from "react";
+import React, {useState, useEffect, useRef, useCallback, SetStateAction} from "react";
 import {DataTableViewOptions} from "@/components/common/data-table/data-table-column-toggle.tsx";
+import {orderProductsType} from "@/lib/schema/proposed-order.ts";
 
 interface DataTableProps<TData, TValue> {
     columns: ColumnDef<TData, TValue>[]
     data: TData[]
 }
 
+declare module '@tanstack/react-table' {
+    interface TableMeta<TData extends RowData> {
+        updateData: (rowIndex: number, columnId: string, value: unknown) => void
+    }
+}
 
+function useSkipper() {
+    const shouldSkipRef = useRef(true)
+    const shouldSkip = shouldSkipRef.current
+
+    // Wrap a function with this to skip a pagination reset temporarily
+    const skip = useCallback(() => {
+        shouldSkipRef.current = false
+    }, [])
+
+    useEffect(() => {
+        shouldSkipRef.current = true
+    })
+
+    return [shouldSkip, skip] as const
+}
 
 export function ProposedOrderDetailsDataTable<TData, TValue>({
                                              columns,
                                              data,
-                                         }: DataTableProps<TData, TValue>) {
-    // const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>(
-    //     []
-    // )
+    setData
+                                         }: DataTableProps<TData, TValue>&{setData:React.Dispatch<SetStateAction<orderProductsType[]>>}) {
+
+    // const [orderData,setOrderData]=useState(data);
+    const [autoResetPageIndex, skipAutoResetPageIndex] = useSkipper()
     const [globalFilter,setGlobalFilter]=useState("")
     const [sorting, setSorting] = useState<SortingState>([])
-
     const table = useReactTable({
         data,
         onGlobalFilterChange: setGlobalFilter,
@@ -48,12 +69,32 @@ export function ProposedOrderDetailsDataTable<TData, TValue>({
         defaultColumn:{
             size:5,
             minSize:5,
-            maxSize:50
+            maxSize:40
         },
         state:{
             globalFilter,
             sorting,
         },
+        autoResetPageIndex,
+        meta: {
+            updateData: (rowIndex, columnId, value) => {
+                // Skip page index reset until after next rerender
+                skipAutoResetPageIndex()
+                setData(old =>
+                    old.map((row, index) => {
+                        if (index === rowIndex) {
+                            return {
+                                ...old[rowIndex]!,
+                                [columnId]: value,
+                                DSIT_ORDR_VALUE: `${Math.round(Number(row.MSTR_CRTN)*Number(value)*Number(row.RATE))}`
+                            }
+                        }
+                        return row
+                    })
+                )
+            },
+        },
+        debugTable: true,
     })
     return (
         <div>
@@ -68,7 +109,7 @@ export function ProposedOrderDetailsDataTable<TData, TValue>({
                               key={headerGroup.id}>
                         {headerGroup.headers.map((header) => {
                                 return (
-                                    <TableHead  className={"px-4 py-4 font-medium text-black dark:text-white xl:pl-11"} key={header.id}>
+                                    <TableHead  className={"px-4 py-4 font-medium text-black dark:text-white pl-4 xl:pl-6"} key={header.id}>
                                         {header.isPlaceholder
                                             ? null
                                             : flexRender(
@@ -89,7 +130,7 @@ export function ProposedOrderDetailsDataTable<TData, TValue>({
                                 data-state={row.getIsSelected() && "selected"}
                             >
                                 {row.getVisibleCells().map((cell) => (
-                                    <TableCell  className={" border-b border-[#eee] text-zinc-900 font-[500]  px-4 py-5 pl-9 dark:border-strokedark xl:pl-11"} key={cell.id}>
+                                    <TableCell  className={" border-b border-[#eee] text-zinc-900 font-[500]  px-4 py-5 pl-4 dark:border-strokedark xl:pl-6"} key={cell.id}>
                                         {flexRender(cell.column.columnDef.cell, cell.getContext())}
                                     </TableCell>
                                 ))}
@@ -109,7 +150,7 @@ export function ProposedOrderDetailsDataTable<TData, TValue>({
                               key={footerGroup.id}>
                         {footerGroup.headers.map((header) => {
                             return (
-                                <TableHead className={"px-4 py-4 font-medium text-black dark:text-white xl:pl-11"} key={header.id}>
+                                <TableHead className={"px-4 py-4 font-medium text-black dark:text-white  pl-4 xl:pl-6"} key={header.id}>
                                     {header.isPlaceholder
                                         ? null
                                         : flexRender(

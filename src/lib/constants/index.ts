@@ -1,5 +1,5 @@
 
-export const BASE_URL="https://0d22-202-47-48-116.ngrok-free.app"
+export const BASE_URL="http://localhost:5002"
 
 
 export const MONTHS = [
@@ -16,3 +16,14 @@ export const MONTHS = [
     { name: 'November', number: 11 },
     { name: 'December', number: 12 }
 ];
+
+export function makeid(length:number) {
+    var result           = '';
+    var characters       = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+    var charactersLength = characters.length;
+    for ( var i = 0; i < length; i++ ) {
+        result += characters.charAt(Math.floor(Math.random() *
+            charactersLength));
+    }
+    return result;
+}

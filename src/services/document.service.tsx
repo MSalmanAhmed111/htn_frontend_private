@@ -16,7 +16,7 @@ const DocumentService = () => {
         return useQuery({
             queryFn: fetchProfile,
             enabled:!!data.DISTCODE&&!!data.COMP_CODE&&!!data.DOC_TYPE,
-            queryKey: [`documents`],
+            queryKey: [`documents`,data.DOC_TYPE,data.DISTCODE,data.COMP_CODE],
             retry: 0,
         });
     };

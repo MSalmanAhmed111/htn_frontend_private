@@ -82,6 +82,7 @@ export type fetchBankProfile= {
     BRANCH_NAME: string;
     ID: string;
     BANK_ID: string;
+    CITY:string;
     ACCOUNT_NUMBER: string;
 }
 

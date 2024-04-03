@@ -119,3 +119,64 @@ export type orderProductsPayloadType={
     seq_id:string;
     year:string;
 }
+
+export type saveOrderType={
+    document?:orderProductsType[];
+    comp_code:string;
+    user_id:string;
+    dist_code:string;
+    userType:string;
+    status?:number;
+    year:string;
+    mon:string;
+    seq_id:string;
+}
+
+export type paymentListType={
+    ACTIVE:string;
+    IS_UPLOAD:string;
+    PAY_DESC:string;
+    PAY_ID:string;
+}
+export type fetchAllPaymentListApiResponse={
+    data:paymentListType[];
+}
+
+
+export type proposedOrderPaymentsType = {
+    PAY_ID: string;
+    PAY_NO: null | number;
+    PAY_AMT: string;
+    COMP_CODE: string;
+    DIST: string;
+    YEAR: string;
+    MON: string;
+    SEQ_ID: string;
+    BANK_NAME: null | string;
+};
+
+export type proposedOrderPaymentsApiResponse = {
+    data: proposedOrderPaymentsType[];
+    statusCode: number;
+    statusDescription: string;
+};
+
+
+export type proposedOrderPaymentDetailsType = {
+    DOC_NO: string;
+    DIST: string | null;
+    PAYMENT_MODE: string;
+    AMOUNT: string;
+    BANK_NAME: string | null;
+    DEPOSIT_SLIP: string;
+    DOC_TYPE: string;
+    BANK_ID: string;
+    ID: string;
+    COMP_CODE: string;
+};
+
+export type fetchAllProposedOrderPaymentDetailsApiResponse = {
+    data: proposedOrderPaymentDetailsType[];
+    statusCode: number;
+    statusDescription: string;
+};

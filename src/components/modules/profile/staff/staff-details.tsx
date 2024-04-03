@@ -22,13 +22,18 @@ import tokenService from "@/services/token.service.ts";
 import {useEffect, useState} from "react";
 import {DataTable} from "@/components/ui/data-table.tsx";
 import {STAFF_COLS} from "@/components/modules/profile/staff/staff-columns.tsx";
+import {useUserStore} from "@/store/user.store.ts";
+import {USER_ROLES} from "@/lib/enums";
+import {useLocation, useNavigate} from "react-router-dom";
+import {ROUTE_PATHS} from "@/lib/constants/route-paths.ts";
 
 
 const StaffDetailsForm = ({staff}:{staff:fetchAllStaffApiResponse|undefined}) => {
-    const company=tokenService.getCompany();
+    const {pathname}=useLocation();
+    const navigate=useNavigate();
     const user=tokenService.getUser();
     const payload={
-        COMP_CODE:company?.COMP_CODE,
+        COMP_CODE:"002",
         userID:user?.data.userID
     }
     const form = useForm<z.infer<typeof staffDetailsSchema>>({
@@ -57,16 +62,21 @@ const StaffDetailsForm = ({staff}:{staff:fetchAllStaffApiResponse|undefined}) =>
     function onSubmit(data: z.infer<typeof staffDetailsSchema>) {
         handleCreateStaff(data);
     }
-    const [isEdit,setIsEdit]=useState(false);
+    const [isEdit,setIsEdit]=useState(pathname===ROUTE_PATHS.PROFILE_VERIFY);
     useEffect(() => {
         if(isHandleCreateStaffSuccess){
-            setIsEdit(false);
+            if(pathname===ROUTE_PATHS.PROFILE_VERIFY){
+                navigate(ROUTE_PATHS.LICENSE_VERIFY)
+            }
+            else{
+                setIsEdit(false);
+            }
         }
     }, [isHandleCreateStaffSuccess]);
-
+    const {userRole}=useUserStore();
     return (
         <div className="w-full mx-auto">
-            {!isEdit && <button
+            {!isEdit&&userRole===USER_ROLES.DISTRIBUTOR && <button
                 className="flex justify-center rounded bg-primary px-6 py-2 font-medium text-gray hover:bg-opacity-90"
                 type="button"
                 onClick={() => setIsEdit(!isEdit)}
@@ -171,13 +181,13 @@ const StaffDetailsForm = ({staff}:{staff:fetchAllStaffApiResponse|undefined}) =>
                                     })}
 
                                     <div className="flex justify-between gap-4.5">
-                                        <button
+                                        {pathname!==ROUTE_PATHS.PROFILE_VERIFY&&<button
                                             className="flex justify-center rounded bg-zinc-900 text-white px-6 py-2 font-medium hover:bg-opacity-90"
                                             type="button"
                                             onClick={() => setIsEdit(false)}
                                         >
                                             Back To View Mode
-                                        </button>
+                                        </button>}
                                         <button
                                             className="flex justify-center rounded bg-primary px-6 py-2 font-medium text-gray hover:bg-opacity-90"
                                             type="submit"
@@ -191,13 +201,6 @@ const StaffDetailsForm = ({staff}:{staff:fetchAllStaffApiResponse|undefined}) =>
                     </div>
                 </div>
             </div>}
-            {/*{!isEdit && <button*/}
-            {/*    onClick={() => setStep(step + 1)}*/}
-            {/*    className="flex mt-4 justify-center rounded bg-primary px-6 py-2 font-medium text-gray hover:bg-opacity-90"*/}
-            {/*    type="button"*/}
-            {/*>*/}
-            {/*    Next*/}
-            {/*</button>}*/}
         </div>
     );
 };

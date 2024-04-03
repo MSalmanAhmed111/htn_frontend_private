@@ -12,12 +12,19 @@ import {
     DialogTitle,
     DialogTrigger,
 } from "@/components/ui/dialog.tsx"
+import {
+    Tooltip,
+    TooltipContent,
+    TooltipProvider,
+    TooltipTrigger,
+} from "@/components/ui/tooltip"
 import {Button} from "@/components/ui/button.tsx";
 import {documentType} from "@/lib/schema/documents.ts";
 import DocumentService from "@/services/document.service.tsx";
 import DefaultLoader from "@/components/common/loaders/default-loader.tsx";
 import {useUserStore} from "@/store/user.store.ts";
 import {USER_ROLES} from "@/lib/enums";
+import {Badge} from "@/components/ui/badge.tsx";
 
 export const DOCUMENT_COLS: ColumnDef<documentType>[] = [
     {
@@ -26,6 +33,17 @@ export const DOCUMENT_COLS: ColumnDef<documentType>[] = [
         header: ({ column }) => (
             <DataTableColumnHeader column={column} title="Doc Type" />
         ),
+        cell: ({row}) => {
+            const docType=row.original.DOC_TYPE;
+            return (
+                <>
+                    {docType==="INVOICE"&&<Badge className={"bg-[#0369a1] hover:bg-[#0369a1]/80"}  variant={"success"}>{docType}</Badge>}
+                    {docType==="LEDGER"&&<Badge className={"bg-[#9d174d] hover:bg-[#9d174d]/80"}  variant={"success"}>{docType}</Badge>}
+                    {docType==="DISPATCH"&&<Badge className={"bg-[#3730a3] hover:bg-[#3730a3]/80"}  variant={"success"}>{docType}</Badge>}
+                </>
+
+            )
+        }
     },
     {
         accessorKey: "YEAR",
@@ -51,8 +69,33 @@ export const DOCUMENT_COLS: ColumnDef<documentType>[] = [
         },
     },
     {
+        accessorKey: "STATUS",
+        header:"Status",
+        cell: ({row}) => {
+            const isConfirmed=row.original.IS_CONFIRMED;
+            return (
+                <>
+                    {isConfirmed&&<Badge  variant={"success"}>CONFIRMED</Badge>}
+                    {!isConfirmed&&<Badge variant={"destructive"} >UN CONFIRMED</Badge>}
+                </>
+
+            )
+        }
+    },
+    {
         accessorKey: "actions",
-        header: "Actions",
+        header: () => (
+            <TooltipProvider>
+                <Tooltip>
+                    <TooltipTrigger asChild>
+                        <p>Action</p>
+                    </TooltipTrigger>
+                    <TooltipContent>
+                        <p>You Can Mark Your Document As Viewed And Confirm It</p>
+                    </TooltipContent>
+                </Tooltip>
+            </TooltipProvider>
+        ),
         cell: ({row}) => {
            const isConfirmed=row.original.IS_CONFIRMED;
            const {userRole}=useUserStore();

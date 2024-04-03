@@ -1,5 +1,8 @@
 import { RxDashboard } from "react-icons/rx";
 import {USER_ROLES} from "@/lib/enums";
+import {ROUTE_PATHS} from "@/lib/constants/route-paths.ts";
+import { MdAddShoppingCart } from "react-icons/md";
+
 
 export const ROUTES = [
     {
@@ -34,7 +37,7 @@ export const ROUTES = [
     },
     {
         route: "/orders",
-        icon: <RxDashboard/>,
+        icon: <MdAddShoppingCart/>,
         title: "Orders",
         roles:[USER_ROLES.ADMIN,USER_ROLES.DISTRIBUTOR],
         children: [
@@ -43,7 +46,7 @@ export const ROUTES = [
                 title: "Proposed Orders",
             },
             {
-                route: "/orders/special-orders",
+                route: ROUTE_PATHS.SPECIAL_ORDERS,
                 title: "Special Orders",
             },
             {
@@ -63,11 +66,11 @@ export const ROUTES = [
         roles:[USER_ROLES.ADMIN,USER_ROLES.DISTRIBUTOR],
         children: [
             {
-                route: "/claim-orders/claim",
+                route: ROUTE_PATHS.VIEW_CLAIMS,
                 title: "Claim Orders",
             },
             {
-                route: "/claim-orders/imitation",
+                route: ROUTE_PATHS.VIEW_INTIMATION_CLAIMS,
                 title: "Intimation Of Claims",
             },
         ],
@@ -89,10 +92,16 @@ export const ROUTES = [
         ],
     },
     {
-        title: "Complains",
-        route: "/complains",
-        roles:[USER_ROLES.ADMIN,USER_ROLES.DISTRIBUTOR],
+        route: "/complaints",
         icon: <RxDashboard/>,
+        title: "Complains",
+        roles:[USER_ROLES.ADMIN,USER_ROLES.DISTRIBUTOR],
+        children: [
+            {
+                route: "/complaints/add-complaints",
+                title: "Add Complains",
+            },
+        ],
     },
     {
         title: "Replinishment",

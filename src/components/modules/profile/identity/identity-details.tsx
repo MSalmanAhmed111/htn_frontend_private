@@ -27,12 +27,17 @@ import {useEffect, useState} from "react";
 import {useProfileStore} from "@/store/profile.store.ts";
 import {DataTable} from "@/components/ui/data-table.tsx";
 import {IDENTITY_COLS} from "@/components/modules/profile/identity/identity-columns.tsx";
+import {useUserStore} from "@/store/user.store.ts";
+import {USER_ROLES} from "@/lib/enums";
+import {useLocation} from "react-router-dom";
+import {ROUTE_PATHS} from "@/lib/constants/route-paths.ts";
 
 const IdentityDetailsForm = ({identity}:{identity:fetchAllIdentitesApiResponse|undefined}) => {
-    const company=tokenService.getCompany();
+    const {userRole}=useUserStore();
+    const {pathname}=useLocation();
     const user=tokenService.getUser();
     const payload={
-        COMP_CODE:company?.COMP_CODE,
+        COMP_CODE:"002",
         userID:user?.data.userID
     }
     const form = useForm<z.infer<typeof identitySchema>>({
@@ -62,10 +67,16 @@ const IdentityDetailsForm = ({identity}:{identity:fetchAllIdentitesApiResponse|u
     function onSubmit(data: z.infer<typeof identitySchema>) {
         handleCreateIdentity(data);
     }
-    const [isEdit,setIsEdit]=useState(false);
+    const [isEdit,setIsEdit]=useState(pathname===ROUTE_PATHS.PROFILE_VERIFY);
     useEffect(() => {
         if(isHandleCreateIdentitySuccess){
-            setIsEdit(false);
+            if(pathname===ROUTE_PATHS.PROFILE_VERIFY){
+                setStep(step + 1);
+            }
+            else{
+                setIsEdit(false);
+            }
+
         }
     }, [isHandleCreateIdentitySuccess]);
     const {step,setStep}=useProfileStore();
@@ -73,7 +84,7 @@ const IdentityDetailsForm = ({identity}:{identity:fetchAllIdentitesApiResponse|u
 
     return (
         <div className="w-full mx-auto">
-            {!isEdit && <button
+            {!isEdit &&userRole===USER_ROLES.DISTRIBUTOR&& <button
                 className="flex justify-center rounded bg-primary px-6 py-2 font-medium text-gray hover:bg-opacity-90"
                 type="button"
                 onClick={() => setIsEdit(!isEdit)}
@@ -187,13 +198,13 @@ const IdentityDetailsForm = ({identity}:{identity:fetchAllIdentitesApiResponse|u
                                     })}
 
                                     <div className="flex justify-between gap-4.5">
-                                        <button
+                                        {pathname!==ROUTE_PATHS.PROFILE_VERIFY&&<button
                                             className="flex justify-center rounded bg-zinc-900 text-white px-6 py-2 font-medium hover:bg-opacity-90"
                                             type="button"
                                             onClick={() => setIsEdit(false)}
                                         >
                                             Back To View Mode
-                                        </button>
+                                        </button>}
                                         <button
                                             className="flex justify-center rounded bg-primary px-6 py-2 font-medium text-gray hover:bg-opacity-90"
                                             type="submit"

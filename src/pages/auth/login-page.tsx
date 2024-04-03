@@ -31,9 +31,9 @@ export function LoginPage() {
             <div className="flex  items-center justify-center py-12">
                 <Form {...form}>
                     <form onSubmit={form.handleSubmit(onSubmit)} className="mx-auto  grid gap-6">
-                        <div className="grid gap-2 text-center">
+                        <div className="flex flex-col justify-center items-center gap-2 text-center">
                             {/*<img src={Logo}/>*/}
-                            <h1 className="text-3xl font-bold text-black-2">Login</h1>
+                            <img src={"/hilton-white.png"}/>
                             <p className="text-balance text-muted-foreground">
                                 Enter your email below to login to your account
                             </p>
@@ -99,6 +99,7 @@ export function LoginPage() {
                 </Form>
             </div>
             <div className="hidden bg-muted lg:block">
+                {/*<img width={600} height={600} src={"/pharma-bg.jpg"}/>*/}
                 {/*<Image*/}
                 {/*    src="/placeholder.svg"*/}
                 {/*    alt="Image"*/}

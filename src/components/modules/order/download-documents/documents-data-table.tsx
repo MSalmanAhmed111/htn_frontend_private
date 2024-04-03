@@ -8,7 +8,13 @@ import {
     useReactTable, getPaginationRowModel, SortingState, getSortedRowModel,
 } from "@tanstack/react-table"
 import { Input } from "@/components/ui/input.tsx"
-
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from "@/components/ui/select"
 import {
     Table,
     TableBody,
@@ -17,7 +23,7 @@ import {
     TableHeader,
     TableRow,
 } from "@/components/ui/table.tsx"
-import {useState} from "react";
+import React, {SetStateAction, useState} from "react";
 import {DataTablePagination} from "@/components/common/data-table/data-table-pagination.tsx";
 import {DataTableViewOptions} from "@/components/common/data-table/data-table-column-toggle.tsx";
 
@@ -31,7 +37,10 @@ interface DataTableProps<TData, TValue> {
 export function DocumentsDataTable<TData, TValue>({
                                              columns,
                                              data,
-                                         }: DataTableProps<TData, TValue>) {
+    docType,
+    setDocType
+                                         }: DataTableProps<TData, TValue>&{docType:string;setDocType:React.Dispatch<SetStateAction<string>>
+}) {
     // const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>(
     //     []
     // )
@@ -54,7 +63,7 @@ export function DocumentsDataTable<TData, TValue>({
     })
     return (
         <div>
-        <div className="flex items-center  py-4">
+        <div className="flex gap-2 items-center  py-4">
             <Input
                 placeholder="Search..."
                 value={globalFilter}
@@ -63,6 +72,16 @@ export function DocumentsDataTable<TData, TValue>({
                 }
                 className="max-w-sm"
             />
+            <Select onValueChange={(e)=>setDocType(e)} value={docType}>
+                <SelectTrigger className="w-[180px]">
+                    <SelectValue placeholder="Doc Type" />
+                </SelectTrigger>
+                <SelectContent>
+                    <SelectItem value="INVOICE">INVOICE</SelectItem>
+                    <SelectItem value="LEDGER">LEDGER</SelectItem>
+                    <SelectItem value="DISPATCH">DISPATCH</SelectItem>
+                </SelectContent>
+            </Select>
         </div>
             <div className={"mb-2"}>
                 <DataTableViewOptions table={table}/>

@@ -20,14 +20,18 @@ import {DataTable} from "@/components/ui/data-table.tsx";
 import {BANK_COLS} from "@/components/modules/profile/bank/bank-columns.tsx";
 import tokenService from "@/services/token.service.ts";
 import {useProfileStore} from "@/store/profile.store.ts";
+import {useUserStore} from "@/store/user.store.ts";
+import {USER_ROLES} from "@/lib/enums";
+import {useLocation} from "react-router-dom";
+import {ROUTE_PATHS} from "@/lib/constants/route-paths.ts";
 
 
 
 const BankDetailsForm = ({bank}:{bank:fetchBankProfileApiResponse|undefined}) => {
-    const company=tokenService.getCompany();
+    const {userRole}=useUserStore();
     const user=tokenService.getUser();
     const payload={
-        COMP_CODE:company?.COMP_CODE,
+        COMP_CODE:"002",
         userID:user?.data.userID
     }
     const form = useForm<z.infer<typeof bankDetailsSchema>>({
@@ -38,7 +42,7 @@ const BankDetailsForm = ({bank}:{bank:fetchBankProfileApiResponse|undefined}) =>
                     bank_name: el.BANK_NAME,
                     branch_name: el.BRANCH_NAME,
                     account_number:el.ACCOUNT_NUMBER,
-                    city:""
+                    city:el.CITY||""
                 }
             }):[{bank_name: "",branch_name:"",city:"",account_number:""}],
             comp_code: payload.COMP_CODE,
@@ -57,10 +61,17 @@ const BankDetailsForm = ({bank}:{bank:fetchBankProfileApiResponse|undefined}) =>
     function onSubmit(data: z.infer<typeof bankDetailsSchema>) {
         handleCreateBank(data);
     }
-    const [isEdit,setIsEdit]=useState(false);
+    const {pathname}=useLocation();
+
+    const [isEdit,setIsEdit]=useState(pathname === ROUTE_PATHS.PROFILE_VERIFY);
     useEffect(() => {
         if(isHandleBankAddSuccess){
-            setIsEdit(false);
+            if(pathname===ROUTE_PATHS.PROFILE_VERIFY){
+                setStep(step+1);
+            }
+            else{
+                setIsEdit(false);
+            }
         }
     }, [isHandleBankAddSuccess]);
 
@@ -68,7 +79,7 @@ const BankDetailsForm = ({bank}:{bank:fetchBankProfileApiResponse|undefined}) =>
 
     return (
         <div className="w-full mx-auto">
-            {!isEdit && <button
+            {!isEdit &&userRole===USER_ROLES.DISTRIBUTOR&& <button
                 className="flex justify-center rounded bg-primary px-6 py-2 font-medium text-gray hover:bg-opacity-90"
                 type="button"
                 onClick={() => setIsEdit(!isEdit)}
@@ -78,7 +89,7 @@ const BankDetailsForm = ({bank}:{bank:fetchBankProfileApiResponse|undefined}) =>
             {!isEdit && bank && <div className={"m-auto"}>
                 <DataTable columns={BANK_COLS} data={bank?.data}/>
             </div>}
-            {isEdit && <div className="max-w-[800px] m-auto gap-8">
+            {isEdit &&userRole===USER_ROLES.DISTRIBUTOR&& <div className="max-w-[800px] m-auto gap-8">
                 <div className="col-span-5 xl:col-span-3">
                     <div
                         className="rounded-sm  border border-stroke bg-white shadow-default dark:border-strokedark dark:bg-boxdark">
@@ -87,7 +98,7 @@ const BankDetailsForm = ({bank}:{bank:fetchBankProfileApiResponse|undefined}) =>
                             <h3 className="font-medium text-black dark:text-white">
                                 Bank Details
                             </h3>
-                            <button
+                           <button
                                 onClick={() => {
                                     if (banks.length < 3) {
                                         append({bank_name: "", branch_name: "", city: "", account_number: ""})
@@ -178,13 +189,13 @@ const BankDetailsForm = ({bank}:{bank:fetchBankProfileApiResponse|undefined}) =>
                                     })}
 
                                     <div className="flex justify-between gap-4.5">
-                                        <button
+                                        {pathname!==ROUTE_PATHS.PROFILE_VERIFY&&<button
                                             className="flex justify-center rounded bg-zinc-900 text-white px-6 py-2 font-medium hover:bg-opacity-90"
                                             type="button"
                                             onClick={() => setIsEdit(false)}
                                         >
                                             Back To View Mode
-                                        </button>
+                                        </button>}
                                         <button
                                             className="flex justify-center rounded bg-primary px-6 py-2 font-medium text-gray hover:bg-opacity-90"
                                             type="submit"

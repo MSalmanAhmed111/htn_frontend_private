@@ -18,16 +18,21 @@ import ProfileService from "@/services/profile.service.tsx";
 import DashboardLayout from "@/components/layouts/dashboard-layout.tsx";
 import tokenService from "@/services/token.service.ts";
 import DefaultLoader from "@/components/common/loaders/default-loader.tsx";
-import {useNavigate} from "react-router-dom";
+import {useNavigate, useSearchParams} from "react-router-dom";
 import {ROUTE_PATHS} from "@/lib/constants/route-paths.ts";
+import UploadsService from "@/services/uploads.service.tsx";
 
 export const imageUploadSchema = z.object({
-    patients: z
+    IMAGE: z
         .any()
 
 });
 
 const AddDrugLicenseForm = () => {
+    const {useHandleUploadDoc}=UploadsService();
+    const {mutate:handleUploadDoc,isPending:isUploadDocPending}=useHandleUploadDoc();
+    const [searchParams]=useSearchParams();
+    const ID=searchParams.get("ID");
     const form = useForm<z.infer<typeof drugLicenseFormSchema>>({
         resolver: zodResolver(drugLicenseFormSchema),
         defaultValues:{
@@ -45,7 +50,13 @@ const AddDrugLicenseForm = () => {
         handleSaveLicense(data);
     }
     function onUploadSubmit(data: z.infer<typeof imageUploadSchema>) {
-        console.log(data)
+        const formData=new FormData();
+        formData.append("COMP_CODE","002");
+        formData.append("USER_ID",tokenService.getUser()?.data.userID||"")
+        formData.append("ID",ID||"");
+        formData.append("IMAGE",data.IMAGE[0])
+        formData.append("DOC_TYPE","DRUG LICENSE")
+        handleUploadDoc(formData);
     }
     const navigate=useNavigate();
     return (
@@ -245,15 +256,15 @@ const AddDrugLicenseForm = () => {
                             className="rounded-sm border border-stroke bg-white shadow-default dark:border-strokedark dark:bg-boxdark">
                             <div className="border-b border-stroke px-7 py-4 dark:border-strokedark">
                                 <h3 className="font-medium text-black dark:text-white">
-                                    Add Bulk Patients
+                                   Upload Drug License
                                 </h3>
                             </div>
                             <div className="p-7">
                                 <form onSubmit={bulkUploadForm.handleSubmit(onUploadSubmit)}>
-                                    <BaseDropzone control={bulkUploadForm.control} name={"patients"} multiple={true}
+                                    <BaseDropzone control={bulkUploadForm.control} name={"IMAGE"} multiple={true}
                                                   maxFiles={1}/>
 
-                                    <div className="flex justify-end gap-4.5">
+                                    {ID&&<div className="flex justify-end gap-4.5">
                                         <button
                                             onClick={() => bulkUploadForm.reset()}
                                             className="flex justify-center rounded border border-stroke px-6 py-2 font-medium text-black hover:shadow-1 dark:border-strokedark dark:text-white"
@@ -265,9 +276,9 @@ const AddDrugLicenseForm = () => {
                                             className="flex justify-center rounded bg-primary px-6 py-2 font-medium text-gray hover:bg-opacity-90"
                                             type="submit"
                                         >
-                                            Save
+                                            {isUploadDocPending?<DefaultLoader/>:"Save"}
                                         </button>
-                                    </div>
+                                    </div>}
                                 </form>
                             </div>
                         </div>

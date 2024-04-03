@@ -30,3 +30,26 @@ export const authSchema=z.object({
 })
 
 
+
+
+export type loginApiResponse={
+    statusDescription:string;
+    statusCode:number;
+    data:{
+        code:string;
+        userType:string;
+        userID:string;
+        IS_PROFILE_VERIFIED:boolean;
+        IS_DRUG_LICENSE_VERIFIED:boolean;
+        IS_PROFILE_COMPLETED:boolean;
+        IS_DRUG_LICENSE_COMPLETED:boolean;
+        IS_BANK_DETAILS_ADDED:boolean;
+        IS_SALES_STRUC_ADDED:boolean;
+        IS_DRUG_LICENSE_EXPIRED:boolean;
+        IS_VEHICLES_ADDED:boolean;
+        IS_STAFF_INFO_ADDED:boolean;
+        IS_STRN_DETAILS_ADDED:boolean;
+        IS_BUSINESS_TURNOVER_DETAILS_ADDED:boolean;
+    }
+    token:string;
+}

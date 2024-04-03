@@ -6,10 +6,21 @@ import ChatCard from "@/components/widgets/chat/chat-card.tsx";
 // import MapOne from '../../components/Maps/MapOne';
 import TableOne from "@/components/widgets/tables/table-one.tsx";
 import DashboardLayout from "@/components/layouts/dashboard-layout.tsx";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
+import {useUserStore} from "@/store/user.store.ts";
+import {USER_ROLES} from "@/lib/enums";
+
 const DashboardPage= () => {
+    const {userRole,licenseExpiry}=useUserStore();
     return (
         <DashboardLayout>
-            <div className="grid grid-cols-1 gap-4 md:grid-cols-2 md:gap-6 xl:grid-cols-4 2xl:gap-7.5">
+            {userRole===USER_ROLES.DISTRIBUTOR&&licenseExpiry&&<Alert variant={"destructive"} className={"bg-white"}>
+                <AlertTitle>Drug License Expired!</AlertTitle>
+                <AlertDescription>
+                    You will not be able to proceed with any order
+                </AlertDescription>
+            </Alert>}
+            <div className="mt-2 grid grid-cols-1 gap-4 md:grid-cols-2 md:gap-6 xl:grid-cols-4 2xl:gap-7.5">
                 <CardDataStats title="Total views" total="$3.456K" rate="0.43%" levelUp>
                     <svg
                         className="fill-primary dark:fill-white"

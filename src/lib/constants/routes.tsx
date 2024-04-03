@@ -14,6 +14,17 @@ import ProposedOrderDetailsPage from "@/pages/order/proposed-orders/details";
 import AddDrugLicenseForm from "@/pages/drug-license";
 import ViewAllDrugLicense from "@/pages/drug-license/view-all-drug-license.tsx";
 import ActivityLogPage from "@/pages/logs";
+import AddComplaint from "@/pages/complaint/add-complaint.tsx";
+import ViewAllClaims from "@/pages/claims/view-all-claims.tsx";
+import AddClaimForm from "@/pages/claims/add-claim-form.tsx";
+import AddIntimationClaimForm from "@/pages/intimation-claims/add-intimation-claim-form.tsx";
+import ViewAllIntimationClaims from "@/pages/intimation-claims/view-all-intimation-claims.tsx";
+import ProfileVerifyPage from "@/pages/auth/profile-verify.tsx";
+import DrugLicenseVerify from "@/pages/auth/drug-license-verify.tsx";
+import PendingPage from "@/pages/auth/pending.tsx";
+import SpecialOrders from "@/pages/order/special-orders";
+import SpecialOrderDetailsPage from "@/pages/order/special-orders/details";
+import AddSpecialOrder from "@/pages/order/special-orders/add-special-order.tsx";
 
 type RouteShape = {
     title: string;
@@ -26,6 +37,24 @@ export const UNPROTECTED_ROUTES: RouteShape[] = [
         title: "Login",
         path: ROUTE_PATHS.LOGIN_PAGE,
         element: <LoginPage />,
+    },
+];
+
+export const UNVERIFIED_ROUTES: RouteShape[] = [
+    {
+        title: "Profile Verify",
+        path: ROUTE_PATHS.PROFILE_VERIFY,
+        element: <ProfileVerifyPage />,
+    },
+    {
+        title: "License Verify",
+        path: ROUTE_PATHS.LICENSE_VERIFY,
+        element: <DrugLicenseVerify />,
+    },
+    {
+        title: "Pending",
+        path: ROUTE_PATHS.PENDING,
+        element: <PendingPage />,
     },
 ];
 
@@ -75,7 +104,46 @@ export const DISTRIBUTOR_ROUTES: RouteShape[] = [
         path: ROUTE_PATHS.LOGS,
         element: <ActivityLogPage/>,
     },
-
+    {
+        title: "Add Complaint",
+        path: ROUTE_PATHS.ADD_COMPLAINT,
+        element: <AddComplaint/>,
+    },
+    {
+        title: "View Claims",
+        path: ROUTE_PATHS.VIEW_CLAIMS,
+        element: <ViewAllClaims/>,
+    },
+    {
+        title: "Add Claims",
+        path: ROUTE_PATHS.ADD_CLAIMS,
+        element: <AddClaimForm/>,
+    },
+    {
+        title: "Add Intimation Claims",
+        path: ROUTE_PATHS.ADD_INTIMATION_CLAIMS,
+        element: <AddIntimationClaimForm/>,
+    },
+    {
+        title: "View Intimation Claims",
+        path: ROUTE_PATHS.VIEW_INTIMATION_CLAIMS,
+        element: <ViewAllIntimationClaims/>,
+    },
+    {
+        title: "Special Orders",
+        path: ROUTE_PATHS.SPECIAL_ORDERS,
+        element: <SpecialOrders/>,
+    },
+    {
+        title: "Special Orders Details",
+        path: ROUTE_PATHS.SPECIAL_ORDERS_DETAIL,
+        element: <SpecialOrderDetailsPage/>,
+    },
+    {
+        title: "Special Orders ADD",
+        path: ROUTE_PATHS.SPECIAL_ORDERS_ADD,
+        element: <AddSpecialOrder/>,
+    },
 ];
 
 export const ADMIN_ROUTES: RouteShape[] = [
@@ -143,5 +211,45 @@ export const ADMIN_ROUTES: RouteShape[] = [
         title: "Logs Page",
         path: ROUTE_PATHS.LOGS,
         element: <ActivityLogPage/>,
+    },
+    {
+        title: "Add Complaint",
+        path: ROUTE_PATHS.ADD_COMPLAINT,
+        element: <AddComplaint/>,
+    },
+    {
+        title: "View Claims",
+        path: ROUTE_PATHS.VIEW_CLAIMS,
+        element: <ViewAllClaims/>,
+    },
+    {
+        title: "Add Claims",
+        path: ROUTE_PATHS.ADD_CLAIMS,
+        element: <AddClaimForm/>,
+    },
+    {
+        title: "Add Intimation Claims",
+        path: ROUTE_PATHS.ADD_INTIMATION_CLAIMS,
+        element: <AddIntimationClaimForm/>,
+    },
+    {
+        title: "View Intimation Claims",
+        path: ROUTE_PATHS.VIEW_INTIMATION_CLAIMS,
+        element: <ViewAllIntimationClaims/>,
+    },
+    {
+        title: "Special Orders",
+        path: ROUTE_PATHS.SPECIAL_ORDERS,
+        element: <SpecialOrders/>,
+    },
+    {
+        title: "Special Orders Details",
+        path: ROUTE_PATHS.SPECIAL_ORDERS_DETAIL,
+        element: <SpecialOrderDetailsPage/>,
+    },
+    {
+        title: "Special Orders ADD",
+        path: ROUTE_PATHS.SPECIAL_ORDERS_ADD,
+        element: <AddSpecialOrder/>,
     },
 ];

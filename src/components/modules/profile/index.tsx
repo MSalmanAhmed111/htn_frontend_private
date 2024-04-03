@@ -8,6 +8,16 @@ import BusinessTurnoverForm from "@/components/modules/profile/turnover/business
 import StaffDetailsForm from "@/components/modules/profile/staff/staff-details.tsx";
 import tokenService from "@/services/token.service.ts";
 import {useProfileStore} from "@/store/profile.store.ts";
+import {USER_ROLES} from "@/lib/enums";
+import {Popover, PopoverContent, PopoverTrigger} from "@/components/ui/popover.tsx";
+import {Button} from "@/components/ui/button.tsx";
+import {Check, ChevronsUp} from "lucide-react";
+import {Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList} from "@/components/ui/command.tsx";
+import {cn} from "@/lib/utils.ts";
+import DistributorService from "@/services/distributor.service.tsx";
+import {useState} from "react";
+import {useUserStore} from "@/store/user.store.ts";
+import DefaultLoader from "@/components/common/loaders/default-loader.tsx";
 
 const steps = [
     { label: 'General Information' },
@@ -17,14 +27,21 @@ const steps = [
     { label: 'Staff Info'},
 ];
 const ProfileStepper=()=>{
+    const [selectedDistributor,setSelectedDistributor]=useState("");
     const company=tokenService.getCompany();
+    const [open,setOpen]=useState(false);
+    const {userRole}=useUserStore();
     const user=tokenService.getUser();
+    const {useFetchAllDistributors}=DistributorService();
+    const {data:distributorData}=useFetchAllDistributors({
+        COMP_CODE:company?.COMP_CODE
+    })
     const payload={
-        COMP_CODE:company?.COMP_CODE,
-        USER_ID:user?.data.userID
+        COMP_CODE:"002",
+        USER_ID:userRole===USER_ROLES.DISTRIBUTOR?user?.data.userID:selectedDistributor
     }
     const {step}=useProfileStore();
-    const {useFetchProfileData,useFetchGetBankDetails,useFetchIdentityDetails,useFetchBusinessTurnoverDetails,useFetchStaffInfo}=ProfileService();
+    const {useHandleApproveUserProfile,useFetchProfileData,useFetchGetBankDetails,useFetchIdentityDetails,useFetchBusinessTurnoverDetails,useFetchStaffInfo}=ProfileService();
     const {data:profileData,isLoading:isProfileDataLoading}=useFetchProfileData(
         payload
     );
@@ -40,6 +57,7 @@ const ProfileStepper=()=>{
     const {data:staffData,isLoading:isStaffDataLoading}=useFetchStaffInfo(
         payload
     );
+    const {mutate:approveProfile,isPending:isApproveProfilePending}=useHandleApproveUserProfile();
     function getSectionComponent() {
 
         switch(step) {
@@ -78,6 +96,55 @@ const ProfileStepper=()=>{
     }
     return (
         <div>
+            <div className={"flex gap-4 justify-center items-center "}>
+                {userRole===USER_ROLES.ADMIN&&distributorData&&distributorData.data&&<Popover open={open} onOpenChange={setOpen}>
+                    <PopoverTrigger asChild>
+                        <Button
+                            variant="outline"
+                            role="combobox"
+                            aria-expanded={open}
+                            className=" justify-between"
+                        >
+                            {selectedDistributor
+                                ? distributorData?.data.find((el) => el.USER_ID === selectedDistributor)?.NAME
+                                : "Select Distributor..."}
+                            <ChevronsUp className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                        </Button>
+                    </PopoverTrigger>
+                    <PopoverContent className="w-[200px] p-0">
+                        <Command>
+                            <CommandList>
+                                <CommandInput placeholder="Search distributor..." />
+                                <CommandEmpty>No Distributors found.</CommandEmpty>
+                                <CommandGroup>
+                                    {distributorData?.data.map((el) => (
+                                        <CommandItem
+                                            key={el.CODE}
+                                            value={el.USER_ID}
+                                            onSelect={(currentValue) => {
+                                                const dist=distributorData?.data.find((el)=>el.USER_ID===currentValue)?.USER_ID
+                                                setSelectedDistributor(currentValue === selectedDistributor ? "" : dist||"")
+                                                setOpen(false)
+                                            }}
+                                        >
+                                            <Check
+                                                className={cn(
+                                                    "mr-2 h-4 w-4",
+                                                    selectedDistributor === el.USER_ID ? "opacity-100" : "opacity-0"
+                                                )}
+                                            />
+                                            {el.NAME}
+                                        </CommandItem>
+                                    ))}
+                                </CommandGroup>
+                            </CommandList>
+                        </Command>
+                    </PopoverContent>
+                </Popover>}
+                {userRole===USER_ROLES.ADMIN&&profileData&&<Button onClick={()=>approveProfile({id:profileData?.data[0].PROFILE_ID||"",status:"1"})} className={"text-white"}>
+                    {isApproveProfilePending?<DefaultLoader/>:"Approve Profile"}
+                </Button>}
+            </div>
             <Stepper
                 steps={steps}
                 activeStep={step}/>

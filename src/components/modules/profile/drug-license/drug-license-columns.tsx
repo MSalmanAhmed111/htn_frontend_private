@@ -11,13 +11,14 @@ import {
     DialogTitle,
     DialogTrigger
 } from "@/components/ui/dialog.tsx";
-import {IoEyeOutline} from "react-icons/io5";
 import {Button} from "@/components/ui/button.tsx";
 import {useUserStore} from "@/store/user.store.ts";
 import ProfileService from "@/services/profile.service.tsx";
 import DefaultLoader from "@/components/common/loaders/default-loader.tsx";
 import {USER_ROLES} from "@/lib/enums";
 import {Badge} from "@/components/ui/badge.tsx";
+import {CheckIcon} from "lucide-react";
+import {CircleXIcon} from "lucide-react";
 
 export const DRUG_COLS: ColumnDef<licenseType>[] = [
     {
@@ -47,6 +48,23 @@ export const DRUG_COLS: ColumnDef<licenseType>[] = [
         header: ({ column }) => (
             <DataTableColumnHeader column={column} title="Validity From" />
         ),
+        cell: ({row}) => {
+            return (
+               <p>{row.original.FROMS?.split("T")[0]}</p>
+            )
+        }
+    },
+    {
+        accessorKey: "TOS",
+        enableColumnFilter:true,
+        header: ({ column }) => (
+            <DataTableColumnHeader column={column} title="Validity To" />
+        ),
+        cell: ({row}) => {
+            return (
+                <p>{row.original.TOS?.split("T")[0]}</p>
+            )
+        }
     },
     {
         accessorKey: "STATUS",
@@ -72,10 +90,10 @@ export const DRUG_COLS: ColumnDef<licenseType>[] = [
             const {mutate,isPending}=useHandleApproveDrugLicense();
             return (
                 <>
-                    {row.original.STATUS===null&&userRole===USER_ROLES.ADMIN&&<div className={"flex gap-4"}>
+                    {userRole===USER_ROLES.ADMIN&&<div className={"flex gap-4"}>
                         <Dialog>
                             <DialogTrigger asChild>
-                                <IoEyeOutline className={"text-zinc-900 dark:text-white cursor-pointer"} size={20}/>
+                                <CheckIcon className={"text-zinc-900 dark:text-white cursor-pointer"} size={20}/>
                             </DialogTrigger>
                             <DialogContent className="text-zinc-900 dark:text-white sm:max-w-[425px]">
                                 <DialogHeader>
@@ -86,7 +104,7 @@ export const DRUG_COLS: ColumnDef<licenseType>[] = [
                                 </DialogHeader>
                                 <DialogFooter>
                                     <Button onClick={() => mutate({
-                                        id: row.original.DIST_DRUG_LICENSE_ID,
+                                        id: row.original.ID,
                                         user_type: "A",
                                         status: "APPROVED"
                                     })} className={"text-white"} type="button">{isPending ?
@@ -97,7 +115,7 @@ export const DRUG_COLS: ColumnDef<licenseType>[] = [
 
                         <Dialog>
                             <DialogTrigger asChild>
-                                <IoEyeOutline className={"text-zinc-900 dark:text-white cursor-pointer"} size={20}/>
+                                <CircleXIcon className={"text-zinc-900 dark:text-white cursor-pointer"} size={20}/>
                             </DialogTrigger>
                             <DialogContent className="text-zinc-900 dark:text-white sm:max-w-[425px]">
                                 <DialogHeader>
@@ -108,7 +126,7 @@ export const DRUG_COLS: ColumnDef<licenseType>[] = [
                                 </DialogHeader>
                                 <DialogFooter>
                                     <Button onClick={() => mutate({
-                                        id: row.original.DIST_DRUG_LICENSE_ID,
+                                        id: row.original.ID,
                                         user_type: "A",
                                         status: "REJECTED"
                                     })} className={"text-white"} type="button">{isPending ?

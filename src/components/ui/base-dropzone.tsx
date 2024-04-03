@@ -1,4 +1,4 @@
-import { useCallback } from "react";
+import {useCallback} from "react";
 import { useDropzone } from "react-dropzone";
 import {
     FieldValues,
@@ -9,7 +9,7 @@ import {toast} from "sonner";
 type WithRequiredProperty<Type, Key extends keyof Type> = Type & {
     [Property in Key]-?: Type[Property];
 };
-import {FileText} from "lucide-react";
+import {DeleteIcon} from "lucide-react";
 type Props<T extends FieldValues> = {
     name: string;
     productId?: string;
@@ -32,8 +32,6 @@ const BaseDropzone = <T extends FieldValues>({
     } = useController<T>({ name, control, rules });
 
 
-    // const [openModal, setOpenModal] = useState(false);
-    // const [selectedIndex, setSelectedIndex] = useState<number>(0);
     const handleRemoveFile = useCallback(
         (indexToRemove: number) => {
             if (value[indexToRemove] && media?.includes(value[indexToRemove])) {
@@ -43,7 +41,6 @@ const BaseDropzone = <T extends FieldValues>({
                 (_, index) => index !== indexToRemove
             );
             fieldOnChange(updatedFiles);
-            // setOpenModal(false);
         },
         [fieldOnChange, value]
     );
@@ -139,13 +136,16 @@ const BaseDropzone = <T extends FieldValues>({
                           />
                         </svg>
                       </span>
-                                <div className="flex flex-col items-center justify-center space-y-3">
-                                    <p>
-                                        <span className="text-primary">Click to upload</span>
-                                    </p>
-                                    <p className="mt-1.5">Upload Your Patient Details In CSV Format</p>
-
-                                </div>
+                                <p className={"text-sm 2xl:text-lg"}>
+                  <span className="text-primary text-sm 2xl:text-lg">
+                    Click to upload
+                  </span>{" "}
+                                    or drag and drop
+                                </p>
+                                <p className="mt-1.5 text-sm 2xl:text-lg">
+                                    SVG, PNG, JPG, or GIF
+                                </p>
+                                {/*<p className={"text-sm 2xl:text-lg"}>(max, 800 X 800px)</p>*/}
                             </div>
                         )}
                     </>
@@ -164,17 +164,20 @@ const BaseDropzone = <T extends FieldValues>({
                                             onClick: (event) => event.stopPropagation(),
                                         })}
                                     >
-                                        <div className={"flex flex-col justify-center items-center"}>
-                                            <FileText/>
-                                            {e.name}
-                                        </div>
+                                        <img src={typeof e === "string"
+                                            ? `${""}${e}`
+                                            : URL.createObjectURL(e)}
+                                             alt={`Product Img${index + 1}`}
+                                             className="w-full h-full max-w-[800px] max-h-[800px]"
+                                        />
+
                                         <span
                                             onClick={() => {
-                                                // setSelectedIndex(index);
-                                                // setOpenModal(true);
+                                                handleRemoveFile(index);
                                             }}
                                             className="absolute top-0 right-0 cursor-pointer"
                                         >
+                      <DeleteIcon className={"text-white"} />
                     </span>
                                     </div>
                                 );

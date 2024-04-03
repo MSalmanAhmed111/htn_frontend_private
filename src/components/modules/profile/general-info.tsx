@@ -16,10 +16,15 @@ import ProfileService from "@/services/profile.service.tsx";
 import DefaultLoader from "@/components/common/loaders/default-loader.tsx";
 import {useProfileStore} from "@/store/profile.store.ts";
 import {useEffect} from "react";
+import {useUserStore} from "@/store/user.store.ts";
+import {USER_ROLES} from "@/lib/enums";
+import tokenService from "@/services/token.service.ts";
 
 
 
 const GeneralInfoForm = ({profile}:{profile:profileDataApiResponse|undefined}) => {
+    const {userRole}=useUserStore();
+    const user=tokenService.getUser();
     const form = useForm<z.infer<typeof generalProfileFormSchema>>({
         resolver: zodResolver(generalProfileFormSchema),
         defaultValues:{
@@ -34,8 +39,8 @@ const GeneralInfoForm = ({profile}:{profile:profileDataApiResponse|undefined}) =
             office_email:profile?.data[0].OFF_EMAIL||"",
             tel_res: profile?.data[0].TEL_RES||"",
             work_holiday:profile?.data[0].WEEKLY_HOLIDAY||"",
-            id:profile?.data[0].PROFILE_ID||"",
-            userID:profile?.data[0].DIST||""
+            id:profile?.data[0].PROFILE_ID||"-1",
+            userID:profile?.data[0].DIST||user?.data.userID
         }
     })
     const {useHandleCreateProfile}=ProfileService();
@@ -75,6 +80,7 @@ const GeneralInfoForm = ({profile}:{profile:profileDataApiResponse|undefined}) =
                                                     <FormLabel>Distributor Name </FormLabel>
                                                     <FormControl>
                                                         <Input
+                                                            disabled={userRole===USER_ROLES.ADMIN}
                                                             className={'w-full rounded border border-stroke bg-gray px-4.5 py-3 text-black   dark:bg-meta-4 dark:text-white'}
                                                             placeholder="Distributor Name" {...field} />
                                                     </FormControl>
@@ -90,6 +96,7 @@ const GeneralInfoForm = ({profile}:{profile:profileDataApiResponse|undefined}) =
                                                     <FormLabel>Area </FormLabel>
                                                     <FormControl>
                                                         <Input
+                                                            disabled={userRole===USER_ROLES.ADMIN}
                                                             className={'w-full rounded border border-stroke bg-gray px-4.5 py-3 text-black   dark:bg-meta-4 dark:text-white'}
                                                             placeholder="Area" {...field} />
                                                     </FormControl>
@@ -105,6 +112,7 @@ const GeneralInfoForm = ({profile}:{profile:profileDataApiResponse|undefined}) =
                                                     <FormLabel>Address </FormLabel>
                                                     <FormControl>
                                                         <Input
+                                                            disabled={userRole===USER_ROLES.ADMIN}
                                                             className={'w-full rounded border border-stroke bg-gray px-4.5 py-3 text-black   dark:bg-meta-4 dark:text-white'}
                                                             placeholder="Address" {...field} />
                                                     </FormControl>
@@ -121,6 +129,7 @@ const GeneralInfoForm = ({profile}:{profile:profileDataApiResponse|undefined}) =
                                                     <FormLabel>Name Of Proprietor</FormLabel>
                                                     <FormControl>
                                                         <Input  type={"text"}
+                                                                disabled={userRole===USER_ROLES.ADMIN}
                                                                 className={'w-full rounded border border-stroke bg-gray px-4.5 py-3 text-black dark:bg-meta-4 dark:text-white'}
                                                                 placeholder="11111111" {...field} />
                                                     </FormControl>
@@ -136,6 +145,7 @@ const GeneralInfoForm = ({profile}:{profile:profileDataApiResponse|undefined}) =
                                                     <FormLabel>Office Telephone #</FormLabel>
                                                     <FormControl>
                                                         <Input type={"number"}
+                                                               disabled={userRole===USER_ROLES.ADMIN}
                                                                className={'w-full rounded border border-stroke bg-gray px-4.5 py-3 text-black dark:bg-meta-4 dark:text-white'}
                                                                placeholder="0214024343" {...field} />
                                                     </FormControl>
@@ -151,6 +161,7 @@ const GeneralInfoForm = ({profile}:{profile:profileDataApiResponse|undefined}) =
                                                     <FormLabel>Fax No #</FormLabel>
                                                     <FormControl>
                                                         <Input type={"number"}
+                                                               disabled={userRole===USER_ROLES.ADMIN}
                                                                className={'w-full rounded border border-stroke bg-gray px-4.5 py-3 text-black dark:bg-meta-4 dark:text-white'}
                                                                placeholder="0214023671" {...field} />
                                                     </FormControl>
@@ -166,6 +177,7 @@ const GeneralInfoForm = ({profile}:{profile:profileDataApiResponse|undefined}) =
                                                     <FormLabel>Mobile No: #</FormLabel>
                                                     <FormControl>
                                                         <Input type={"number"}
+                                                               disabled={userRole===USER_ROLES.ADMIN}
                                                                className={'w-full rounded border border-stroke bg-gray px-4.5 py-3 text-black dark:bg-meta-4 dark:text-white'}
                                                                placeholder="03122061060" {...field} />
                                                     </FormControl>
@@ -181,6 +193,7 @@ const GeneralInfoForm = ({profile}:{profile:profileDataApiResponse|undefined}) =
                                                     <FormLabel>Residence Telephone No: #</FormLabel>
                                                     <FormControl>
                                                         <Input type={"number"}
+                                                               disabled={userRole===USER_ROLES.ADMIN}
                                                                className={'w-full rounded border border-stroke bg-gray px-4.5 py-3 text-black dark:bg-meta-4 dark:text-white'}
                                                                placeholder="03122061060" {...field} />
                                                     </FormControl>
@@ -196,6 +209,7 @@ const GeneralInfoForm = ({profile}:{profile:profileDataApiResponse|undefined}) =
                                                     <FormLabel>Email </FormLabel>
                                                     <FormControl>
                                                         <Input
+                                                            disabled={userRole===USER_ROLES.ADMIN}
                                                             className={'w-full rounded border border-stroke bg-gray px-4.5 py-3 text-black   dark:bg-meta-4 dark:text-white'}
                                                             placeholder="Email" {...field} />
                                                     </FormControl>
@@ -211,6 +225,7 @@ const GeneralInfoForm = ({profile}:{profile:profileDataApiResponse|undefined}) =
                                                     <FormLabel>Work Holiday </FormLabel>
                                                     <FormControl>
                                                         <Input
+                                                            disabled={userRole===USER_ROLES.ADMIN}
                                                             className={'w-full rounded border border-stroke bg-gray px-4.5 py-3 text-black   dark:bg-meta-4 dark:text-white'}
                                                             placeholder="Work Holiday" {...field} />
                                                     </FormControl>
@@ -221,12 +236,20 @@ const GeneralInfoForm = ({profile}:{profile:profileDataApiResponse|undefined}) =
                                     </div>
 
                                     <div className="flex justify-end gap-4.5">
-                                        <button
+                                        {userRole===USER_ROLES.DISTRIBUTOR&&<button
                                             className="flex justify-center rounded bg-primary px-6 py-2 font-medium text-gray hover:bg-opacity-90"
                                             type="submit"
                                         >
-                                            {isHandleCreateProfilePending?<DefaultLoader/>:"Save & Next"}
-                                        </button>
+                                            {isHandleCreateProfilePending ? <DefaultLoader/> : "Save & Next"}
+                                        </button>}
+
+                                        {userRole===USER_ROLES.ADMIN&&<button
+                                            onClick={()=>setStep(step+1)}
+                                            className="flex justify-center rounded bg-primary px-6 py-2 font-medium text-gray hover:bg-opacity-90"
+                                            type="button"
+                                        >
+                                           Next
+                                        </button>}
                                     </div>
                                 </form>
                             </Form>

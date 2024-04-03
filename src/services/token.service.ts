@@ -3,9 +3,9 @@ import Cookies from "js-cookie";
 
 import {cookieAuth,cookieRefresh,cookieUserData,tokenRetries} from "@/lib/constants/cookies";
 import {z} from "zod";
-import {authSchema} from "@/lib/schema/auth.ts";
+import {loginApiResponse} from "@/lib/schema/auth.ts";
 import {companySchema} from "@/lib/schema/company.ts";
-type userDataType=z.infer<typeof authSchema>;
+type userDataType=loginApiResponse;
 class TokenService {
     getLocalAccessToken = () => {
         return Cookies.get(cookieAuth);

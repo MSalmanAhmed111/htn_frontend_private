@@ -18,7 +18,7 @@ import {
 import Cookies from "js-cookie";
 import {useNavigate} from "react-router-dom";
 
-const getAssetByCode=(code:string)=>{
+export const getAssetByCode=(code:string)=>{
     switch (code){
         case "004":
             return "/hinovex.png"
@@ -42,9 +42,6 @@ const CompanySelectPage=()=>{
     console.log(companyData)
     const form = useForm<z.infer<typeof formSchema>>({
         resolver: zodResolver(formSchema),
-        defaultValues: {
-            companyCode: "",
-        },
     })
     const navigate=useNavigate();
     // 2. Define a submit handler.

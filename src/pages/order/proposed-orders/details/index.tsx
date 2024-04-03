@@ -1,45 +1,71 @@
 import {useLocation, useNavigate} from "react-router-dom";
-import {proposedOrderType} from "@/lib/schema/proposed-order.ts";
-import {useEffect} from "react";
+import {
+    orderProductsType,
+    proposedOrderPaymentsType,
+    proposedOrderType
+} from "@/lib/schema/proposed-order.ts";
+import {useEffect, useMemo, useState} from "react";
 import ProposedOrderService from "@/services/proposed-orders.service.tsx";
 import LoadingPage from "@/components/common/loaders/loading-page.tsx";
 import DashboardLayout from "@/components/layouts/dashboard-layout.tsx";
-import {Form, FormControl, FormField, FormItem, FormLabel, FormMessage} from "@/components/ui/form.tsx";
-import {Select, SelectContent, SelectItem, SelectTrigger, SelectValue} from "@/components/ui/select.tsx";
-import {MONTHS} from "@/lib/constants";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+
+import {
+    Dialog,
+    DialogContent,
+    DialogDescription, DialogFooter,
+    DialogHeader,
+    DialogTitle,
+    DialogTrigger,
+} from "@/components/ui/dialog"
 import {
     ProposedOrderDetailsDataTable
 } from "@/components/modules/order/proposed-orders/details/proposed-order-details-data-table.tsx";
 import {
     PROPOSED_ORDER_DETAILS_COLS
 } from "@/components/modules/order/proposed-orders/details/proposed-order-details-columns.tsx";
-import {z} from "zod";
-import {useForm} from "react-hook-form";
-import {zodResolver} from "@hookform/resolvers/zod";
 import TokenService from "@/services/token.service.ts";
 import {Input} from "@/components/ui/input.tsx";
+import {Button} from "@/components/ui/button.tsx";
+import {Label} from "@/components/ui/label.tsx";
+import DefaultLoader from "@/components/common/loaders/default-loader.tsx";
+import {USER_ROLES} from "@/lib/enums";
+import {useUserStore} from "@/store/user.store.ts";
+import {PROPOSED_ORDER_PAYMENT_COLS} from "@/components/modules/order/proposed-orders/payments/proposed-order-payment-cols.tsx";
+import {
+    ProposedOrderPaymentsDataTable
+} from "@/components/modules/order/proposed-orders/payments/proposed-order-payment-data-table.tsx";
 
-const updateOrderSchema=z.object({
-    company_name:z.string(),
-    dist_name:z.string(),
-    seq_id:z.string(),
-    trn_date:z.string(),
-    confirm_date:z.string(),
-    mon:z.string(),
-    actual_quantity:z.string(),
-    actual_amount:z.string(),
-    proposed_quantity:z.string(),
-    proposed_amount:z.string(),
-    diff_quantity:z.string(),
-    diff_amount:z.string()
-})
+function calculateTotalValues(data: orderProductsType[]) {
+    let totalOrdQty = 0;
+    let totalDsitOrdrValue = 0;
+    let totalDistOrdrQty = 0;
+    let totalValue = 0;
+
+    data.forEach((item) => {
+        totalOrdQty += parseInt(item.ORD_QTY, 10);
+        totalDsitOrdrValue += parseInt(item.DSIT_ORDR_VALUE, 10);
+        totalDistOrdrQty += parseInt(item.DIST_ORDR_QTY, 10);
+        totalValue += parseInt(item.VALUE, 10);
+    });
+
+    return {
+        totalOrdQty,
+        totalDsitOrdrValue,
+        totalDistOrdrQty,
+        totalValue
+    };
+}
+
 
 const ProposedOrderDetailsPage=()=>{
+    const {useHandleSaveProposedOrder}=ProposedOrderService()
+    const {mutate:saveOrder,isPending:isSaveOrderPending}=useHandleSaveProposedOrder();
     const location = useLocation();
     const navigate=useNavigate();
+    const {userRole}=useUserStore();
     const data:proposedOrderType = location.state;
-    const company=TokenService.getCompany();
-    console.log(data)
+    console.log(data,"daa")
     useEffect(()=>{
         if(!data){
             navigate(-1);
@@ -52,21 +78,28 @@ const ProposedOrderDetailsPage=()=>{
         seq_id:data.SEQ_ID,
         year:data.YEAR,
     }
-    const {useFetchOrderProducts}=ProposedOrderService();
+    const {useFetchOrderProducts,useFetchProposedOrderPayments}=ProposedOrderService();
+    const {data:paymentDetails}=useFetchProposedOrderPayments({
+        comp_code:data.COMP_CODE,
+        dist_code:data.DIST,
+        year:data.YEAR,
+        mon:data.MON,
+        seq_id:data.SEQ_ID,
+    });
     const {data:orderData,isLoading:isOrderDataLoading}=useFetchOrderProducts(payload);
-    const onSubmit=(data:z.infer<typeof updateOrderSchema>)=>{
-       console.log(data)
-    }
-    const form = useForm<z.infer<typeof updateOrderSchema>>({
-        resolver: zodResolver(updateOrderSchema),
-        defaultValues:{
-            company_name: company?.COMP_DESC,
-            seq_id: data.SEQ_ID,
-            trn_date: data.TRN_DATE||"",
-            confirm_date:data.CONFIRM_DATE||"",
-            mon:data.MON
+    const [orderState,setOrderState]=useState<orderProductsType[]>([]);
+    const [paymentState,setPaymentState]=useState<proposedOrderPaymentsType[]>()
+    useEffect(() => {
+        if(orderData){
+            setOrderState(orderData?.data)
         }
-    })
+    }, [orderData]);
+    useEffect(() => {
+        if(paymentDetails){
+            setPaymentState(paymentDetails.data)
+        }
+    }, [paymentDetails]);
+    const totals = useMemo(() => calculateTotalValues(orderState), [orderState]);
     if(isOrderDataLoading){
         return <LoadingPage/>
     }
@@ -82,229 +115,137 @@ const ProposedOrderDetailsPage=()=>{
                                     Proposed Orders
                                 </h3>
                             </div>
-                            <div className="p-7 ">
-                                <Form {...form}>
-                                    <form onSubmit={form.handleSubmit(onSubmit)}>
-                                        <div className={"w-full grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-4"}>
-                                            <FormField
-                                                control={form.control}
-                                                name="company_name"
-                                                render={({field}) => (
-                                                    <FormItem className={'mb-5.5'}>
-                                                        <FormLabel>Company Name </FormLabel>
-                                                        <FormControl>
-                                                            <Input
-                                                                className={'w-full rounded border border-stroke bg-gray px-4.5 py-3 text-black   dark:bg-meta-4 dark:text-white'}
-                                                                placeholder="Company Name" {...field} />
-                                                        </FormControl>
-                                                        <FormMessage/>
-                                                    </FormItem>
-                                                )}
-                                            />
-                                            <FormField
-                                                control={form.control}
-                                                name="dist_name"
-                                                render={({field}) => (
-                                                    <FormItem className={'mb-5.5'}>
-                                                        <FormLabel>Distributor Name </FormLabel>
-                                                        <FormControl>
-                                                            <Input
-                                                                className={'w-full rounded border border-stroke bg-gray px-4.5 py-3 text-black   dark:bg-meta-4 dark:text-white'}
-                                                                placeholder="Distributor Name" {...field} />
-                                                        </FormControl>
-                                                        <FormMessage/>
-                                                    </FormItem>
-                                                )}
-                                            />
-                                            <FormField
-                                                control={form.control}
-                                                name="mon"
-                                                render={({field}) => (
-                                                    <FormItem className={'mb-5.5'}>
-                                                        <FormLabel>Months </FormLabel>
-                                                        <FormControl>
-                                                            <Select onValueChange={field.onChange} defaultValue={field.value}>
-                                                                <FormControl>
-                                                                    <SelectTrigger className={"w-full rounded border border-stroke bg-gray px-4.5 py-3 text-black   dark:bg-meta-4 dark:text-white"}>
-                                                                        <SelectValue  placeholder="Select Order Status" />
-                                                                    </SelectTrigger>
-                                                                </FormControl>
-                                                                <SelectContent>
-                                                                    {MONTHS.map((el,index)=>{
-                                                                        return(
-                                                                            <SelectItem key={index} value={el.number.toString()}>{el.name}</SelectItem>
-                                                                        )
-                                                                    })}
-                                                                </SelectContent>
-                                                            </Select>
-                                                        </FormControl>
-                                                        <FormMessage/>
-                                                    </FormItem>
-                                                )}
-                                            />
-                                            <FormField
-                                                control={form.control}
-                                                name="seq_id"
-                                                render={({field}) => (
-                                                    <FormItem className={'mb-5.5'}>
-                                                        <FormLabel>Order </FormLabel>
-                                                        <FormControl>
-                                                            <Input
-                                                                type={"number"}
-                                                                className={'w-full rounded border border-stroke bg-gray px-4.5 py-3 text-black   dark:bg-meta-4 dark:text-white'}
-                                                                placeholder="Order" {...field} />
-                                                        </FormControl>
-                                                        <FormMessage/>
-                                                    </FormItem>
-                                                )}
-                                            />
-                                            <FormField
-                                                control={form.control}
-                                                name="trn_date"
-                                                render={({field}) => (
-                                                    <FormItem className={'mb-5.5'}>
-                                                        <FormLabel>Order Date </FormLabel>
-                                                        <FormControl>
-                                                            <Input
-                                                                type={"date"}
-                                                                className={'w-full rounded border border-stroke bg-gray px-4.5 py-3 text-black   dark:bg-meta-4 dark:text-white'}
-                                                                placeholder="Company Name" {...field} />
-                                                        </FormControl>
-                                                        <FormMessage/>
-                                                    </FormItem>
-                                                )}
-                                            />
-                                            <FormField
-                                                control={form.control}
-                                                name="confirm_date"
-                                                render={({field}) => (
-                                                    <FormItem className={'mb-5.5'}>
-                                                        <FormLabel>Last Order Confirmed Date </FormLabel>
-                                                        <FormControl>
-                                                            <Input
-                                                                type={"date"}
-                                                                className={'w-full rounded border border-stroke bg-gray px-4.5 py-3 text-black   dark:bg-meta-4 dark:text-white'}
-                                                                placeholder="Confirmed Date" {...field} />
-                                                        </FormControl>
-                                                        <FormMessage/>
-                                                    </FormItem>
-                                                )}
-                                            />
+                            <div className="p-7 mb-2">
+                                    <div>
+                                        <div
+                                            className={"w-full grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-4"}>
+                                            <div className={"mt-2"}>
+                                                <Label>Company Name</Label>
+                                                <Input disabled={true}
+                                                       defaultValue={TokenService.getCompany()?.COMP_DESC}
+                                                       className={'w-full rounded border border-stroke bg-gray px-4.5 py-3 text-black   dark:bg-meta-4 dark:text-white'}></Input>
+                                            </div>
+                                            <div className={"mt-2"}>
+                                                <Label>Distributor Name</Label>
+                                                <Input disabled={true}
+                                                       defaultValue={TokenService.getUser()?.data.userID}
+                                                       className={'w-full rounded border border-stroke bg-gray px-4.5 py-3 text-black   dark:bg-meta-4 dark:text-white'}></Input>
+                                            </div>
+                                            <div className={"mt-2"}>
+                                                <Label>Month</Label>
+                                                <Input disabled={true}
+                                                       defaultValue={data.MON}
+                                                       className={'w-full rounded border border-stroke bg-gray px-4.5 py-3 text-black   dark:bg-meta-4 dark:text-white'}></Input>
+                                            </div>
+                                            <div className={"mt-2"}>
+                                                <Label>Order</Label>
+                                                <Input disabled={true}
+                                                       defaultValue={data.SEQ_ID}
+                                                       className={'w-full rounded border border-stroke bg-gray px-4.5 py-3 text-black   dark:bg-meta-4 dark:text-white'}></Input>
+                                            </div>
+                                            <div className={"mt-2"}>
+                                                <Label>Order Date</Label>
+                                                <Input disabled={true}
+                                                       defaultValue={data.TRN_DATE?.split("T")[0]}
+                                                       className={'w-full rounded border border-stroke bg-gray px-4.5 py-3 text-black   dark:bg-meta-4 dark:text-white'}></Input>
+                                            </div>
+                                            <div className={"mt-2"}>
+                                                <Label>Confirm Date</Label>
+                                                <Input disabled={true}
+                                                       defaultValue={data.CONFIRM_DATE?.split("T")[0]??""}
+                                                       className={'w-full rounded border border-stroke bg-gray px-4.5 py-3 text-black   dark:bg-meta-4 dark:text-white'}></Input>
+                                            </div>
 
                                         </div>
-                                        {!isOrderDataLoading&&<ProposedOrderDetailsDataTable columns={PROPOSED_ORDER_DETAILS_COLS} data={orderData?.data||[]}/>}
-
+                                        <Tabs   defaultValue={data.IS_DOWNLOAD?"payments":"products"} className="w-full mt-6">
+                                            <TabsList>
+                                                <TabsTrigger value="products">Products</TabsTrigger>
+                                                <TabsTrigger disabled={!data.IS_DOWNLOAD} value="payments">Payments</TabsTrigger>
+                                            </TabsList>
+                                            <TabsContent value="products">
+                                            {!isOrderDataLoading&&<ProposedOrderDetailsDataTable columns={PROPOSED_ORDER_DETAILS_COLS} data={orderState||[]} setData={setOrderState}/>}
+                                            </TabsContent>
+                                            <TabsContent value="payments">
+                                                {!isOrderDataLoading&&paymentState&&<ProposedOrderPaymentsDataTable master={data}  columns={PROPOSED_ORDER_PAYMENT_COLS} data={paymentState||[]} setData={setPaymentState}/>}
+                                            </TabsContent>
+                                        </Tabs>
                                         <div className={"text-zinc-900 mt-6 mb-6"}>
                                             <h2 className={"text-2xl font-bold"}>Order Details</h2>
                                             <div
                                                 className={"w-full mt-4 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-4"}>
-                                                <FormField
-                                                    control={form.control}
-                                                    name="actual_quantity"
-                                                    render={({field}) => (
-                                                        <FormItem className={'mb-5.5'}>
-                                                            <FormLabel>Total Actual Quantity </FormLabel>
-                                                            <FormControl>
-                                                                <Input
-                                                                    type={'number'}
-                                                                    className={'w-full rounded border border-stroke bg-gray px-4.5 py-3 text-black   dark:bg-meta-4 dark:text-white'}
-                                                                    placeholder="Actual Quantity" {...field} />
-                                                            </FormControl>
-                                                            <FormMessage/>
-                                                        </FormItem>
-                                                    )}
-                                                />
-                                                <FormField
-                                                    control={form.control}
-                                                    name="actual_amount"
-                                                    render={({field}) => (
-                                                        <FormItem className={'mb-5.5'}>
-                                                            <FormLabel>Total Actual Amount </FormLabel>
-                                                            <FormControl>
-                                                                <Input
-                                                                    type={"number"}
-                                                                    className={'w-full rounded border border-stroke bg-gray px-4.5 py-3 text-black   dark:bg-meta-4 dark:text-white'}
-                                                                    placeholder="Actual Amount" {...field} />
-                                                            </FormControl>
-                                                            <FormMessage/>
-                                                        </FormItem>
-                                                    )}
-                                                />
-                                                <FormField
-                                                    control={form.control}
-                                                    name="proposed_quantity"
-                                                    render={({field}) => (
-                                                        <FormItem className={'mb-5.5'}>
-                                                            <FormLabel>Total Proposed Quantity </FormLabel>
-                                                            <FormControl>
-                                                                <Input
-                                                                    type={"number"}
-                                                                    className={'w-full rounded border border-stroke bg-gray px-4.5 py-3 text-black   dark:bg-meta-4 dark:text-white'}
-                                                                    placeholder="Proposed Quantity" {...field} />
-                                                            </FormControl>
-                                                            <FormMessage/>
-                                                        </FormItem>
-                                                    )}
-                                                />
-                                                <FormField
-                                                    control={form.control}
-                                                    name="proposed_amount"
-                                                    render={({field}) => (
-                                                        <FormItem className={'mb-5.5'}>
-                                                            <FormLabel>Total Proposed Amount </FormLabel>
-                                                            <FormControl>
-                                                                <Input
-                                                                    type={"number"}
-                                                                    className={'w-full rounded border border-stroke bg-gray px-4.5 py-3 text-black   dark:bg-meta-4 dark:text-white'}
-                                                                    placeholder="Proposed Amount" {...field} />
-                                                            </FormControl>
-                                                            <FormMessage/>
-                                                        </FormItem>
-                                                    )}
-                                                />
-                                                <FormField
-                                                    control={form.control}
-                                                    name="diff_quantity"
-                                                    render={({field}) => (
-                                                        <FormItem className={'mb-5.5'}>
-                                                            <FormLabel>Difference Quantity </FormLabel>
-                                                            <FormControl>
-                                                                <Input
-                                                                    type={"number"}
-                                                                    className={'w-full rounded border border-stroke bg-gray px-4.5 py-3 text-black   dark:bg-meta-4 dark:text-white'}
-                                                                    placeholder="Difference Quantity" {...field} />
-                                                            </FormControl>
-                                                            <FormMessage/>
-                                                        </FormItem>
-                                                    )}
-                                                />
-                                                <FormField
-                                                    control={form.control}
-                                                    name="diff_amount"
-                                                    render={({field}) => (
-                                                        <FormItem className={'mb-5.5'}>
-                                                            <FormLabel>Difference Amount </FormLabel>
-                                                            <FormControl>
-                                                                <Input
-                                                                    type={"number"}
-                                                                    className={'w-full rounded border border-stroke bg-gray px-4.5 py-3 text-black   dark:bg-meta-4 dark:text-white'}
-                                                                    placeholder="Difference Amount" {...field} />
-                                                            </FormControl>
-                                                            <FormMessage/>
-                                                        </FormItem>
-                                                    )}
-                                                />
-
+                                                <div className={"mt-2"}>
+                                                    <Label>Total Actual Quantity</Label>
+                                                    <Input disabled={true} value={totals.totalOrdQty}
+                                                           className={'w-full rounded border border-stroke bg-gray px-4.5 py-3 text-black   dark:bg-meta-4 dark:text-white'}></Input>
+                                                </div>
+                                                <div className={"mt-2"}>
+                                                    <Label>Total Actual Amount</Label>
+                                                    <Input disabled={true} value={totals.totalValue}
+                                                           className={'w-full rounded border border-stroke bg-gray px-4.5 py-3 text-black   dark:bg-meta-4 dark:text-white'}></Input>
+                                                </div>
+                                                <div className={"mt-2"}>
+                                                    <Label>Total Proposed Quantity</Label>
+                                                    <Input disabled={true} value={totals.totalDistOrdrQty}
+                                                           className={'w-full rounded border border-stroke bg-gray px-4.5 py-3 text-black   dark:bg-meta-4 dark:text-white'}></Input>
+                                                </div>
+                                                <div className={"mt-2"}>
+                                                    <Label>Total Proposed Amount</Label>
+                                                    <Input disabled={true} value={totals.totalDsitOrdrValue}
+                                                           className={'w-full rounded border border-stroke bg-gray px-4.5 py-3 text-black   dark:bg-meta-4 dark:text-white'}></Input>
+                                                </div>
+                                                <div className={"mt-2"}>
+                                                    <Label>Difference Quantity</Label>
+                                                    <Input disabled={true} value={Math.abs(totals.totalOrdQty-totals.totalDistOrdrQty)}
+                                                           className={'w-full rounded border border-stroke bg-gray px-4.5 py-3 text-black   dark:bg-meta-4 dark:text-white'}></Input>
+                                                </div>
+                                                <div className={"mt-2"}>
+                                                    <Label>Difference Amount</Label>
+                                                    <Input disabled={true} value={Math.abs(totals.totalValue-totals.totalDsitOrdrValue)}
+                                                           className={'w-full rounded border border-stroke bg-gray px-4.5 py-3 text-black   dark:bg-meta-4 dark:text-white'}></Input>
+                                                </div>
                                             </div>
                                         </div>
 
-                                    </form>
-                                </Form>
+                                        {userRole===USER_ROLES.DISTRIBUTOR&&!data.IS_DOWNLOAD&&<div className={"flex items-center gap-x-4"}>
+                                            <Button onClick={()=>{
+                                                saveOrder({
+                                                    ...payload,
+                                                    document:orderState,
+                                                    userType:TokenService.getUser()?.data.userType||"",
+                                                    status:1,
+                                                    user_id:TokenService.getUser()?.data.userID||""
+                                                })
+                                            }} type={"button"} className={"text-white"}>{isSaveOrderPending?<DefaultLoader/>:"Save Changes"}</Button>
+                                            <Dialog>
+                                                <DialogTrigger>
+                                                <Button type={"button"} className={"bg-zinc-900 dark:bg-primary text-white"}>Confirm Order</Button>
+                                                </DialogTrigger>
+                                                <DialogContent>
+                                                    <DialogHeader>
+                                                        <DialogTitle>Confirm Order</DialogTitle>
+                                                        <DialogDescription>
+                                                            This action cannot be undone. This will mark your order as completed and cant be modified
+                                                        </DialogDescription>
+                                                    </DialogHeader>
+                                                    <DialogFooter>
+                                                        <Button type={"button"}>No</Button>
+                                                        <Button type={"button"} onClick={()=>{
+                                                            saveOrder({
+                                                                ...payload,
+                                                                userType:TokenService.getUser()?.data.userType||"",
+                                                                status:1,
+                                                                user_id:TokenService.getUser()?.data.userID||""
+                                                            })
+                                                        }}>{!isSaveOrderPending?"Yes":<DefaultLoader/>}</Button>
+                                                    </DialogFooter>
+                                                </DialogContent>
+                                            </Dialog>
+                                        </div>}
+                                    </div>
                             </div>
                         </div>
                     </div>
                 </div>
-
             </div>
         </DashboardLayout>
     )

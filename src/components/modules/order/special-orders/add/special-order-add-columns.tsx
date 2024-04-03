@@ -1,0 +1,95 @@
+"use client"
+import { ColumnDef } from "@tanstack/react-table";
+import {productType} from "@/lib/schema/products.ts";
+import {useUserStore} from "@/store/user.store.ts";
+import {useEffect, useState} from "react";
+import {Input} from "@/components/ui/input.tsx";
+import {USER_ROLES} from "@/lib/enums";
+export const ADD_SPECIAL_ORDER_COLS: ColumnDef<productType>[] = [
+    {
+        accessorKey: "PRODUCT_NAME",
+        id: "PRODUCT_NAME",
+        header:"Product",
+        footer: () => {
+            return(
+                <p>Total</p>
+            )
+        },
+    },
+    {
+        accessorKey: "RATE",
+        header:"Net Price"
+    },
+    {
+        accessorKey: "ORD_QTY",
+        header:"Quantity In Pack",
+        cell: ({ getValue, row: { index }, column, table }) => {
+            const initialValue = getValue()
+            const {userRole}=useUserStore();
+            const {id}= column;
+            const [value, setValue] = useState(initialValue)
+            const onBlur = () => {
+                table.options.meta?.updateData(index, id, value)
+            }
+            useEffect(() => {
+                setValue(initialValue)
+            }, [initialValue])
+            return(
+                <Input
+                    className={"min-w-[75px]"}
+                    min={0}
+                    disabled={userRole===USER_ROLES.ADMIN}
+                    value={Number(value)}
+                    onChange={e => setValue(e.target.value)}
+                    onBlur={onBlur}
+                    type={"number"}
+                />
+            )
+        },
+    },
+    {
+        accessorKey: "VALUE",
+        header:"Value"
+    },
+    {
+        accessorKey: "SALESTAXPER",
+        header:"GST"
+    },
+    {
+        accessorKey: "GST_VALUE",
+        header:"GST Value"
+    },
+    {
+        accessorKey: "ADDSURC",
+        header:"Add Tax%"
+    },
+    {
+        accessorKey: "ADDSURC_VALUE",
+        header:"Add Tax Value"
+    },
+    {
+        accessorKey: "ADV_TAX_PER",
+        header:"Adv Tax%",
+        cell:({row})=>{
+            return(
+                <p>{parseFloat(row.original.ADV_TAX_PER)}</p>
+            )
+        }
+    },
+    {
+        accessorKey: "ADV_TAX_AMOUNT",
+        header:"Adv Amount"
+    },
+    {
+        accessorKey: "TOT_VALUE",
+       header:"Net Value",
+        footer: ({ table }) => {
+            return(
+                <p>
+                    {table.getFilteredRowModel().rows.reduce((total, row) => total + Number(row.getValue('TOT_VALUE')), 0).toFixed(2)}
+                </p>
+            )
+        },
+
+    },
+]

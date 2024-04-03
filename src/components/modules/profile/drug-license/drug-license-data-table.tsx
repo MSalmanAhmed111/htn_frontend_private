@@ -22,6 +22,8 @@ import {DataTablePagination} from "@/components/common/data-table/data-table-pag
 import {DataTableViewOptions} from "@/components/common/data-table/data-table-column-toggle.tsx";
 import {Button} from "@/components/ui/button.tsx";
 import {useNavigate} from "react-router-dom";
+import {useUserStore} from "@/store/user.store.ts";
+import {USER_ROLES} from "@/lib/enums";
 
 interface DataTableProps<TData, TValue> {
     columns: ColumnDef<TData, TValue>[]
@@ -55,6 +57,7 @@ export function DrugLicenseDataTable<TData, TValue>({
         }
     })
     const navigate=useNavigate();
+    const {userRole}=useUserStore()
     return (
         <div>
         <div className="flex justify-between items-center  py-4">
@@ -66,7 +69,7 @@ export function DrugLicenseDataTable<TData, TValue>({
                 }
                 className="max-w-sm"
             />
-            <Button onClick={()=>navigate("/general/drug-license/add")} className={"text-white"}>Add New +</Button>
+            {userRole===USER_ROLES.DISTRIBUTOR&&<Button onClick={()=>navigate("/general/drug-license/add")} className={"text-white"}>Add New +</Button>}
         </div>
             <div className={"mb-2"}>
                 <DataTableViewOptions table={table}/>

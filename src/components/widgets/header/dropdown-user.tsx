@@ -1,16 +1,18 @@
 import { useEffect, useRef, useState } from 'react';
 import {Link, useNavigate} from 'react-router-dom';
-
-import UserOne from '@/images/user/user-01.png';
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import tokenService from "@/services/token.service.ts";
 import {useUserStore} from "@/store/user.store.ts";
+import TokenService from "@/services/token.service.ts";
+import {USER_ROLES} from "@/lib/enums";
+import {capitalizeAfterSpace} from "@/lib/helpers";
 
 const DropdownUser = () => {
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const {setRole,setIsAuthenticated}=useUserStore();
   const trigger = useRef<any>(null);
   const dropdown = useRef<any>(null);
-
+  const user=TokenService.getUser();
   // close on click outside
   useEffect(() => {
     const clickHandler = ({ target }: MouseEvent) => {
@@ -47,14 +49,15 @@ const DropdownUser = () => {
       >
         <span className="hidden text-right lg:block">
           <span className="block text-sm font-medium text-black dark:text-white">
-            Thomas Anree
+            {capitalizeAfterSpace(user?.data.userID||"")}
           </span>
-          <span className="block text-xs">UX Designer</span>
+          <span className="block text-xs">{user?.data.userType===USER_ROLES.ADMIN?"Admin":"Distributor"}</span>
         </span>
 
-        <span className="h-12 w-12 rounded-full">
-          <img src={UserOne} alt="User" />
-        </span>
+        <Avatar>
+          <AvatarImage src="/" />
+          <AvatarFallback>{user?.data?.userID[0]?.toUpperCase()}</AvatarFallback>
+        </Avatar>
 
         <svg
           className="hidden fill-current sm:block"
