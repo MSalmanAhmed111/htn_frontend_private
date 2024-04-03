@@ -18,11 +18,12 @@ import {
 } from "@/components/ui/table.tsx"
 import React, {useState, useEffect, useRef, useCallback, SetStateAction} from "react";
 import {DataTableViewOptions} from "@/components/common/data-table/data-table-column-toggle.tsx";
-import {productType} from "@/lib/schema/products.ts";
+import {specialProductsType} from "@/lib/schema/special-order.ts";
 
 interface DataTableProps<TData, TValue> {
     columns: ColumnDef<TData, TValue>[]
-    data: TData[]
+    data: TData[];
+    setData:React.Dispatch<SetStateAction<specialProductsType[]>>
 }
 
 declare module '@tanstack/react-table' {
@@ -51,7 +52,7 @@ export function SpecialOrderAddDataTable<TData, TValue>({
                                              columns,
                                              data,
     setData
-                                         }: DataTableProps<TData, TValue>&{setData:React.Dispatch<SetStateAction<productType[]>>}) {
+                                         }: DataTableProps<TData, TValue>) {
 
     // const [orderData,setOrderData]=useState(data);
     const [autoResetPageIndex, skipAutoResetPageIndex] = useSkipper()

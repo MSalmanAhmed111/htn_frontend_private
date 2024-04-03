@@ -4,7 +4,6 @@ import LoadingPage from "@/components/common/loaders/loading-page.tsx";
 import {SpecialOrderAddDataTable} from "@/components/modules/order/special-orders/add/special-order-add-data-table.tsx";
 import {ADD_SPECIAL_ORDER_COLS} from "@/components/modules/order/special-orders/add/special-order-add-columns.tsx";
 import {useEffect, useState} from "react";
-import {productType} from "@/lib/schema/products.ts";
 import tokenService from "@/services/token.service.ts";
 import {Button} from "@/components/ui/button.tsx";
 import SpecialOrdersService from "@/services/special-orders.service.tsx";
@@ -12,11 +11,12 @@ import DefaultLoader from "@/components/common/loaders/default-loader.tsx";
 import {Label} from "@/components/ui/label.tsx";
 import {Input} from "@/components/ui/input.tsx";
 import TokenService from "@/services/token.service.ts";
+import {specialProductsType} from "@/lib/schema/special-order.ts";
 
 
 const AddSpecialOrder=()=>{
     const {useFetchCompanyProducts}=ProductService();
-    const [orderState,setOrderState]=useState<productType[]>([]);
+    const [orderState,setOrderState]=useState<specialProductsType[]>([]);
     const {useHandleSaveSpecialOrder}=SpecialOrdersService();
     const {mutate:saveSpecialOrder,isPending:isSpecialOrderPending}=useHandleSaveSpecialOrder();
     const company=tokenService.getCompany();

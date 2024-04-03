@@ -100,6 +100,7 @@ const ProposedOrderDetailsPage=()=>{
         }
     }, [paymentDetails]);
     const totals = useMemo(() => calculateTotalValues(orderState), [orderState]);
+
     if(isOrderDataLoading){
         return <LoadingPage/>
     }
@@ -166,7 +167,7 @@ const ProposedOrderDetailsPage=()=>{
                                             {!isOrderDataLoading&&<ProposedOrderDetailsDataTable columns={PROPOSED_ORDER_DETAILS_COLS} data={orderState||[]} setData={setOrderState}/>}
                                             </TabsContent>
                                             <TabsContent value="payments">
-                                                {!isOrderDataLoading&&paymentState&&<ProposedOrderPaymentsDataTable master={data}  columns={PROPOSED_ORDER_PAYMENT_COLS} data={paymentState||[]} setData={setPaymentState}/>}
+                                                {!isOrderDataLoading&&paymentState&&<ProposedOrderPaymentsDataTable netAmount={totals.totalValue} master={data}  columns={PROPOSED_ORDER_PAYMENT_COLS} data={paymentState||[]} setData={setPaymentState}/>}
                                             </TabsContent>
                                         </Tabs>
                                         <div className={"text-zinc-900 mt-6 mb-6"}>

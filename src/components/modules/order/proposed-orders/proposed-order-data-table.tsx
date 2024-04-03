@@ -56,6 +56,8 @@ export function ProposedOrderDataTable<TData, TValue>({
             maxSize:50
         },
     })
+
+
     return (
         <div>
             <div className={"mb-2"}>

@@ -23,10 +23,8 @@ import {
     proposedOrderType
 } from "@/lib/schema/proposed-order.ts";
 import {Button} from "@/components/ui/button.tsx";
-import ProposedOrderService from "@/services/proposed-orders.service.tsx";
 import TokenService from "@/services/token.service.ts";
 import DefaultLoader from "@/components/common/loaders/default-loader.tsx";
-import SpecialOrders from "@/pages/order/special-orders";
 import SpecialOrdersService from "@/services/special-orders.service.tsx";
 
 interface DataTableProps<TData, TValue> {
@@ -109,7 +107,7 @@ export function SpecialOrderPaymentDataTable<TData, TValue>({
     const {useHandleSaveSpecialOrder}=SpecialOrdersService();
     const {mutate:saveOrder,isPending:isSaveOrderPending}=useHandleSaveSpecialOrder();
     const appendRow=()=>{
-        setData([...data,{PAY_ID:"",PAY_AMT:"0",PAY_NO:"",BANK_NAME:"",SEQ_ID:master.SEQ_ID,YEAR:master.YEAR,MON:master.MON,COMP_CODE:master.COMP_CODE,DIST:master.DIST}])
+        setData([...data,{DOC_NO:"",DIST:"",PAYMENT_MODE:"",AMOUNT:"0",BANK_NAME:"",DEPOSIT_SLIP:"",DOC_TYPE:"1",BANK_ID:"0",ID:"-1"}])
     }
     return (
         <div>

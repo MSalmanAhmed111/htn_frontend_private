@@ -1,7 +1,7 @@
 
 "use client"
 import { ColumnDef } from "@tanstack/react-table"
-import {proposedOrderPaymentDetailsType} from "@/lib/schema/proposed-order.ts";
+import {proposedOrderPaymentsType} from "@/lib/schema/proposed-order.ts";
 import ViewPaymentImage from "@/components/modules/order/proposed-orders/payments/view-payment-image.tsx";
 import {useUserStore} from "@/store/user.store.ts";
 import {useEffect, useState} from "react";
@@ -10,7 +10,7 @@ import {Select, SelectContent, SelectItem, SelectTrigger, SelectValue} from "@/c
 import ProposedOrderService from "@/services/proposed-orders.service.tsx";
 import {Input} from "@/components/ui/input.tsx";
 
-export const PROPOSED_ORDER_PAYMENT_COLS: ColumnDef<proposedOrderPaymentDetailsType>[] = [
+export const PROPOSED_ORDER_PAYMENT_COLS: ColumnDef<proposedOrderPaymentsType>[] = [
     {
         accessorKey: "PAY_ID",
         header:"Payment Mode",
@@ -147,7 +147,7 @@ export const PROPOSED_ORDER_PAYMENT_COLS: ColumnDef<proposedOrderPaymentDetailsT
             console.log(row.original,"orignal row")
             return(
                 <div>
-                    <ViewPaymentImage id={row.original.ID}/>
+                    <ViewPaymentImage data={row.original}/>
                 </div>
             )
         },

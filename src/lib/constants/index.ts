@@ -27,3 +27,6 @@ export function makeid(length:number) {
     }
     return result;
 }
+
+
+export const MEDIA_BASEURL="http://localhost:5002/uploads"

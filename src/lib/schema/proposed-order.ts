@@ -130,6 +130,7 @@ export type saveOrderType={
     year:string;
     mon:string;
     seq_id:string;
+    payment?:proposedOrderPaymentsType[]
 }
 
 export type paymentListType={
@@ -145,14 +146,16 @@ export type fetchAllPaymentListApiResponse={
 
 export type proposedOrderPaymentsType = {
     PAY_ID: string;
-    PAY_NO: null | number;
+    PAY_NO: null | string;
     PAY_AMT: string;
     COMP_CODE: string;
     DIST: string;
     YEAR: string;
     MON: string;
     SEQ_ID: string;
+    ID?:string;
     BANK_NAME: null | string;
+    IMAGE_NAME:string|null;
 };
 
 export type proposedOrderPaymentsApiResponse = {

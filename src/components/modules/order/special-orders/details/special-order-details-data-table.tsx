@@ -110,7 +110,7 @@ export function SpecialOrderDetailsDataTable<TData, TValue>({
                 <DataTableViewOptions table={table}/>
             </div>
     <div className="rounded-md">
-        <Table className={"bg-white"}>
+        <Table className={"bg-white dark:bg-transparent"}>
             <TableHeader>
                 {table.getHeaderGroups().map((headerGroup) => (
                     <TableRow className={"sticky border-b border-[#eee] bg-gray-2 text-left dark:bg-meta-4"}
@@ -138,7 +138,7 @@ export function SpecialOrderDetailsDataTable<TData, TValue>({
                                 data-state={row.getIsSelected() && "selected"}
                             >
                                 {row.getVisibleCells().map((cell) => (
-                                    <TableCell  className={" border-b border-[#eee] text-zinc-900 font-[500]  px-4 py-5  dark:border-strokedark xl:pl-4"} key={cell.id}>
+                                    <TableCell  className={" border-b border-[#eee] text-zinc-900 dark:text-white font-[500]  px-4 py-5  dark:border-strokedark xl:pl-4"} key={cell.id}>
                                         {flexRender(cell.column.columnDef.cell, cell.getContext())}
                                     </TableCell>
                                 ))}

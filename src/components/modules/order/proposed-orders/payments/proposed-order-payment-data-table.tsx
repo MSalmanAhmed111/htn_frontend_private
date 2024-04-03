@@ -16,7 +16,14 @@ import {
     TableHeader,
     TableRow,
 } from "@/components/ui/table.tsx"
-import React, {useState, useEffect, useRef, useCallback, SetStateAction} from "react";
+import {
+    Dialog,
+    DialogContent,
+    DialogDescription,
+    DialogHeader,
+    DialogTitle,
+} from "@/components/ui/dialog"
+import React, {useState, useEffect, useRef, useCallback, SetStateAction, useMemo} from "react";
 import {DataTableViewOptions} from "@/components/common/data-table/data-table-column-toggle.tsx";
 import {
     proposedOrderPaymentsType,
@@ -30,6 +37,9 @@ import DefaultLoader from "@/components/common/loaders/default-loader.tsx";
 interface DataTableProps<TData, TValue> {
     columns: ColumnDef<TData, TValue>[]
     data: TData[]
+    setData:React.Dispatch<SetStateAction<proposedOrderPaymentsType[]|undefined>>;
+    master:proposedOrderType;
+    netAmount:number;
 }
 
 declare module '@tanstack/react-table' {
@@ -53,13 +63,24 @@ function useSkipper() {
 
     return [shouldSkip, skip] as const
 }
+function calculateTotalPayments(data: proposedOrderPaymentsType[]|undefined) {
+    let paidAmount=0;
 
+    data?.forEach((item) => {
+        paidAmount += Number(item.PAY_AMT)
+    });
+
+    return {
+        paidAmount
+    };
+}
 export function ProposedOrderPaymentsDataTable<TData, TValue>({
                                                                  columns,
     master,
                                                                  data,
+    netAmount,
                                                                  setData
-                                                             }: DataTableProps<TData, TValue>&{setData:React.Dispatch<SetStateAction<proposedOrderPaymentsType[]|undefined>>;master:proposedOrderType}) {
+                                                             }: DataTableProps<TData, TValue>) {
 
     // const [orderData,setOrderData]=useState(data);
     const [autoResetPageIndex, skipAutoResetPageIndex] = useSkipper()
@@ -107,8 +128,11 @@ export function ProposedOrderPaymentsDataTable<TData, TValue>({
     const {useHandleSaveProposedOrder}=ProposedOrderService();
     const {mutate:handleSaveOrder,isPending:isHandleSaveOrderPending}=useHandleSaveProposedOrder();
     const appendRow=()=>{
-        setData([...data,{PAY_ID:"",PAY_AMT:"0",PAY_NO:"",BANK_NAME:"",SEQ_ID:master.SEQ_ID,YEAR:master.YEAR,MON:master.MON,COMP_CODE:master.COMP_CODE,DIST:master.DIST}])
+        setData([...data as proposedOrderPaymentsType[],{PAY_ID:"",PAY_AMT:"0",PAY_NO:"",BANK_NAME:"",SEQ_ID:master.SEQ_ID,YEAR:master.YEAR,MON:master.MON,COMP_CODE:master.COMP_CODE,DIST:master.DIST}])
     }
+    const {paidAmount} = useMemo(() => calculateTotalPayments(data as proposedOrderPaymentsType[]), [data]);
+    const [openErrorDialog,setOpenErrorDialog]=useState(false);
+
     return (
         <div>
             <div className={"mb-2"}>
@@ -182,23 +206,38 @@ export function ProposedOrderPaymentsDataTable<TData, TValue>({
                 </Table>
             </div>
             <Button onClick={()=>{
-                handleSaveOrder({
-                    comp_code:master.COMP_CODE,
-                    user_id:TokenService.getUser()?.data.userID||"",
-                    dist_code:TokenService.getUser()?.data.code||"",
-                    userType:TokenService.getUser()?.data.userType||"",
-                    status:0,
-                    year:master.YEAR,
-                    mon:master.MON,
-                    seq_id:master.SEQ_ID,
-                    payment:data
-                })
+                if(Number(paidAmount)<Number(netAmount)) {
+                    console.log(paidAmount,"pam")
+                    console.log(netAmount,"net")
+                    setOpenErrorDialog(true);
+                }
+                else{
+                    handleSaveOrder({
+                        comp_code:master.COMP_CODE,
+                        user_id:TokenService.getUser()?.data.userID||"",
+                        dist_code:TokenService.getUser()?.data.code||"",
+                        userType:TokenService.getUser()?.data.userType||"",
+                        status:0,
+                        year:master.YEAR,
+                        mon:master.MON,
+                        seq_id:master.SEQ_ID,
+                        payment:data as proposedOrderPaymentsType[]
+                    })
+                }
+
             }} className={"my-4 text-white"}>
                 {isHandleSaveOrderPending?<DefaultLoader/>:"Save Changes"}
             </Button>
-            {/*<div className={"mt-4"}>*/}
-            {/*    <DataTablePagination table={table}/>*/}
-            {/*</div>*/}
+            <Dialog open={openErrorDialog} onOpenChange={setOpenErrorDialog}>
+                <DialogContent>
+                    <DialogHeader>
+                        <DialogTitle>Error!</DialogTitle>
+                        <DialogDescription>
+                           The Payment Amount Is Less Then The Total Order Amount Please Complete Your Payment First Before Proceeding To Save
+                        </DialogDescription>
+                    </DialogHeader>
+                </DialogContent>
+            </Dialog>
         </div>
     )
 }

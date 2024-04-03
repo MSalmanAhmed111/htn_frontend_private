@@ -3,17 +3,15 @@ import {
     DialogContent,
     DialogTrigger,
 } from "@/components/ui/dialog"
-import ProposedOrdersService from "@/services/proposed-orders.service.tsx";
 import {useState} from "react";
 import TokenService from "@/services/token.service.ts";
 import UploadsService from "@/services/uploads.service.tsx";
 import {Label} from "@/components/ui/label.tsx";
 import {Input} from "@/components/ui/input.tsx";
 import {Button} from "@/components/ui/button.tsx";
-const ViewPaymentImage=({id}:{id:string})=>{
-    const {useFetchProposedOrderPaymentImage}=ProposedOrdersService();
-    const {data:orderImage,mutate:handleOrderImage}=useFetchProposedOrderPaymentImage()
-    console.log(orderImage)
+import {proposedOrderPaymentsType} from "@/lib/schema/proposed-order.ts";
+import {MEDIA_BASEURL} from "@/lib/constants";
+const ViewPaymentImage=({data}:{data:proposedOrderPaymentsType})=>{
     const [media,setMedia]=useState<File|null>(null);
     const company=TokenService.getCompany();
     const user=TokenService.getUser();
@@ -21,14 +19,12 @@ const ViewPaymentImage=({id}:{id:string})=>{
     const {mutate:uploadDoc}=useHandleUploadDoc();
 
     return(
-      <Dialog onOpenChange={()=>{
-          handleOrderImage({
-              ROWID:id
-          })
-      }}>
+      <Dialog>
           <DialogTrigger className={"text-primary underline"}>Attachements</DialogTrigger>
           <DialogContent>
-              {orderImage?<img/>:<div>
+              {data.IMAGE_NAME? <div className={"flex justify-center w-full items-center"}>
+                  <img  src={`${MEDIA_BASEURL}/${data.IMAGE_NAME}`}/>
+              </div> : <div>
                   <Label>Picture</Label>
                   <Input
                       placeholder="Picture"
@@ -45,7 +41,9 @@ const ViewPaymentImage=({id}:{id:string})=>{
                           formData.append("IMAGE",media as File);
                           formData.append("USER_ID",user?.data.userID||"");
                           formData.append("COMP_CODE",company?.COMP_CODE||"");
-                          formData.append("ID",id);
+                          formData.append("SEQ_ID",data.SEQ_ID);
+                          formData.append("MON",data.MON);
+                          formData.append("YEAR",data.YEAR);
                       }
                       uploadDoc(formData);
                   }} className={"text-white mt-2"}>

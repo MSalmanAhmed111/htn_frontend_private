@@ -1,11 +1,11 @@
 "use client"
 import { ColumnDef } from "@tanstack/react-table";
-import {productType} from "@/lib/schema/products.ts";
 import {useUserStore} from "@/store/user.store.ts";
 import {useEffect, useState} from "react";
 import {Input} from "@/components/ui/input.tsx";
 import {USER_ROLES} from "@/lib/enums";
-export const ADD_SPECIAL_ORDER_COLS: ColumnDef<productType>[] = [
+import {specialProductsType} from "@/lib/schema/special-order.ts";
+export const ADD_SPECIAL_ORDER_COLS: ColumnDef<specialProductsType>[] = [
     {
         accessorKey: "PRODUCT_NAME",
         id: "PRODUCT_NAME",
@@ -72,7 +72,7 @@ export const ADD_SPECIAL_ORDER_COLS: ColumnDef<productType>[] = [
         header:"Adv Tax%",
         cell:({row})=>{
             return(
-                <p>{parseFloat(row.original.ADV_TAX_PER)}</p>
+                <p>{parseFloat(row.original.ADV_TAX_PER.toFixed(2))}</p>
             )
         }
     },
