@@ -23,9 +23,9 @@ import {
     TableHeader,
     TableRow,
 } from "@/components/ui/table.tsx"
-import React, {SetStateAction, useState} from "react";
+import React, {SetStateAction, useEffect, useState} from "react";
 import {DataTablePagination} from "@/components/common/data-table/data-table-pagination.tsx";
-import {DataTableViewOptions} from "@/components/common/data-table/data-table-column-toggle.tsx";
+// import {DataTableViewOptions} from "@/components/common/data-table/data-table-column-toggle.tsx";
 
 interface DataTableProps<TData, TValue> {
     columns: ColumnDef<TData, TValue>[]
@@ -46,7 +46,22 @@ export function DocumentsDataTable<TData, TValue>({
     // )
     const [globalFilter,setGlobalFilter]=useState("")
     const [sorting, setSorting] = useState<SortingState>([])
-
+    const [visibleCols,setVisibleCols]=useState(
+        {
+            INVOICE_DATE:docType==="INVOICE",
+            FROM:docType!=="INVOICE",
+            TO:docType!=="INVOICE",
+            STATUS:docType!=="DISPATCH",
+        }
+    );
+    useEffect(() => {
+        setVisibleCols({
+            INVOICE_DATE:docType==="INVOICE",
+            FROM:docType!=="INVOICE",
+            TO:docType!=="INVOICE",
+            STATUS:docType!=="DISPATCH",
+        })
+    }, [docType]);
     const table = useReactTable({
         data,
         onGlobalFilterChange: setGlobalFilter,
@@ -59,6 +74,7 @@ export function DocumentsDataTable<TData, TValue>({
         state:{
             globalFilter,
             sorting,
+            columnVisibility:visibleCols,
         }
     })
     return (
@@ -83,9 +99,9 @@ export function DocumentsDataTable<TData, TValue>({
                 </SelectContent>
             </Select>
         </div>
-            <div className={"mb-2"}>
-                <DataTableViewOptions table={table}/>
-            </div>
+            {/*<div className={"mb-2"}>*/}
+            {/*    <DataTableViewOptions table={table}/>*/}
+            {/*</div>*/}
     <div className="rounded-md">
         <Table className={"bg-white"}>
             <TableHeader>

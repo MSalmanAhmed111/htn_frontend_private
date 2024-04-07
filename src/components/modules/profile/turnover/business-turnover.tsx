@@ -30,36 +30,42 @@ import {ROUTE_PATHS} from "@/lib/constants/route-paths.ts";
 
 
 const BusinessTurnoverForm = ({turnover}:{turnover:fetchAllBusinessTurnoverApiResponse|undefined}) => {
-    console.log(turnover,'tover')
-    const currentYear = new Date().getFullYear();
     const {pathname}=useLocation();
-
-    const lastYear = currentYear - 1;
-    const twoYearsAgo = currentYear - 2;
     const form = useForm<z.infer<typeof businessTurnoverSchema>>({
         resolver: zodResolver(businessTurnoverSchema),
         defaultValues:{
             data:turnover?turnover.data.map((el)=>{
                 return{
                     sales:el.sales,
-                    startup_date: el.startup_date,
-                    particulars: el.particulars,
+                    startup_date: el.startup_date.substring(0,10),
                     company_name:el.company_name
                 }
             }):[{sales: [
                     {
-                        year:currentYear,
+                        year:2021,
                         sale:0
                     },
                     {
-                        year:lastYear,
+                        year:2022,
                         sale:0
                     },
                     {
-                        year:twoYearsAgo,
+                        year:2023,
+                        sale:0
+                    },
+                    {
+                        year:2024,
+                        sale:0
+                    },
+                    {
+                        year:2025,
+                        sale:0
+                    },
+                    {
+                        year:2026,
                         sale:0
                     }
-                ],startup_date:"",particulars:"",company_name:""}],
+                ],startup_date:"",company_name:""}],
             comp_code: TokenService.getCompany()?.COMP_CODE||"002",
             userID: TokenService.getUser()?.data.userID||" "
         }
@@ -77,6 +83,7 @@ const BusinessTurnoverForm = ({turnover}:{turnover:fetchAllBusinessTurnoverApiRe
     function onSubmit(data: z.infer<typeof businessTurnoverSchema>) {
         handleCreateTurnover(data);
     }
+
     const [isEdit,setIsEdit]=useState(pathname===ROUTE_PATHS.PROFILE_VERIFY);
     useEffect(() => {
         if(isHandleCreateTurnoverSuccess){
@@ -115,18 +122,30 @@ const BusinessTurnoverForm = ({turnover}:{turnover:fetchAllBusinessTurnoverApiRe
                                         append(
                                             {sales: [
                                                     {
-                                                        year:currentYear,
+                                                        year:2021,
                                                         sale:0
                                                     },
                                                     {
-                                                        year:lastYear,
+                                                        year:2022,
                                                         sale:0
                                                     },
                                                     {
-                                                        year:twoYearsAgo,
+                                                        year:2023,
+                                                        sale:0
+                                                    },
+                                                    {
+                                                        year:2024,
+                                                        sale:0
+                                                    },
+                                                    {
+                                                        year:2025,
+                                                        sale:0
+                                                    },
+                                                    {
+                                                        year:2026,
                                                         sale:0
                                                     }
-                                                ],startup_date:"",particulars:"",company_name:""}
+                                                ],startup_date:"",company_name:""}
                                         );
                                 }}
                                 className="flex justify-center rounded bg-primary px-6 py-2 font-medium text-gray hover:bg-opacity-90"
@@ -143,21 +162,6 @@ const BusinessTurnoverForm = ({turnover}:{turnover:fetchAllBusinessTurnoverApiRe
                                             <div key={index} className={"w-full"}>
                                                 <h4 className={"text-zinc-900 font-semibold text-lg mb-4"}>Business # {index+1}</h4>
                                                 <div className={"w-full grid grid-cols-1 md:grid-cols-2 gap-x-4"}>
-                                                    <FormField
-                                                        control={form.control}
-                                                        {...form.register(`data.${index}.particulars`)}
-                                                        render={({field}) => (
-                                                            <FormItem className={'mb-5.5'}>
-                                                                <FormLabel>Particulars </FormLabel>
-                                                                <FormControl>
-                                                                    <Input
-                                                                        className={'w-full rounded border border-stroke bg-gray px-4.5 py-3 text-black   dark:bg-meta-4 dark:text-white'}
-                                                                        placeholder="Particulars" {...field} />
-                                                                </FormControl>
-                                                                <FormMessage/>
-                                                            </FormItem>
-                                                        )}
-                                                    />
                                                     <FormField
                                                         control={form.control}
                                                         {...form.register(`data.${index}.company_name`)}
@@ -178,12 +182,14 @@ const BusinessTurnoverForm = ({turnover}:{turnover:fetchAllBusinessTurnoverApiRe
                                                         {...form.register(`data.${index}.sales.0.sale`)}
                                                         render={({field}) => (
                                                             <FormItem className={'mb-5.5'}>
-                                                                <FormLabel>Sales  {currentYear} </FormLabel>
+                                                                <FormLabel>Sales 2021 </FormLabel>
                                                                 <FormControl>
                                                                     <Input
                                                                         type={"number"}
                                                                         className={'w-full rounded border border-stroke bg-gray px-4.5 py-3 text-black   dark:bg-meta-4 dark:text-white'}
-                                                                        placeholder={`Sale ${currentYear}`} value={field.value} onChange={(e)=>field.onChange(Number(e.target.value))} />
+                                                                        placeholder={`Sale 2021`} value={field.value} onChange={(e)=>{
+                                                                        field.onChange(Number(e.target.value))
+                                                                    }} />
                                                                 </FormControl>
                                                                 <FormMessage/>
                                                             </FormItem>
@@ -194,12 +200,12 @@ const BusinessTurnoverForm = ({turnover}:{turnover:fetchAllBusinessTurnoverApiRe
                                                         {...form.register(`data.${index}.sales.1.sale`)}
                                                         render={({field}) => (
                                                             <FormItem className={'mb-5.5'}>
-                                                                <FormLabel>Sales {lastYear} </FormLabel>
+                                                                <FormLabel>Sales 2022 </FormLabel>
                                                                 <FormControl>
                                                                     <Input
                                                                         type={"number"}
                                                                         className={'w-full rounded border border-stroke bg-gray px-4.5 py-3 text-black   dark:bg-meta-4 dark:text-white'}
-                                                                        placeholder={`Sale ${lastYear}`} value={field.value} onChange={(e)=>field.onChange(Number(e.target.value))} />
+                                                                        placeholder={`Sale 2022`} value={field.value} onChange={(e)=>field.onChange(Number(e.target.value))} />
                                                                 </FormControl>
                                                                 <FormMessage/>
                                                             </FormItem>
@@ -210,12 +216,60 @@ const BusinessTurnoverForm = ({turnover}:{turnover:fetchAllBusinessTurnoverApiRe
                                                         {...form.register(`data.${index}.sales.2.sale`)}
                                                         render={({field}) => (
                                                             <FormItem className={'mb-5.5'}>
-                                                                <FormLabel>Sales {twoYearsAgo} </FormLabel>
+                                                                <FormLabel>Sales 2023 </FormLabel>
                                                                 <FormControl>
                                                                     <Input
                                                                         type={"number"}
                                                                         className={'w-full rounded border border-stroke bg-gray px-4.5 py-3 text-black   dark:bg-meta-4 dark:text-white'}
-                                                                        placeholder={`Sale ${twoYearsAgo}`} value={field.value} onChange={(e)=>field.onChange(Number(e.target.value))} />
+                                                                        placeholder={`Sale 2023`} value={field.value} onChange={(e)=>field.onChange(Number(e.target.value))} />
+                                                                </FormControl>
+                                                                <FormMessage/>
+                                                            </FormItem>
+                                                        )}
+                                                    />
+                                                    <FormField
+                                                        control={form.control}
+                                                        {...form.register(`data.${index}.sales.3.sale`)}
+                                                        render={({field}) => (
+                                                            <FormItem className={'mb-5.5'}>
+                                                                <FormLabel>Sales 2024 </FormLabel>
+                                                                <FormControl>
+                                                                    <Input
+                                                                        type={"number"}
+                                                                        className={'w-full rounded border border-stroke bg-gray px-4.5 py-3 text-black   dark:bg-meta-4 dark:text-white'}
+                                                                        placeholder={`Sale 2024`} value={field.value} onChange={(e)=>field.onChange(Number(e.target.value))} />
+                                                                </FormControl>
+                                                                <FormMessage/>
+                                                            </FormItem>
+                                                        )}
+                                                    />
+                                                    <FormField
+                                                        control={form.control}
+                                                        {...form.register(`data.${index}.sales.4.sale`)}
+                                                        render={({field}) => (
+                                                            <FormItem className={'mb-5.5'}>
+                                                                <FormLabel>Sales 2025 </FormLabel>
+                                                                <FormControl>
+                                                                    <Input
+                                                                        type={"number"}
+                                                                        className={'w-full rounded border border-stroke bg-gray px-4.5 py-3 text-black   dark:bg-meta-4 dark:text-white'}
+                                                                        placeholder={`Sale 2025`} value={field.value} onChange={(e)=>field.onChange(Number(e.target.value))} />
+                                                                </FormControl>
+                                                                <FormMessage/>
+                                                            </FormItem>
+                                                        )}
+                                                    />
+                                                    <FormField
+                                                        control={form.control}
+                                                        {...form.register(`data.${index}.sales.5.sale`)}
+                                                        render={({field}) => (
+                                                            <FormItem className={'mb-5.5'}>
+                                                                <FormLabel>Sales 2026 </FormLabel>
+                                                                <FormControl>
+                                                                    <Input
+                                                                        type={"number"}
+                                                                        className={'w-full rounded border border-stroke bg-gray px-4.5 py-3 text-black   dark:bg-meta-4 dark:text-white'}
+                                                                        placeholder={`Sale 2026`} value={field.value} onChange={(e)=>field.onChange(Number(e.target.value))} />
                                                                 </FormControl>
                                                                 <FormMessage/>
                                                             </FormItem>
@@ -264,13 +318,22 @@ const BusinessTurnoverForm = ({turnover}:{turnover:fetchAllBusinessTurnoverApiRe
                     </div>
                 </div>
             </div>}
-            {!isEdit && <button
-                onClick={() => setStep(step + 1)}
-                className="flex mt-4 justify-center rounded bg-primary px-6 py-2 font-medium text-gray hover:bg-opacity-90"
-                type="button"
-            >
-                Next
-            </button>}
+            {!isEdit&&<div className={"flex items-center gap-2"}>
+                <button
+                    onClick={()=>setStep(step-1)}
+                    className="flex mt-4 justify-center rounded bg-zinc-900 text-white border border-black px-6 py-2 font-medium  hover:bg-opacity-90"
+                    type="button"
+                >
+                    Back
+                </button>
+                <button
+                    onClick={()=>setStep(step+1)}
+                    className="flex mt-4 justify-center rounded bg-primary px-6 py-2 font-medium text-gray hover:bg-opacity-90"
+                    type="button"
+                >
+                    Next
+                </button>
+            </div>}
         </div>
     );
 };

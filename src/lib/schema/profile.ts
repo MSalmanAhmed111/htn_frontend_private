@@ -10,9 +10,11 @@ export const generalProfileFormSchema = z.object({
     address:z.string({
         required_error: "Address Is Required",
     }),
-    propriter:z.string({
-        required_error: "Propriter Name Is Required",
-    }),
+    proprietors:z.array(z.object({
+        NAME:z.string({required_error:"Proprietor Name Is Required"}),
+        CNIC:z.string({required_error:"Proprietor Name Is Required"}),
+        MOBILE:z.string({required_error:"Proprietor Name Is Required"}),
+    }),{required_error:"Proprietors Are Required"}),
     telephone:z.string({
         required_error: "Office Telephone Is Required",
     }),
@@ -33,9 +35,20 @@ export const generalProfileFormSchema = z.object({
     }),
     userID:z.string().optional(),
     id:z.string().optional(),
-    comp_code:z.string().optional()
+    comp_code:z.string().optional(),
+    ntn:z.string({required_error:"NTN Number Is Required"}),
+    ntn_active_from:z.string({required_error:"NTN Active Date Is Required"}),
+    ntn_valid_till:z.string({required_error:"NTN End Date Is Required"}),
+    strn:z.string({required_error:"NTN Number Is Required"}),
+    strn_active_from:z.string({required_error:"STRN Active Date Is Required"}),
+    strn_valid_till:z.string({required_error:"STRN End Date Is Required"})
 })
 
+type Proprietor = {
+    CNIC: string;
+    NAME: string;
+    MOBILE: string;
+};
 
 export type profileDataApiResponse = {
     data: {
@@ -53,6 +66,13 @@ export type profileDataApiResponse = {
         WEEKLY_HOLIDAY: string | null;
         PROFILE_ID: string;
         PROFILE_VERIFIED: string | null;
+        PROPRIETORS: Proprietor[];
+        NTN: string;
+        NTN_ACTIVE_FROM: string;
+        NTN_VALID_TILL: string;
+        STRN: string;
+        STRN_ACTIVE_FROM: string;
+        STRN_VALID_TILL: string;
     }[];
     statusCode: number;
     statusDescription: string;
@@ -135,7 +155,6 @@ export type  businessTurnover= {
 export const businessTurnoverSchema=z.object({
     data:z.array(z.object({
         company_name:z.string(),
-        particulars:z.string(),
         startup_date:z.string(),
         sales:z.array(z.object({
             year:z.number(),
@@ -158,15 +177,16 @@ export type staffType= {
     designation: string;
     contact_no: string;
     nature_of_job: string;
+    name_of_dist_team:string;
 }
 
 
 export const staffDetailsSchema=z.object({
     data:z.array(z.object({
-        contact_no:z.string(),
-        designation:z.string(),
-        name_of_dist_team:z.string(),
-        nature_of_job:z.string(),
+        contact_no:z.string().optional(),
+        designation:z.string().optional(),
+        name_of_dist_team:z.string().optional(),
+        nature_of_job:z.string().optional(),
     })),
     userID:z.string(),
     comp_code:z.string()
@@ -216,4 +236,41 @@ export type approveDrugLicenseType={
     user_type:string;
     id:string;
     status:string;
+}
+
+
+export const structuringFormSchema=z.object({
+    userID:z.string(),
+    comp_code:z.string(),
+    no_of_bricks:z.number(),
+    no_of_pharmacies:z.number(),
+    distributor_coverage:z.string(),
+    order_brookers:z.number(),
+    no_delivery_man:z.number(),
+    merge_ord_broker:z.number(),
+    vehicles:z.object({
+        three_wheelers:z.number(),
+        vans:z.number(),
+        bikes:z.number()
+    })
+})
+
+export type structuringType={
+    data:{
+        sales_structure:{
+            userID:string;
+            comp_code:string;
+            no_of_bricks:string;
+            no_of_pharnacies:string;
+            distributor_coverage:string;
+            order_brookers:string;
+            no_delivery_man:string;
+            merge_ord_broker:string;
+        };
+        vehicles:{
+            THREE_WHEELERS:string;
+            VANS:string;
+            BIKES:string;
+        }
+    }[]
 }

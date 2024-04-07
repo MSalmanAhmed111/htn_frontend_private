@@ -14,7 +14,7 @@ import {
 import {MONTHS} from "@/lib/constants";
 import TokenService from "@/services/token.service.ts";
 import {useEffect} from "react";
-import ProposedOrdersService from "@/services/proposed-orders.service.tsx";
+import ProposedOrdersService from "@/services/orders/proposed-orders.service.tsx";
 import LoadingPage from "@/components/common/loaders/loading-page.tsx";
 import {PROPOSED_ORDER_COLS} from "@/components/modules/order/proposed-orders/proposed-order-columns.tsx";
 import {ProposedOrderDataTable} from "@/components/modules/order/proposed-orders/proposed-order-data-table.tsx";

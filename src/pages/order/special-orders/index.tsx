@@ -25,7 +25,7 @@ import tokenService from "@/services/token.service.ts";
 import {useUserStore} from "@/store/user.store.ts";
 import {useNavigate} from "react-router-dom";
 import {ROUTE_PATHS} from "@/lib/constants/route-paths.ts";
-import SpecialOrdersService from "@/services/special-orders.service.tsx";
+import SpecialOrdersService from "@/services/orders/special-orders.service.tsx";
 import {specialOrderSearchSchema} from "@/lib/schema/special-order.ts";
 import {SPECIAL_ORDER_COLS} from "@/components/modules/order/special-orders/special-order-columns.tsx";
 import {SpecialOrderDataTable} from "@/components/modules/order/special-orders/special-order-data-table.tsx";

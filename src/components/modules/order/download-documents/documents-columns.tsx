@@ -25,6 +25,8 @@ import DefaultLoader from "@/components/common/loaders/default-loader.tsx";
 import {useUserStore} from "@/store/user.store.ts";
 import {USER_ROLES} from "@/lib/enums";
 import {Badge} from "@/components/ui/badge.tsx";
+import {removeDuplicateFileExtensions, truncateString} from "@/lib/helpers";
+import Moment from "react-moment";
 
 export const DOCUMENT_COLS: ColumnDef<documentType>[] = [
     {
@@ -37,34 +39,72 @@ export const DOCUMENT_COLS: ColumnDef<documentType>[] = [
             const docType=row.original.DOC_TYPE;
             return (
                 <>
-                    {docType==="INVOICE"&&<Badge className={"bg-[#0369a1] hover:bg-[#0369a1]/80"}  variant={"success"}>{docType}</Badge>}
-                    {docType==="LEDGER"&&<Badge className={"bg-[#9d174d] hover:bg-[#9d174d]/80"}  variant={"success"}>{docType}</Badge>}
-                    {docType==="DISPATCH"&&<Badge className={"bg-[#3730a3] hover:bg-[#3730a3]/80"}  variant={"success"}>{docType}</Badge>}
+                    {docType==="INVOICE"&&<Badge className={"bg-[#0369a1] hover:bg-[#0369a1]/80"}  variant={"success"}><a href={row.original.FILE_URL} download>{docType}</a></Badge>}
+                    {docType==="LEDGER"&& <Badge className={"bg-[#9d174d] hover:bg-[#9d174d]/80"} variant={"success"}><a
+                        href={row.original.FILE_URL} download>{docType}</a></Badge>}
+                    {docType === "DISPATCH" &&
+                        <Badge className={"bg-[#3730a3] hover:bg-[#3730a3]/80"} variant={"success"}><a
+                            href={row.original.FILE_URL} download>{docType}</a></Badge>}
                 </>
 
             )
         }
     },
     {
-        accessorKey: "YEAR",
+        accessorKey: "INVOICE_DATE",
         enableColumnFilter:true,
         header: ({ column }) => (
-            <DataTableColumnHeader column={column} title="Due Date" />
+            <DataTableColumnHeader column={column} title="Invoice Date" />
         ),
+        cell: ({row}) => {
+            return(
+               <Moment format={"DD/MM/YYYY"} date={row.original.UPLOAD_DATE}></Moment>
+            )
+        },
     },
     {
-        accessorKey: "MON",
+        accessorKey: "FROM",
         enableColumnFilter:true,
         header: ({ column }) => (
-            <DataTableColumnHeader column={column} title="Month" />
+            <DataTableColumnHeader column={column} title="From" />
         ),
+        cell: ({row}) => {
+            return(
+                <>
+                    {row.original.FROM?<Moment format={"DD/MM/YYYY"} date={row.original.FROM}></Moment>:<p>-</p>}
+                </>
+            )
+        },
     },
     {
-        accessorKey: "DocName",
+        accessorKey: "TO",
+        enableColumnFilter:true,
+        header: ({ column }) => (
+            <DataTableColumnHeader column={column} title="To" />
+        ),
+        cell: ({row}) => {
+            return(
+                <>
+                    {row.original.TO?<Moment format={"DD/MM/YYYY"} date={row.original.TO}></Moment>:<p>-</p>}
+                </>
+            )
+        },
+    },
+    {
+        accessorKey: "FILE_NAME",
         header: "Doc Name",
         cell: ({row}) => {
             return(
-                <p>{row.original.DOC_NUMBER}{row.original.FILE_TYPE}</p>
+            <TooltipProvider>
+                <Tooltip>
+                    <TooltipTrigger asChild>
+                        <p>{truncateString(removeDuplicateFileExtensions(row.original.FILE_NAME||""),20)}</p>
+                    </TooltipTrigger>
+                    <TooltipContent>
+                        <p>{removeDuplicateFileExtensions(row.original.FILE_NAME)}</p>
+                    </TooltipContent>
+                </Tooltip>
+            </TooltipProvider>
             )
         },
     },
@@ -103,7 +143,7 @@ export const DOCUMENT_COLS: ColumnDef<documentType>[] = [
            const {mutate:handleSaveDoc,isPending:isSaveDocPending}=useHandleSaveDocStatus();
             return(
                 <Dialog>
-                    {!isConfirmed&&userRole===USER_ROLES.DISTRIBUTOR&&<DialogTrigger  asChild>
+                    {!isConfirmed&&userRole===USER_ROLES.DISTRIBUTOR&&row.original.DOC_TYPE!=="DISPATCH"&&<DialogTrigger  asChild>
                         <IoEyeOutline className={"text-zinc-900 cursor-pointer"} size={20}/>
                     </DialogTrigger>}
                     <DialogContent className="text-zinc-900 sm:max-w-[425px]">

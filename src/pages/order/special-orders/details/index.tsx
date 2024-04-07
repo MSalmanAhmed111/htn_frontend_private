@@ -2,7 +2,6 @@ import {useLocation, useNavigate} from "react-router-dom";
 import {
     orderProductsType,
     proposedOrderPaymentDetailsType,
-    proposedOrderPaymentsType
 } from "@/lib/schema/proposed-order.ts";
 import {useEffect, useState} from "react";
 import LoadingPage from "@/components/common/loaders/loading-page.tsx";
@@ -12,14 +11,14 @@ import TokenService from "@/services/token.service.ts";
 import {Input} from "@/components/ui/input.tsx";
 import {Label} from "@/components/ui/label.tsx";
 import {specialOrderMasterType} from "@/lib/schema/special-order.ts";
-import SpecialOrdersService from "@/services/special-orders.service.tsx";
+import SpecialOrdersService from "@/services/orders/special-orders.service.tsx";
 import {
     SpecialOrderDetailsDataTable
 } from "@/components/modules/order/special-orders/details/special-order-details-data-table.tsx";
 import {
     SPECIAL_ORDER_DETAIL_COLS
 } from "@/components/modules/order/special-orders/details/special-order-details-columns.tsx";
-import {USER_ROLES} from "@/lib/enums";
+import {ORDER_TYPE, USER_ROLES} from "@/lib/enums";
 import {Button} from "@/components/ui/button.tsx";
 import DefaultLoader from "@/components/common/loaders/default-loader.tsx";
 import {
@@ -31,13 +30,14 @@ import {
     DialogTrigger
 } from "@/components/ui/dialog.tsx";
 import {useUserStore} from "@/store/user.store.ts";
-import ProposedOrdersService from "@/services/proposed-orders.service.tsx";
+import ProposedOrdersService from "@/services/orders/proposed-orders.service.tsx";
 import {
     SpecialOrderPaymentDataTable
 } from "@/components/modules/order/special-orders/payments/special-order-payments-data-table.tsx";
 import {
     SPECIAL_ORDER_PAYMENT_COLS
 } from "@/components/modules/order/special-orders/payments/special-order-payment-cols.tsx";
+import OrderService from "@/services/orders/order.service.tsx";
 
 
 
@@ -61,7 +61,8 @@ const SpecialOrderDetailsPage=()=>{
     const {data:orderData,isLoading:isOrderDataLoading}=useFetchSpecialOrderProducts(data.DOCNO);
     const [orderState,setOrderState]=useState<orderProductsType[]>([]);
     const [paymentState,setPaymentState]=useState<proposedOrderPaymentDetailsType[]>()
-
+    const {useHandleCancelOrder}=OrderService();
+    const {mutate:handleCancelOrder,isPending:isHandleCancelOrderPending}=useHandleCancelOrder()
     useEffect(() => {
         if(orderData){
             setOrderState(orderData?.data)
@@ -112,7 +113,7 @@ const SpecialOrderDetailsPage=()=>{
                                                        className={'w-full rounded border border-stroke bg-gray px-4.5 py-3 text-black   dark:bg-meta-4 dark:text-white'}></Input>
                                             </div>
                                         </div>
-                                        <Tabs   defaultValue={"products"} className="w-full mt-6">
+                                        <Tabs  defaultValue={"products"} className="w-full mt-6">
                                             <TabsList>
                                                 <TabsTrigger value="products">Products</TabsTrigger>
                                                 <TabsTrigger value="payments">Payments</TabsTrigger>
@@ -122,6 +123,7 @@ const SpecialOrderDetailsPage=()=>{
                                                 {userRole===USER_ROLES.DISTRIBUTOR&&<div className={"flex items-center gap-x-4"}>
                                                     <Button onClick={()=>{
                                                         saveOrder({
+                                                            status:5,
                                                             master:data,
                                                             document:orderState,
                                                             comp_code:TokenService.getCompany()?.COMP_CODE,
@@ -147,7 +149,7 @@ const SpecialOrderDetailsPage=()=>{
                                                                     saveOrder({
                                                                         master:data,
                                                                         status:1,
-                                                                        comp_code:TokenService.getCompany()?.COMP_CODE,
+                                                                        comp_code:TokenService.getCompany()?.COMP_CODE||"",
                                                                         seq_id:"113"
                                                                     })
                                                                 }}>{!isSaveOrderPending?"Yes":<DefaultLoader/>}</Button>
@@ -161,6 +163,15 @@ const SpecialOrderDetailsPage=()=>{
                                             </TabsContent>
                                         </Tabs>
                                     </div>
+
+                                {userRole===USER_ROLES.ADMIN&&<Button disabled={isHandleCancelOrderPending} onClick={()=>{
+                                    handleCancelOrder({
+                                        doc_no:data.DOCNO||"",
+                                        doc_type:ORDER_TYPE.SPECIAL
+                                    })
+                                }} className={"text-white"}>
+                                    {isHandleCancelOrderPending?<DefaultLoader/>:"Cancel Order"}
+                                </Button>}
                             </div>
                         </div>
                     </div>

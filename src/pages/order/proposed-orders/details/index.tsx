@@ -4,11 +4,13 @@ import {
     proposedOrderPaymentsType,
     proposedOrderType
 } from "@/lib/schema/proposed-order.ts";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import {useEffect, useMemo, useState} from "react";
-import ProposedOrderService from "@/services/proposed-orders.service.tsx";
+import ProposedOrderService from "@/services/orders/proposed-orders.service.tsx";
 import LoadingPage from "@/components/common/loaders/loading-page.tsx";
 import DashboardLayout from "@/components/layouts/dashboard-layout.tsx";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import moment from "moment";
 
 import {
     Dialog,
@@ -29,12 +31,13 @@ import {Input} from "@/components/ui/input.tsx";
 import {Button} from "@/components/ui/button.tsx";
 import {Label} from "@/components/ui/label.tsx";
 import DefaultLoader from "@/components/common/loaders/default-loader.tsx";
-import {USER_ROLES} from "@/lib/enums";
+import {ORDER_TYPE, USER_ROLES} from "@/lib/enums";
 import {useUserStore} from "@/store/user.store.ts";
 import {PROPOSED_ORDER_PAYMENT_COLS} from "@/components/modules/order/proposed-orders/payments/proposed-order-payment-cols.tsx";
 import {
     ProposedOrderPaymentsDataTable
 } from "@/components/modules/order/proposed-orders/payments/proposed-order-payment-data-table.tsx";
+import OrderService from "@/services/orders/order.service.tsx";
 
 function calculateTotalValues(data: orderProductsType[]) {
     let totalOrdQty = 0;
@@ -104,6 +107,12 @@ const ProposedOrderDetailsPage=()=>{
     if(isOrderDataLoading){
         return <LoadingPage/>
     }
+    const date2 = moment(data.CONFIRM_DATE);
+    const date1 = moment(data.TRN_DATE.replace("0023","2023"))
+
+    const diffInDays = date2.diff(date1, 'days');
+    const {useHandleCancelOrder}=OrderService();
+    const {mutate:handleCancelOrder,isPending:isHandleCancelOrderPending}=useHandleCancelOrder()
     return(
         <DashboardLayout>
             <div className="w-full mx-auto">
@@ -116,6 +125,18 @@ const ProposedOrderDetailsPage=()=>{
                                     Proposed Orders
                                 </h3>
                             </div>
+                            {diffInDays>0&&<Alert variant={"destructive"} className={"w-4/5 m-auto p-4 mt-4"}>
+                                <AlertTitle>Heads up!</AlertTitle>
+                                <AlertDescription>
+                                    The difference between Due Date And Confimation Date is {diffInDays} Days
+                                </AlertDescription>
+                            </Alert>}
+                            <Alert variant={"destructive"} className={"w-4/5 m-auto p-4 mt-4"}>
+                                <AlertTitle>Heads up!</AlertTitle>
+                                <AlertDescription>
+                                    The difference between  Confimation Date and Payment Date is 4 Days
+                                </AlertDescription>
+                            </Alert>
                             <div className="p-7 mb-2">
                                     <div>
                                         <div
@@ -244,6 +265,14 @@ const ProposedOrderDetailsPage=()=>{
                                         </div>}
                                     </div>
                             </div>
+                            {userRole===USER_ROLES.ADMIN&&<Button disabled={isHandleCancelOrderPending} onClick={()=>{
+                                handleCancelOrder({
+                                    doc_no:data.DOCNO||"",
+                                    doc_type:ORDER_TYPE.PORDER
+                                })
+                            }} className={"text-white"}>
+                                {isHandleCancelOrderPending?<DefaultLoader/>:"Cancel Order"}
+                            </Button>}
                         </div>
                     </div>
                 </div>

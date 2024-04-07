@@ -6,7 +6,7 @@ import {ADD_SPECIAL_ORDER_COLS} from "@/components/modules/order/special-orders/
 import {useEffect, useState} from "react";
 import tokenService from "@/services/token.service.ts";
 import {Button} from "@/components/ui/button.tsx";
-import SpecialOrdersService from "@/services/special-orders.service.tsx";
+import SpecialOrdersService from "@/services/orders/special-orders.service.tsx";
 import DefaultLoader from "@/components/common/loaders/default-loader.tsx";
 import {Label} from "@/components/ui/label.tsx";
 import {Input} from "@/components/ui/input.tsx";

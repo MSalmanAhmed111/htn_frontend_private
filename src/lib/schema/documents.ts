@@ -1,6 +1,7 @@
 
 export type  documentType ={
     DOC_TYPE: string;
+    FILE_NAME:string;
     SAPCODE: null | string;
     YEAR: string;
     MON: string;
@@ -17,6 +18,8 @@ export type  documentType ={
     LEDGER_VIEW: null | string;
     LEDGER_VIEW_DATE: null | string;
     ID: string;
+    TO:string;
+    FROM:string;
     IS_CONFIRMED:boolean;
 }
 

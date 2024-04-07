@@ -3,7 +3,6 @@ import GeneralInfoForm from "@/components/modules/profile/general-info.tsx";
 import ProfileService from "@/services/profile.service.tsx";
 import LoadingPage from "@/components/common/loaders/loading-page.tsx";
 import BankDetailsForm from "@/components/modules/profile/bank/bank-details.tsx";
-import IdentityDetails from "@/components/modules/profile/identity/identity-details.tsx";
 import BusinessTurnoverForm from "@/components/modules/profile/turnover/business-turnover.tsx";
 import StaffDetailsForm from "@/components/modules/profile/staff/staff-details.tsx";
 import tokenService from "@/services/token.service.ts";
@@ -18,13 +17,14 @@ import DistributorService from "@/services/distributor.service.tsx";
 import {useState} from "react";
 import {useUserStore} from "@/store/user.store.ts";
 import DefaultLoader from "@/components/common/loaders/default-loader.tsx";
+import StructuringInfoForm from "@/components/modules/profile/structuring-info.tsx";
 
 const steps = [
     { label: 'General Information' },
-    { label: 'Bank Details'},
-    { label: 'Identity Details'},
-    { label: 'Business Turnover'},
     { label: 'Staff Info'},
+    { label: 'Hilton Structuring Info'},
+    { label: 'Business Information'},
+    { label: 'Bank Details'},
 ];
 const ProfileStepper=()=>{
     const [selectedDistributor,setSelectedDistributor]=useState("");
@@ -41,20 +41,20 @@ const ProfileStepper=()=>{
         USER_ID:userRole===USER_ROLES.DISTRIBUTOR?user?.data.userID:selectedDistributor
     }
     const {step}=useProfileStore();
-    const {useHandleApproveUserProfile,useFetchProfileData,useFetchGetBankDetails,useFetchIdentityDetails,useFetchBusinessTurnoverDetails,useFetchStaffInfo}=ProfileService();
+    const {useHandleApproveUserProfile,useFetchStructuringInfo,useFetchProfileData,useFetchGetBankDetails,useFetchBusinessTurnoverDetails,useFetchStaffInfo}=ProfileService();
     const {data:profileData,isLoading:isProfileDataLoading}=useFetchProfileData(
         payload
     );
     const {data:bankData,isLoading:isBankDataLoading}=useFetchGetBankDetails(
         payload
     );
-    const {data:identityData,isLoading:isIdentityDataLoading}=useFetchIdentityDetails(
-        payload
-    );
     const {data:turnoverData,isLoading:isTurnoverDataLoading}=useFetchBusinessTurnoverDetails(
         payload
     );
     const {data:staffData,isLoading:isStaffDataLoading}=useFetchStaffInfo(
+        payload
+    );
+    const {data:structuringData,isLoading:isStructuringDataLoading}=useFetchStructuringInfo(
         payload
     );
     const {mutate:approveProfile,isPending:isApproveProfilePending}=useHandleApproveUserProfile();
@@ -69,28 +69,31 @@ const ProfileStepper=()=>{
             );
             case 1: return(
                 <>
-                    {isBankDataLoading&&<LoadingPage/>}
-                    {!isBankDataLoading&&<BankDetailsForm bank={bankData}/>}
+                    {isStaffDataLoading&&<LoadingPage/>}
+                    {!isStaffDataLoading&&<StaffDetailsForm staff={staffData}/>}
                 </>
             );
             case 2: return(
                 <>
-                    {isIdentityDataLoading&&<LoadingPage/>}
-                    {!isIdentityDataLoading&&<IdentityDetails identity={identityData}/>}
+                    {isStructuringDataLoading&&<LoadingPage/>}
+                    {!isStructuringDataLoading&&<StructuringInfoForm info={structuringData}/>}
                 </>
             );
+
             case 3: return(
                 <>
                     {isTurnoverDataLoading&&<LoadingPage/>}
                     {!isTurnoverDataLoading&&<BusinessTurnoverForm turnover={turnoverData}/>}
                 </>
             );
+
             case 4: return(
                 <>
-                    {isStaffDataLoading&&<LoadingPage/>}
-                    {!isStaffDataLoading&&<StaffDetailsForm staff={staffData}/>}
+                    {isBankDataLoading&&<LoadingPage/>}
+                    {!isBankDataLoading&&<BankDetailsForm bank={bankData}/>}
                 </>
             );
+
             default: return null;
         }
     }

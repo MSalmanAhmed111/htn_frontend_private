@@ -17,6 +17,7 @@ import {
 } from "@/components/ui/form"
 import Cookies from "js-cookie";
 import {useNavigate} from "react-router-dom";
+import {useMemo} from "react";
 
 export const getAssetByCode=(code:string)=>{
     switch (code){
@@ -51,6 +52,9 @@ const CompanySelectPage=()=>{
         Cookies.set("company",JSON.stringify(selectedCompany));
         navigate("/dashboard");
     }
+    const sortedCompanyData=useMemo(()=>{
+        return companyData?.data.sort((a, b) => parseInt(a.DISPLAY_ORDER) - parseInt(b.DISPLAY_ORDER));
+    },[companyData])
     return(
         <div className={"h-screen w-full flex flex-col justify-center items-center"}>
             {!isCompanyDataLoading&&<h2 className={" text-2xl lg:text-3xl font-semibold text-zinc-900 text-center"}>Please Select A Company To Continue</h2>}
@@ -64,7 +68,7 @@ const CompanySelectPage=()=>{
                 <FormItem>
                     <FormControl>
                         <div className={"flex  mt-20 justify-center gap-4 items-center flex-wrap"}>
-                            {companyData?.data.map((el, index) => {
+                            {sortedCompanyData?.map((el, index) => {
                                 return (
                                     <Card key={index} onClick={()=>{
                                         field.onChange(el.COMP_CODE)

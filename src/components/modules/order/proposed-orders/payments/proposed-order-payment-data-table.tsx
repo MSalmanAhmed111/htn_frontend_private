@@ -30,7 +30,7 @@ import {
     proposedOrderType
 } from "@/lib/schema/proposed-order.ts";
 import {Button} from "@/components/ui/button.tsx";
-import ProposedOrderService from "@/services/proposed-orders.service.tsx";
+import ProposedOrderService from "@/services/orders/proposed-orders.service.tsx";
 import TokenService from "@/services/token.service.ts";
 import DefaultLoader from "@/components/common/loaders/default-loader.tsx";
 

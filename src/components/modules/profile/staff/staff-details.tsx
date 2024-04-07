@@ -9,7 +9,7 @@ import {
     FormLabel,
     FormMessage,
 } from "@/components/ui/form.tsx";
-import {useFieldArray, useForm} from "react-hook-form";
+import {useForm} from "react-hook-form";
 import {zodResolver} from "@hookform/resolvers/zod";
 import {Input} from "@/components/ui/input.tsx";
 import {
@@ -24,13 +24,16 @@ import {DataTable} from "@/components/ui/data-table.tsx";
 import {STAFF_COLS} from "@/components/modules/profile/staff/staff-columns.tsx";
 import {useUserStore} from "@/store/user.store.ts";
 import {USER_ROLES} from "@/lib/enums";
-import {useLocation, useNavigate} from "react-router-dom";
+import {useLocation} from "react-router-dom";
 import {ROUTE_PATHS} from "@/lib/constants/route-paths.ts";
+import {useProfileStore} from "@/store/profile.store.ts";
+
+
+export const STAFF_LIST=["Branch Manager","Business Manager","Operations Manager","Accounts/Claims Officer","IT Manager/Executive/Officer","Warehouse Manager/In Charge/Officer"]
 
 
 const StaffDetailsForm = ({staff}:{staff:fetchAllStaffApiResponse|undefined}) => {
     const {pathname}=useLocation();
-    const navigate=useNavigate();
     const user=tokenService.getUser();
     const payload={
         COMP_CODE:"002",
@@ -44,18 +47,18 @@ const StaffDetailsForm = ({staff}:{staff:fetchAllStaffApiResponse|undefined}) =>
                     contact_no: el.contact_no,
                     designation: el.designation,
                     nature_of_job:el.nature_of_job,
-                    name_of_dist_team:""
+                    name_of_dist_team:el.name_of_dist_team
                 }
             }):[{contact_no: "",designation:"",name_of_dist_team:"",nature_of_job:""}],
             comp_code: payload.COMP_CODE,
             userID: payload.userID
         }
     })
-    const {control}=form;
-    const { fields, append } = useFieldArray({
-        control,
-        name: "data"
-    });
+    // const {control}=form;
+    // const { fields, append } = useFieldArray({
+    //     control,
+    //     name: "data"
+    // });
     const {useHandleCreateStaff}=ProfileService();
     const {mutate:handleCreateStaff,isPending:isHandleCreateStaffPending,isSuccess:isHandleCreateStaffSuccess}=useHandleCreateStaff();
 
@@ -66,7 +69,7 @@ const StaffDetailsForm = ({staff}:{staff:fetchAllStaffApiResponse|undefined}) =>
     useEffect(() => {
         if(isHandleCreateStaffSuccess){
             if(pathname===ROUTE_PATHS.PROFILE_VERIFY){
-                navigate(ROUTE_PATHS.LICENSE_VERIFY)
+                setStep(step + 1);
             }
             else{
                 setIsEdit(false);
@@ -74,6 +77,7 @@ const StaffDetailsForm = ({staff}:{staff:fetchAllStaffApiResponse|undefined}) =>
         }
     }, [isHandleCreateStaffSuccess]);
     const {userRole}=useUserStore();
+    const {step,setStep}=useProfileStore()
     return (
         <div className="w-full mx-auto">
             {!isEdit&&userRole===USER_ROLES.DISTRIBUTOR && <button
@@ -84,7 +88,7 @@ const StaffDetailsForm = ({staff}:{staff:fetchAllStaffApiResponse|undefined}) =>
                 Edit Staff
             </button>}
             {!isEdit && staff && <div className={"m-auto"}>
-                <DataTable columns={STAFF_COLS} data={staff?.data||[]}/>
+                <DataTable columns={STAFF_COLS} data={staff?.data.filter((el=>el.name_of_dist_team!==null&&el.name_of_dist_team!==""))||[]}/>
             </div>}
             {isEdit&&<div className="max-w-[800px] m-auto gap-8">
                 <div className="col-span-5 xl:col-span-3">
@@ -94,23 +98,23 @@ const StaffDetailsForm = ({staff}:{staff:fetchAllStaffApiResponse|undefined}) =>
                             <h3 className="font-medium text-black dark:text-white">
                                 Bank Details
                             </h3>
-                            <button
-                                onClick={()=>{
-                                    append({contact_no: "",designation:"",name_of_dist_team:"",nature_of_job:""})
-                                }}
-                                className="flex justify-center rounded bg-primary px-6 py-2 font-medium text-gray hover:bg-opacity-90"
-                                type="button"
-                            >
-                                Add
-                            </button>
+                            {/*<button*/}
+                            {/*    onClick={()=>{*/}
+                            {/*        append({contact_no: "",designation:"",name_of_dist_team:"",nature_of_job:""})*/}
+                            {/*    }}*/}
+                            {/*    className="flex justify-center rounded bg-primary px-6 py-2 font-medium text-gray hover:bg-opacity-90"*/}
+                            {/*    type="button"*/}
+                            {/*>*/}
+                            {/*    Add*/}
+                            {/*</button>*/}
                         </div>
                         <div className="p-7 ">
                             <Form {...form}>
                                 <form onSubmit={form.handleSubmit(onSubmit)}>
-                                    {fields.map((_, index) => {
+                                    {STAFF_LIST.map((el, index) => {
                                         return (
                                             <div key={index} className={"w-full"}>
-                                                <h4 className={"text-zinc-900 font-semibold text-lg mb-4"}>Staff # {index+1}</h4>
+                                                <h4 className={"text-zinc-900 font-semibold text-lg mb-4"}>{el}</h4>
                                                 <div className={"w-full grid grid-cols-1 md:grid-cols-2 gap-x-4"}>
                                                     <FormField
                                                         control={form.control}
@@ -200,6 +204,22 @@ const StaffDetailsForm = ({staff}:{staff:fetchAllStaffApiResponse|undefined}) =>
                         </div>
                     </div>
                 </div>
+            </div>}
+            {!isEdit&&<div className={"flex items-center gap-2"}>
+              <button
+                    onClick={()=>setStep(step-1)}
+                    className="flex mt-4 justify-center rounded bg-zinc-900 text-white border border-black px-6 py-2 font-medium  hover:bg-opacity-90"
+                    type="button"
+                >
+                    Back
+                </button>
+                <button
+                    onClick={()=>setStep(step+1)}
+                    className="flex mt-4 justify-center rounded bg-primary px-6 py-2 font-medium text-gray hover:bg-opacity-90"
+                    type="button"
+                >
+                    Next
+                </button>
             </div>}
         </div>
     );

@@ -2,49 +2,69 @@
 
 import { ColumnDef } from "@tanstack/react-table"
 import {businessTurnover} from "@/lib/schema/profile.ts";
-
-
-const currentYear = new Date().getFullYear();
-const lastYear = currentYear - 1;
-const twoYearsAgo = currentYear - 2;
-
 export const TURNOVER_COLS: ColumnDef<businessTurnover>[] = [
     {
         accessorKey: "company_name",
         header: "Company Name",
     },
     {
-        accessorKey: "particulars",
-        header: "Particulars",
-    },
-    {
         accessorKey: "startup_date",
         header: "Startup Date",
+        cell:({row})=>{
+            return <p>{row.original.startup_date.split("T")[0]}</p>
+        }
     },
     {
         accessorKey: "currentSales",
-        header: `Sales ${currentYear}`,
+        header: `Sales 2021`,
         cell: ({row}) => {
             return(
-                <p>{row?.original?.sales[0].sale??0}</p>
+                <p>{row?.original?.sales[0]?.sale.toLocaleString()??0}</p>
             )
         },
     },
     {
-        accessorKey: "lastYearSales",
-        header: `Sales ${lastYear}`,
+        accessorKey: "2022sales",
+        header: `Sales 2022`,
         cell: ({row}) => {
             return(
-                <p>{row?.original?.sales[1].sale??0}</p>
+                <p>{row?.original?.sales[1]?.sale.toLocaleString()??0}</p>
             )
         },
     },
     {
-        accessorKey: "twoYearsAgoSales",
-        header: `Sales ${twoYearsAgo}`,
+        accessorKey: "2023sales",
+        header: `Sales 2023`,
         cell: ({row}) => {
             return(
-                <p>{row?.original?.sales[2].sale??0}</p>
+                <p>{row?.original?.sales[2]?.sale.toLocaleString()??0}</p>
+            )
+        },
+    },
+    {
+        accessorKey: "2024sales",
+        header: `Sales 2024`,
+        cell: ({row}) => {
+            return(
+                <p>{row?.original?.sales[3]?.sale.toLocaleString()??0}</p>
+            )
+        },
+    },
+    {
+        accessorKey: "2025sales",
+        header: `Sales 2025`,
+        cell: ({row}) => {
+            return(
+                <p>{row?.original?.sales[4]?.sale.toLocaleString()??0}</p>
+            )
+        },
+    },
+    {
+        accessorKey: "2026sales",
+        header: `Sales 2026`,
+        cell: ({row}) => {
+            return(
+                <p>{row?.original?.sales[5]?.sale.toLocaleString()??0}</p>
             )
         },
     },

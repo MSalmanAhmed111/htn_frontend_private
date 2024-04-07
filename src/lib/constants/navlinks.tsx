@@ -27,7 +27,7 @@ export const ROUTES = [
             },
             {
                 route: "/setup/category",
-                title: "Category",
+                title: "Complain Categories",
             },
             {
                 route: "/setup/distributor",

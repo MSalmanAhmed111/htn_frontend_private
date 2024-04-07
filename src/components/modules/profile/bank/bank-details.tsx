@@ -8,6 +8,13 @@ import {
     FormLabel,
     FormMessage,
 } from "@/components/ui/form.tsx";
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from "@/components/ui/select"
 import {useFieldArray, useForm} from "react-hook-form";
 import {zodResolver} from "@hookform/resolvers/zod";
 import {Input} from "@/components/ui/input.tsx";
@@ -22,8 +29,10 @@ import tokenService from "@/services/token.service.ts";
 import {useProfileStore} from "@/store/profile.store.ts";
 import {useUserStore} from "@/store/user.store.ts";
 import {USER_ROLES} from "@/lib/enums";
-import {useLocation} from "react-router-dom";
+import {useLocation, useNavigate} from "react-router-dom";
 import {ROUTE_PATHS} from "@/lib/constants/route-paths.ts";
+import ProposedOrderService from "@/services/orders/proposed-orders.service.tsx";
+import LoadingPage from "@/components/common/loaders/loading-page.tsx";
 
 
 
@@ -62,12 +71,13 @@ const BankDetailsForm = ({bank}:{bank:fetchBankProfileApiResponse|undefined}) =>
         handleCreateBank(data);
     }
     const {pathname}=useLocation();
+    const navigate=useNavigate();
 
     const [isEdit,setIsEdit]=useState(pathname === ROUTE_PATHS.PROFILE_VERIFY);
     useEffect(() => {
         if(isHandleBankAddSuccess){
             if(pathname===ROUTE_PATHS.PROFILE_VERIFY){
-                setStep(step+1);
+                navigate(ROUTE_PATHS.LICENSE_VERIFY)
             }
             else{
                 setIsEdit(false);
@@ -76,7 +86,11 @@ const BankDetailsForm = ({bank}:{bank:fetchBankProfileApiResponse|undefined}) =>
     }, [isHandleBankAddSuccess]);
 
     const {step,setStep}=useProfileStore();
-
+    const {useFetchGetBankDetails}=ProposedOrderService();
+    const {data:bankData,isLoading:isBankDataLoading}=useFetchGetBankDetails();
+     if(isBankDataLoading){
+         return <LoadingPage/>
+     }
     return (
         <div className="w-full mx-auto">
             {!isEdit &&userRole===USER_ROLES.DISTRIBUTOR&& <button
@@ -124,15 +138,24 @@ const BankDetailsForm = ({bank}:{bank:fetchBankProfileApiResponse|undefined}) =>
                                                     <FormField
                                                         control={form.control}
                                                         {...form.register(`data.${index}.bank_name`)}
-                                                        render={({field}) => (
-                                                            <FormItem className={'mb-5.5'}>
-                                                                <FormLabel>Bank Name </FormLabel>
-                                                                <FormControl>
-                                                                    <Input
-                                                                        className={'w-full rounded border border-stroke bg-gray px-4.5 py-3 text-black   dark:bg-meta-4 dark:text-white'}
-                                                                        placeholder="Bank Name" {...field} />
-                                                                </FormControl>
-                                                                <FormMessage/>
+                                                        render={({ field }) => (
+                                                            <FormItem>
+                                                                <FormLabel>Bank Name</FormLabel>
+                                                                <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                                                    <FormControl>
+                                                                        <SelectTrigger className={"w-full rounded border border-stroke bg-gray px-4.5 py-3 text-black   dark:bg-meta-4 dark:text-white"}>
+                                                                            <SelectValue placeholder="Select Bank" />
+                                                                        </SelectTrigger>
+                                                                    </FormControl>
+                                                                    <SelectContent>
+                                                                        {bankData?.data.map((el,index)=>{
+                                                                            return(
+                                                                                <SelectItem key={index} value={el.BANK_NAME}>{el.BANK_NAME}</SelectItem>
+                                                                            )
+                                                                        })}
+                                                                    </SelectContent>
+                                                                </Select>
+                                                                <FormMessage />
                                                             </FormItem>
                                                         )}
                                                     />
@@ -210,11 +233,11 @@ const BankDetailsForm = ({bank}:{bank:fetchBankProfileApiResponse|undefined}) =>
                 </div>
             </div>}
             {!isEdit&&<button
-                onClick={()=>setStep(step+1)}
-                className="flex mt-4 justify-center rounded bg-primary px-6 py-2 font-medium text-gray hover:bg-opacity-90"
+                onClick={()=>setStep(step-1)}
+                className="flex mt-4 justify-center rounded bg-zinc-900 text-white border border-black px-6 py-2 font-medium  hover:bg-opacity-90"
                 type="button"
             >
-                Next
+                Back
             </button>}
         </div>
     );

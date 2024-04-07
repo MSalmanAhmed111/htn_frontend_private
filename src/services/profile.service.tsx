@@ -11,7 +11,7 @@ import {
     fetchBankProfileApiResponse,
     generalProfileFormSchema,
     identitySchema,
-    profileDataApiResponse, staffDetailsSchema
+    profileDataApiResponse, staffDetailsSchema, structuringFormSchema, structuringType
 } from "@/lib/schema/profile.ts";
 import {toast} from "sonner";
 import {errorType, userPayloadType} from "@/lib/types";
@@ -76,6 +76,17 @@ const ProfileService = () => {
         return useQuery({
             queryFn: fetchProfile,
             queryKey: [`distributor-staff`,data.USER_ID],
+            retry: 0,
+        });
+    };
+    const useFetchStructuringInfo = (data:userPayloadType) => {
+        function fetchProfile(): Promise<structuringType> {
+            return axios.post("/api/distributor/get-hilton-sales-n-structuring-info", data).then((res) => res.data);
+        }
+
+        return useQuery({
+            queryFn: fetchProfile,
+            queryKey: [`structuring`,data.USER_ID],
             retry: 0,
         });
     };
@@ -253,6 +264,25 @@ const ProfileService = () => {
             retry: 0,
         });
     };
+    const useHandleSaveStructuringInfo = () => {
+        function handleLogin(data:z.infer<typeof structuringFormSchema>): Promise<z.infer<typeof structuringFormSchema>> {
+            return axios.post("/api/distributor/save-hilton-sales-n-structuring-info", data).then((res) => res.data);
+        }
+        const onSuccess = async () => {
+            toast.success("Structuring Info Updated Successfully");
+            // await queryClient.invalidateQueries({queryKey:["distributor-profile"]})
+        };
+        const onError = (error: errorType) => {
+            toast.error(viewError(error.response.data.statusDescription));
+        };
+
+        return useMutation({
+            mutationFn: handleLogin,
+            onError,
+            onSuccess,
+            retry: 0,
+        });
+    };
     return {
         useFetchProfileData,
         useHandleCreateProfile,
@@ -267,7 +297,9 @@ const ProfileService = () => {
         useFetchDrugLicense,
         useHandleAddDrugLicense,
         useHandleApproveDrugLicense,
-        useHandleApproveUserProfile
+        useHandleApproveUserProfile,
+        useFetchStructuringInfo,
+        useHandleSaveStructuringInfo
     };
 };
 export default ProfileService;

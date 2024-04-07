@@ -21,7 +21,7 @@ export const SPECIAL_ORDER_DETAIL_COLS: ColumnDef<orderProductsType>[] = [
         header:"Net Price",
         cell:({row})=>{
             return(
-                <p>{Number(row.original.RATE).toFixed(2)}</p>
+                <p>{Number(row.original.RATE).toLocaleString()}</p>
             )
         }
     },
@@ -57,7 +57,7 @@ export const SPECIAL_ORDER_DETAIL_COLS: ColumnDef<orderProductsType>[] = [
         header:"Value",
         cell:({row})=>{
             return(
-                <p>{Number(row.original.VALUE).toFixed(2)}</p>
+                <p>{Number(row.original.VALUE).toLocaleString()}</p>
             )
         }
     },
@@ -66,7 +66,7 @@ export const SPECIAL_ORDER_DETAIL_COLS: ColumnDef<orderProductsType>[] = [
         header:"GST",
         cell:({row})=>{
             return(
-                <p>{Number(row.original.SALESTAXPER).toFixed(2)}</p>
+                <p>{Number(row.original.SALESTAXPER).toLocaleString()}</p>
             )
         }
     },
@@ -75,7 +75,7 @@ export const SPECIAL_ORDER_DETAIL_COLS: ColumnDef<orderProductsType>[] = [
         header:"GST Value",
         cell:({row})=>{
             return(
-                <p>{(Number(row.original.SALESTAXPER)*Number(row.original.VALUE)).toFixed(2)}</p>
+                <p>{(Number(row.original.SALESTAXPER)*Number(row.original.VALUE)).toLocaleString()}</p>
             )
         }
 
@@ -85,7 +85,7 @@ export const SPECIAL_ORDER_DETAIL_COLS: ColumnDef<orderProductsType>[] = [
         header:"Add Tax%",
         cell:({row})=>{
             return(
-                <p>{Number(row.original.ADDSURC).toFixed(2)}</p>
+                <p>{Number(row.original.ADDSURC).toLocaleString()}</p>
             )
         }
     },
@@ -94,7 +94,7 @@ export const SPECIAL_ORDER_DETAIL_COLS: ColumnDef<orderProductsType>[] = [
         header:"Add Tax Value",
         cell:({row})=>{
             return(
-                <p>{parseFloat(row.original.ADDSURC)*Number(row.original.VALUE)/100}</p>
+                <p>{(parseFloat(row.original.ADDSURC)*Number(row.original.VALUE)/100).toLocaleString()}</p>
             )
         }
     },
@@ -103,22 +103,31 @@ export const SPECIAL_ORDER_DETAIL_COLS: ColumnDef<orderProductsType>[] = [
         header:"Adv Tax%",
         cell:({row})=>{
             return(
-                <p>{parseFloat(row.original.ADV_TAX_PER)}</p>
+                <p>{parseFloat(row.original.ADV_TAX_PER||0).toLocaleString()}</p>
             )
         }
     },
     {
         accessorKey: "ADV_TAX_AMOUNT",
         header:"Adv Amount",
-
+        cell:({row})=>{
+            return(
+                <p>{Number(row.original.ADV_TAX_AMOUNT||0).toLocaleString()}</p>
+            )
+        }
     },
     {
         accessorKey: "TOT_VALUE",
         header:"Net Value",
+        cell:({row})=>{
+            return(
+                <p>{Number(row.original.TOT_VALUE).toLocaleString()}</p>
+            )
+        },
         footer: ({ table }) => {
             return(
                 <p>
-                    {table.getFilteredRowModel().rows.reduce((total, row) => total + Number(row.getValue('TOT_VALUE')), 0).toFixed(2)}
+                    {table.getFilteredRowModel().rows.reduce((total, row) => total + Number(row.getValue('TOT_VALUE')), 0).toLocaleString()}
                 </p>
             )
         },

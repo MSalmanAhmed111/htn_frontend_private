@@ -17,13 +17,6 @@ import {Button} from "@/components/ui/button.tsx";
 
 export const CATEGORY_COLS: ColumnDef<categoryType>[] = [
     {
-        accessorKey: "CATEGORY_ID",
-        enableColumnFilter:true,
-        header: ({ column }) => (
-            <DataTableColumnHeader column={column} title="Category ID" />
-        ),
-    },
-    {
         accessorKey: "CATEGORY",
         enableColumnFilter:true,
         header: ({ column }) => (

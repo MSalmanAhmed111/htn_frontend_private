@@ -18,7 +18,10 @@ export const ADD_SPECIAL_ORDER_COLS: ColumnDef<specialProductsType>[] = [
     },
     {
         accessorKey: "RATE",
-        header:"Net Price"
+        header:"Net Price",
+        cell:({row})=>{
+            return  <p>{Number(row.original.RATE).toLocaleString()}</p>
+        }
     },
     {
         accessorKey: "ORD_QTY",
@@ -49,44 +52,66 @@ export const ADD_SPECIAL_ORDER_COLS: ColumnDef<specialProductsType>[] = [
     },
     {
         accessorKey: "VALUE",
-        header:"Value"
+        header:"Value",
+        cell:({row})=>{
+            return  <p>{Number(row.original.VALUE).toLocaleString()}</p>
+        }
     },
     {
         accessorKey: "SALESTAXPER",
-        header:"GST"
+        header:"GST",
+        cell:({row})=>{
+            return  <p>{Number(row.original.SALESTAXPER).toLocaleString()}</p>
+        }
     },
     {
         accessorKey: "GST_VALUE",
-        header:"GST Value"
+        header:"GST Value",
+        cell:({row})=>{
+            return  <p>{Number(row.original.GST_VALUE).toLocaleString()}</p>
+        }
     },
     {
         accessorKey: "ADDSURC",
-        header:"Add Tax%"
+        header:"Add Tax%",
     },
     {
         accessorKey: "ADDSURC_VALUE",
-        header:"Add Tax Value"
+        header:"Add Tax Value",
+        cell:({row})=>{
+            return  <p>{Number(row.original.ADDSURC_VALUE).toLocaleString()}</p>
+        }
     },
     {
         accessorKey: "ADV_TAX_PER",
         header:"Adv Tax%",
         cell:({row})=>{
-            return(
-                <p>{parseFloat(row.original.ADV_TAX_PER.toFixed(2))}</p>
+            return (
+                <p>{Number(row?.original?.ADV_TAX_PER)?.toLocaleString()??"-"}</p>
             )
         }
     },
     {
         accessorKey: "ADV_TAX_AMOUNT",
-        header:"Adv Amount"
+        header:"Adv Amount",
+        cell:({row})=>{
+            return (
+                <p>{Number(row?.original?.ADV_TAX_AMOUNT)?.toLocaleString()??"-"}</p>
+            )
+        }
     },
     {
         accessorKey: "TOT_VALUE",
        header:"Net Value",
+        cell:({row})=>{
+            return (
+                <p>{Number(row?.original?.TOT_VALUE)?.toLocaleString()??"-"}</p>
+            )
+        },
         footer: ({ table }) => {
             return(
                 <p>
-                    {table.getFilteredRowModel().rows.reduce((total, row) => total + Number(row.getValue('TOT_VALUE')), 0).toFixed(2)}
+                    {table.getFilteredRowModel().rows.reduce((total, row) => total + Number(row.getValue('TOT_VALUE')), 0).toLocaleString()}
                 </p>
             )
         },

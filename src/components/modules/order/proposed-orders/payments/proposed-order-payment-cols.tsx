@@ -7,8 +7,9 @@ import {useUserStore} from "@/store/user.store.ts";
 import {useEffect, useState} from "react";
 import {USER_ROLES} from "@/lib/enums";
 import {Select, SelectContent, SelectItem, SelectTrigger, SelectValue} from "@/components/ui/select.tsx";
-import ProposedOrderService from "@/services/proposed-orders.service.tsx";
+import ProposedOrderService from "@/services/orders/proposed-orders.service.tsx";
 import {Input} from "@/components/ui/input.tsx";
+import {NON_BANK_PAYMENTS} from "@/lib/constants";
 
 export const PROPOSED_ORDER_PAYMENT_COLS: ColumnDef<proposedOrderPaymentsType>[] = [
     {
@@ -46,11 +47,16 @@ export const PROPOSED_ORDER_PAYMENT_COLS: ColumnDef<proposedOrderPaymentsType>[]
                 </Select>
             )
         },
+        footer: () => {
+            return(
+                <p>Total</p>
+            )
+        },
     },
     {
         accessorKey: "BANK_NAME",
         header:"Bank Name",
-        cell: ({ getValue, row: { index }, column, table }) => {
+        cell: ({ getValue, row: { index,original }, column, table }) => {
             const initialValue = getValue()
             const {useFetchGetBankDetails}=ProposedOrderService();
             const {data:bankData}=useFetchGetBankDetails();
@@ -67,20 +73,17 @@ export const PROPOSED_ORDER_PAYMENT_COLS: ColumnDef<proposedOrderPaymentsType>[]
             return(
                 <Select  defaultValue={initialValue as string}  onValueChange={(e)=>{
                     setValue(e);
-                    console.log(e)
                     onBlur(e);
-                }}  disabled={userRole===USER_ROLES.ADMIN}>
+                    }}  disabled={userRole===USER_ROLES.ADMIN||NON_BANK_PAYMENTS.includes(original.PAY_ID)}>
                     <SelectTrigger>
                         <SelectValue placeholder="Bank" />
                     </SelectTrigger>
                     <SelectContent>
-                        {/*{paymentData?.data?.map((el,index)=>{*/}
-                        {/*    return(*/}
-                        {/*        <SelectItem key={index} value={el.PAY_ID}>{el.PAY_DESC}</SelectItem>*/}
-                        {/*    )*/}
-                        {/*})}*/}
-                        <SelectItem key={index} value={"Bank Al Habib"}>Bank Al Habib</SelectItem>
-                        <SelectItem key={index} value={"Meezan Bank"}>Meezan Bank</SelectItem>
+                        {bankData?.data.map((el,index)=>{
+                            return(
+                                <SelectItem key={index} value={el.BANK_NAME}>{el.BANK_NAME}</SelectItem>
+                            )
+                        })}
                     </SelectContent>
                 </Select>
             )
@@ -88,7 +91,7 @@ export const PROPOSED_ORDER_PAYMENT_COLS: ColumnDef<proposedOrderPaymentsType>[]
     },
     {
         accessorKey: "PAY_NO",
-        header:"Deposit Slip",
+        header:"Reference/Deposit Slip",
         cell: ({ getValue, row: { index }, column, table }) => {
             const initialValue = getValue()
             const {userRole}=useUserStore();
@@ -133,24 +136,29 @@ export const PROPOSED_ORDER_PAYMENT_COLS: ColumnDef<proposedOrderPaymentsType>[]
                     placeholder={"Amount"}
                     disabled={userRole===USER_ROLES.ADMIN}
                     value={value as string}
-                    onChange={e => setValue(e.target.value)}
+                    onChange={e => setValue(Number(e.target.value))}
                     onBlur={onBlur}
                     type={"number"}
                 />
             )
         },
+        footer: ({ table }) => {
+            return(
+                <p>
+                    {table.getFilteredRowModel().rows.reduce((total, row) => total + Number(row.getValue('PAY_AMT')), 0).toLocaleString()}
+                </p>
+            )
+        }
     },
     {
         accessorKey: "actions",
         header: "Payslip",
         cell: ({row}) => {
-            console.log(row.original,"orignal row")
             return(
                 <div>
                     <ViewPaymentImage data={row.original}/>
                 </div>
             )
         },
-
     },
 ]

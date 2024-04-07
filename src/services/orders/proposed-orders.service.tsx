@@ -4,6 +4,7 @@ import {toast} from "sonner";
 import {errorType} from "@/lib/types";
 import {viewError} from "@/lib/helpers";
 import {
+    bankType,
     fetchAllPaymentListApiResponse, fetchAllProposedOrderPaymentDetailsApiResponse,
     fetchAllProposedOrdersApiResponse, fetchOrderProductsApiResponse,
     orderProductsPayloadType,
@@ -71,7 +72,7 @@ const ProposedOrderService = () => {
         });
     };
     const useFetchGetBankDetails = () => {
-        function fetchProfile(): Promise<fetchOrderProductsApiResponse> {
+        function fetchProfile(): Promise<bankType> {
             return axios.get("/api/orders/pOrder/get_bank").then((res) => res.data);
         }
 
@@ -113,24 +114,24 @@ const ProposedOrderService = () => {
             retry: 0,
         });
     };
-    const useHandleInsertPayment = () => {
-        function handleSave(data:z.infer<typeof paymentFormSchema>): Promise<fetchAllProposedOrdersApiResponse> {
-            return axios.post("/api/orders/pOrder/payment-insert", {PAYMENT:data}).then((res) => res.data);
-        }
-        const onSuccess = async () => {
-            toast.success("Payment Added Successfully");
-        };
-        const onError = (error: errorType) => {
-            toast.error(viewError(error.response.data.statusDescription));
-        };
-
-        return useMutation({
-            mutationFn: handleSave,
-            onError,
-            onSuccess,
-            retry: 0,
-        });
-    };
+    // const useHandleInsertPayment = () => {
+    //     function handleSave(data:z.infer<typeof paymentFormSchema>): Promise<fetchAllProposedOrdersApiResponse> {
+    //         return axios.post("/api/orders/pOrder/payment-insert", {PAYMENT:data}).then((res) => res.data);
+    //     }
+    //     const onSuccess = async () => {
+    //         toast.success("Payment Added Successfully");
+    //     };
+    //     const onError = (error: errorType) => {
+    //         toast.error(viewError(error.response.data.statusDescription));
+    //     };
+    //
+    //     return useMutation({
+    //         mutationFn: handleSave,
+    //         onError,
+    //         onSuccess,
+    //         retry: 0,
+    //     });
+    // };
     return {
         useHandleSearchOrders,
         useFetchProposedOrderPaymentDetails,
@@ -140,7 +141,7 @@ const ProposedOrderService = () => {
         useFetchGetBankDetails,
         useFetchProposedOrderPayments,
         useFetchProposedOrderPaymentImage,
-        useHandleInsertPayment,
+        // useHandleInsertPayment,
     };
 };
 export default ProposedOrderService;

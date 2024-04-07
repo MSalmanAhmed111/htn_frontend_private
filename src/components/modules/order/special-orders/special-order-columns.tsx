@@ -43,17 +43,18 @@ export const SPECIAL_ORDER_COLS: ColumnDef<specialOrderMasterType>[] = [
     {
         accessorKey: "APP_VALUE",
         header:"Order Value",
-    },
-    {
-        accessorKey: "APP_VALUE",
-        header:"Order Value",
+        cell: ({row}) => {
+            return(
+                <p>{Number(row.original.APP_VALUE).toLocaleString()}</p>
+            )
+        },
     },
     {
         accessorKey: "APP_PRICE",
         header:"App Price",
         cell:({row})=>{
             return(
-                <p>{Number(row.original.APP_PRICE).toFixed(2)}</p>
+                <p>{Number(row.original.APP_PRICE).toLocaleString()}</p>
             )
         }
 

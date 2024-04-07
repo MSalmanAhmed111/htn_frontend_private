@@ -59,4 +59,6 @@ export type specialProductsType = {
     ADDSURC_VALUE: number;
     GST_VALUE: number;
 };
-export type mutatedSpecialProductsType=specialProductsType[];
+export type mutatedSpecialProductsType={
+    data:specialProductsType[];
+}

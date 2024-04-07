@@ -30,3 +30,5 @@ export function makeid(length:number) {
 
 
 export const MEDIA_BASEURL="http://localhost:5002/uploads"
+
+export const NON_BANK_PAYMENTS=["Tax Challans","Credit Note","CN","TAX"];

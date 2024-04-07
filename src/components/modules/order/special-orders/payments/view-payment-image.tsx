@@ -3,7 +3,7 @@ import {
     DialogContent,
     DialogTrigger,
 } from "@/components/ui/dialog"
-import ProposedOrdersService from "@/services/proposed-orders.service.tsx";
+import ProposedOrdersService from "@/services/orders/proposed-orders.service.tsx";
 import {useState} from "react";
 import TokenService from "@/services/token.service.ts";
 import UploadsService from "@/services/uploads.service.tsx";
@@ -28,7 +28,7 @@ const ViewPaymentImage=({id}:{id:string})=>{
       }}>
           <DialogTrigger className={"text-primary underline"}>Attachements</DialogTrigger>
           <DialogContent>
-              {orderImage?<img src={`http://localhost:5002/uploads/${orderImage.data[0].IMAGE_NAME}`}/>:<div>
+              {orderImage?<img/>:<div>
                   <Label>Picture</Label>
                   <Input
                       placeholder="Picture"

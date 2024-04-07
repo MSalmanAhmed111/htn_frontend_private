@@ -20,13 +20,28 @@ export const PRODUCT_COLS: ColumnDef<productType>[] = [
     {
         accessorKey: "DP",
         header: "DP",
+        cell:({row})=>{
+            return(
+                <p>{Number(row.original.DP).toLocaleString()}</p>
+            )
+        }
     },
     {
         accessorKey: "MRP",
         header: "MRP",
+        cell:({row})=>{
+            return(
+                <p>{Number(row.original.MRP).toLocaleString()}</p>
+            )
+        }
     },
     {
         accessorKey: "TP",
         header: "TP",
+        cell:({row})=>{
+            return(
+                <p>{Number(row.original.TP).toLocaleString()}</p>
+            )
+        }
     },
 ]

@@ -5,10 +5,30 @@ import {UNPROTECTED_ROUTES, DISTRIBUTOR_ROUTES, ADMIN_ROUTES, UNVERIFIED_ROUTES}
 import AuthGuard from "./auth-guard";
 import {useUserStore} from "@/store/user.store.ts";
 import tokenService from "@/services/token.service.ts";
+import TokenService from "@/services/token.service.ts";
+// import {USER_ROLES} from "@/lib/enums";
+
+
+const redirectToUnverifiedRoute=()=>{
+    const user=TokenService.getUser();
+    const licenseComplete=user?.data.IS_DRUG_LICENSE_COMPLETED
+    const profileComplete=user?.data.IS_PROFILE_COMPLETED&&user?.data.IS_BANK_DETAILS_ADDED&&user?.data.IS_STAFF_INFO_ADDED&&user?.data.IS_BUSINESS_TURNOVER_DETAILS_ADDED
+    if(!profileComplete){
+        return ROUTE_PATHS.PROFILE_VERIFY;
+    }
+    else if(!licenseComplete){
+        return ROUTE_PATHS.LICENSE_VERIFY;
+    }
+    else{
+        return ROUTE_PATHS.PENDING;
+    }
+}
 
 export default function AllRoutes() {
     const { isAuthenticated } = useUserStore();
     const company=tokenService.getCompany();
+    // const user=tokenService.getUser();
+    // const isVerified=user?.data.userType===USER_ROLES.ADMIN||(user?.data.IS_PROFILE_VERIFIED&&user.data.IS_DRUG_LICENSE_VERIFIED);
     const isVerified=true;
     return (
         <>
@@ -32,7 +52,7 @@ export default function AllRoutes() {
                         path={route.path}
                         element={
                             <AuthGuard
-                                isRouteAccessible={!isVerified}
+                                isRouteAccessible={!isVerified&&isAuthenticated}
                                 redirectRoute={company?ROUTE_PATHS.HOME_PAGE:ROUTE_PATHS.COMPANY_SELECT}
                                 component={route.element}
                             />
@@ -45,8 +65,8 @@ export default function AllRoutes() {
                         path={route.path}
                         element={
                             <AuthGuard
-                                isRouteAccessible={isAuthenticated&&isVerified}
-                                redirectRoute={!isAuthenticated?ROUTE_PATHS.LOGIN_PAGE:ROUTE_PATHS.PROFILE_VERIFY}
+                                isRouteAccessible={isAuthenticated&&!!isVerified}
+                                redirectRoute={!isAuthenticated?ROUTE_PATHS.LOGIN_PAGE:redirectToUnverifiedRoute()}
                                 component={route.element}
                             />
                         }
@@ -58,8 +78,8 @@ export default function AllRoutes() {
                         path={route.path}
                         element={
                             <AuthGuard
-                                isRouteAccessible={isAuthenticated&&isVerified}
-                                redirectRoute={!isAuthenticated?ROUTE_PATHS.LOGIN_PAGE:ROUTE_PATHS.PROFILE_VERIFY}
+                                isRouteAccessible={isAuthenticated}
+                                redirectRoute={ROUTE_PATHS.LOGIN_PAGE}
                                 component={route.element}
                             />
                         }

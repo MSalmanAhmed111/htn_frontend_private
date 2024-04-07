@@ -48,7 +48,7 @@ export const PROPOSED_ORDER_DETAILS_COLS: ColumnDef<orderProductsType>[] = [
         footer: ({ table }) => {
             return(
                 <p>
-                    {table.getFilteredRowModel().rows.reduce((total, row) => total + Number(row.getValue('ORD_QTY')), 0)}
+                    {table.getFilteredRowModel().rows.reduce((total, row) => total + Number(row.getValue('ORD_QTY')), 0).toLocaleString()}
                 </p>
             )
         }
@@ -57,10 +57,13 @@ export const PROPOSED_ORDER_DETAILS_COLS: ColumnDef<orderProductsType>[] = [
     {
         accessorKey: "VALUE",
         header:"Order Value",
+        cell:({row})=>{
+          return <p>{Number(row.original.VALUE).toLocaleString()}</p>
+        },
         footer: ({ table }) => {
             return(
                 <p>
-                    {table.getFilteredRowModel().rows.reduce((total, row) => total + Number(row.getValue('VALUE')), 0).toFixed(2)}
+                    {table.getFilteredRowModel().rows.reduce((total, row) => total + Number(row.getValue('VALUE')), 0).toLocaleString()}
                 </p>
             )
         },
@@ -71,7 +74,7 @@ export const PROPOSED_ORDER_DETAILS_COLS: ColumnDef<orderProductsType>[] = [
         footer: ({ table }) => {
             return(
                 <p>
-                    {table.getFilteredRowModel().rows.reduce((total, row) => total + Number(row.getValue('DIST_ORDR_QTY')), 0).toFixed(2)}
+                    {table.getFilteredRowModel().rows.reduce((total, row) => total + Number(row.getValue('DIST_ORDR_QTY')), 0).toLocaleString()}
                 </p>
             )
         },
@@ -105,9 +108,12 @@ export const PROPOSED_ORDER_DETAILS_COLS: ColumnDef<orderProductsType>[] = [
         footer: ({ table }) => {
             return(
                 <p>
-                    {table.getFilteredRowModel().rows.reduce((total, row) => total + Number(row.getValue('DSIT_ORDR_VALUE')), 0).toFixed(2)}
+                    {table.getFilteredRowModel().rows.reduce((total, row) => total + Number(row.getValue('DSIT_ORDR_VALUE')), 0).toLocaleString()}
                 </p>
             )
+        },
+        cell:({row})=>{
+            return <p>{Number(row.original.DSIT_ORDR_VALUE).toLocaleString()}</p>
         },
     },
     {
@@ -116,9 +122,12 @@ export const PROPOSED_ORDER_DETAILS_COLS: ColumnDef<orderProductsType>[] = [
         footer: ({ table }) => {
             return(
                 <p>
-                    {table.getFilteredRowModel().rows.reduce((total, row) => total + Number(row.getValue('TOT_VALUE')), 0).toFixed(2)}
+                    {table.getFilteredRowModel().rows.reduce((total, row) => total + Number(row.getValue('TOT_VALUE')), 0).toLocaleString()}
                 </p>
             )
+        },
+        cell:({row})=>{
+            return <p>{Number(row.original.TOT_VALUE).toLocaleString()}</p>
         },
 
     },
@@ -143,22 +152,22 @@ export const PROPOSED_ORDER_DETAILS_COLS: ColumnDef<orderProductsType>[] = [
                             <TableBody>
                                     <TableRow>
                                         <TableCell>Sales Tax</TableCell>
-                                        <TableCell className="font-medium">{row.original.SALESTAXPER}</TableCell>
+                                        <TableCell className="font-medium">{Number(row.original.SALESTAXPER).toLocaleString()}</TableCell>
                                     </TableRow>
                                 <TableRow>
                                     <TableCell>Add Sur Charge</TableCell>
-                                    <TableCell>{row.original.add_surc_prcnt}</TableCell>
+                                    <TableCell>{Number(row.original.add_surc_prcnt).toLocaleString()}</TableCell>
                                 </TableRow>
                                 <TableRow>
                                     <TableCell>Advance Tax</TableCell>
-                                    <TableCell>{row.original.ADV_TAX_AMOUNT}</TableCell>
+                                    <TableCell>{Number(row.original.ADV_TAX_AMOUNT).toLocaleString()}</TableCell>
                                 </TableRow>
 
                             </TableBody>
                             <TableFooter>
                                 <TableRow>
                                     <TableCell>Total</TableCell>
-                                    <TableCell>{Number(row.original.SALESTAXPER)+Number(row.original.add_surc_prcnt)+Number(row.original.ADV_TAX_AMOUNT)}</TableCell>
+                                    <TableCell>{(Number(row.original.SALESTAXPER)+Number(row.original.add_surc_prcnt)+Number(row.original.ADV_TAX_AMOUNT)).toLocaleString()}</TableCell>
                                 </TableRow>
                             </TableFooter>
                         </Table>

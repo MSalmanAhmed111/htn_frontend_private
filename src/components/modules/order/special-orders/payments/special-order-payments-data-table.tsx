@@ -25,7 +25,7 @@ import {
 import {Button} from "@/components/ui/button.tsx";
 import TokenService from "@/services/token.service.ts";
 import DefaultLoader from "@/components/common/loaders/default-loader.tsx";
-import SpecialOrdersService from "@/services/special-orders.service.tsx";
+import SpecialOrdersService from "@/services/orders/special-orders.service.tsx";
 
 interface DataTableProps<TData, TValue> {
     columns: ColumnDef<TData, TValue>[]
@@ -107,7 +107,7 @@ export function SpecialOrderPaymentDataTable<TData, TValue>({
     const {useHandleSaveSpecialOrder}=SpecialOrdersService();
     const {mutate:saveOrder,isPending:isSaveOrderPending}=useHandleSaveSpecialOrder();
     const appendRow=()=>{
-        setData([...data,{DOC_NO:"",DIST:"",PAYMENT_MODE:"",AMOUNT:"0",BANK_NAME:"",DEPOSIT_SLIP:"",DOC_TYPE:"1",BANK_ID:"0",ID:"-1"}])
+        setData([...data,{DOC_NO:"",PAYMENT_MODE:"",AMOUNT:"0",BANK_NAME:"",DEPOSIT_SLIP:"",DOC_TYPE:"1",BANK_ID:"0",DIST:master.DIST}])
     }
     return (
         <div>

@@ -2,13 +2,13 @@
 "use client"
 import { ColumnDef } from "@tanstack/react-table"
 import {proposedOrderPaymentDetailsType} from "@/lib/schema/proposed-order.ts";
-import ViewPaymentImage from "@/components/modules/order/proposed-orders/payments/view-payment-image.tsx";
 import {useUserStore} from "@/store/user.store.ts";
 import {useEffect, useState} from "react";
 import {USER_ROLES} from "@/lib/enums";
 import {Select, SelectContent, SelectItem, SelectTrigger, SelectValue} from "@/components/ui/select.tsx";
-import ProposedOrderService from "@/services/proposed-orders.service.tsx";
+import ProposedOrderService from "@/services/orders/proposed-orders.service.tsx";
 import {Input} from "@/components/ui/input.tsx";
+import {NON_BANK_PAYMENTS} from "@/lib/constants";
 
 export const SPECIAL_ORDER_PAYMENT_COLS: ColumnDef<proposedOrderPaymentDetailsType>[] = [
     {
@@ -46,11 +46,16 @@ export const SPECIAL_ORDER_PAYMENT_COLS: ColumnDef<proposedOrderPaymentDetailsTy
                 </Select>
             )
         },
+        footer: () => {
+            return(
+                <p>Total</p>
+            )
+        },
     },
     {
         accessorKey: "BANK_NAME",
         header:"Bank Name",
-        cell: ({ getValue, row: { index }, column, table }) => {
+        cell: ({ getValue, row: { index,original }, column, table }) => {
             const initialValue = getValue()
             const {useFetchGetBankDetails}=ProposedOrderService();
             const {data:bankData}=useFetchGetBankDetails();
@@ -68,18 +73,16 @@ export const SPECIAL_ORDER_PAYMENT_COLS: ColumnDef<proposedOrderPaymentDetailsTy
                 <Select  defaultValue={initialValue as string}  onValueChange={(e)=>{
                     setValue(e);
                     onBlur(e);
-                }}  disabled={userRole===USER_ROLES.ADMIN}>
+                }}  disabled={userRole===USER_ROLES.ADMIN||NON_BANK_PAYMENTS.includes(original.PAYMENT_MODE)}>
                     <SelectTrigger>
                         <SelectValue placeholder="Bank" />
                     </SelectTrigger>
                     <SelectContent>
-                        {/*{paymentData?.data?.map((el,index)=>{*/}
-                        {/*    return(*/}
-                        {/*        <SelectItem key={index} value={el.PAY_ID}>{el.PAY_DESC}</SelectItem>*/}
-                        {/*    )*/}
-                        {/*})}*/}
-                        <SelectItem key={index} value={"Bank Al Habib"}>Bank Al Habib</SelectItem>
-                        <SelectItem key={index} value={"Meezan Bank"}>Meezan Bank</SelectItem>
+                        {bankData?.data.map((el,index)=>{
+                            return(
+                                <SelectItem key={index} value={el.BANK_NAME}>{el.BANK_NAME}</SelectItem>
+                            )
+                        })}
                     </SelectContent>
                 </Select>
             )
@@ -87,7 +90,7 @@ export const SPECIAL_ORDER_PAYMENT_COLS: ColumnDef<proposedOrderPaymentDetailsTy
     },
     {
         accessorKey: "DEPOSIT_SLIP",
-        header:"Deposit Slip",
+        header:"Reference/Deposit Slip",
         cell: ({ getValue, row: { index }, column, table }) => {
             const initialValue = getValue()
             const {userRole}=useUserStore();
@@ -138,6 +141,13 @@ export const SPECIAL_ORDER_PAYMENT_COLS: ColumnDef<proposedOrderPaymentDetailsTy
                 />
             )
         },
+        footer: ({ table }) => {
+            return(
+                <p>
+                    {table.getFilteredRowModel().rows.reduce((total, row) => total + Number(row.getValue('AMOUNT')), 0).toLocaleString()}
+                </p>
+            )
+        }
     },
     {
         accessorKey: "actions",
@@ -146,7 +156,7 @@ export const SPECIAL_ORDER_PAYMENT_COLS: ColumnDef<proposedOrderPaymentDetailsTy
             console.log(row.original,"orignal row")
             return(
                 <div>
-                    <ViewPaymentImage id={row.original.ID}/>
+                    {/*<ViewPaymentImage id={row.original.ID}/>*/}
                 </div>
             )
         },

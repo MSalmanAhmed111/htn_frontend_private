@@ -8,7 +8,7 @@ export default defineConfig({
     "global": {},
   },
   resolve: {
-    mainFields: [],
+    mainFields: ["browser"],
     alias: {
       "@": path.resolve(__dirname, "./src"),
     },

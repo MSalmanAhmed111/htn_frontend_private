@@ -183,3 +183,11 @@ export type fetchAllProposedOrderPaymentDetailsApiResponse = {
     statusCode: number;
     statusDescription: string;
 };
+
+export type bankType={
+    data:{
+        ID:string;
+        BANK_SHORT_NAME:string|null;
+        BANK_NAME:string;
+    }[]
+}

@@ -54,7 +54,6 @@ const AuthService = () => {
                 navigate("/company-select");
             }
             navigate("/company-select");
-
         };
         const onError = (error: errorType) => {
             toast.error(viewError(error.response.data.statusDescription));

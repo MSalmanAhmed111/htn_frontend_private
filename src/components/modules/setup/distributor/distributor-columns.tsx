@@ -16,6 +16,9 @@ export const DISTRIBUTOR_COLS: ColumnDef<distributorType>[] = [
     {
         accessorKey: "DIST_TYPE",
         header: "Distributor Type",
+        cell:({row})=>{
+            return <p>{row.original.DIST_TYPE??"COMMERCIAL"}</p>
+        }
     },
     {
         accessorKey: "ADVANCE_TAX",
