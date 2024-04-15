@@ -49,8 +49,9 @@ const ProductService = () => {
                         VALUE:0,
                         DSIT_ORDR_VALUE:0,
                         DIST_ORDR_QTY:0,
-                        SALESTAXPER: 18,
-                        ADDSURC:TaxService.additionalSurcharge(),
+                        SALESTAXPER: item.SALESTAXPER,
+                        // ADDSURC:TaxService.additionalSurcharge(),
+                        ADDSURC:item.ADDSURC,
                         TOT_QTY:0,
                         TOT_VALUE:0,
                         TOT_APPCLAIM_QTY:0,
@@ -66,8 +67,8 @@ const ProductService = () => {
                         PRODUCT_NAME:item.NAME ,
                         ADV_TAX_PER: TaxService.advanceTaxPercentage(item),
                         ADV_TAX_AMOUNT:0,
-                        ADDSURC_VALUE:0,
-                        GST_VALUE:0
+                        // ADDSURC_VALUE:0,
+                        // GST_VALUE:0
                     })),
                 }),
                 []

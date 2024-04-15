@@ -25,7 +25,7 @@ import DefaultLoader from "@/components/common/loaders/default-loader.tsx";
 import {useUserStore} from "@/store/user.store.ts";
 import {USER_ROLES} from "@/lib/enums";
 import {Badge} from "@/components/ui/badge.tsx";
-import {removeDuplicateFileExtensions, truncateString} from "@/lib/helpers";
+import {extractDateFromDoc, removeDuplicateFileExtensions, truncateString} from "@/lib/helpers";
 import Moment from "react-moment";
 
 export const DOCUMENT_COLS: ColumnDef<documentType>[] = [
@@ -51,6 +51,28 @@ export const DOCUMENT_COLS: ColumnDef<documentType>[] = [
         }
     },
     {
+        accessorKey: "DOC_NUMBER",
+        enableColumnFilter:true,
+        header: ({ column }) => (
+            <DataTableColumnHeader column={column} title="DC Number" />
+        ),
+    },
+    {
+        accessorKey: "INVOICE_NO",
+        enableColumnFilter:true,
+        header: ({ column }) => (
+            <DataTableColumnHeader column={column} title="Invoice Number" />
+        ),
+        cell: ({row}) => {
+            const numberPattern = /(?:^|[^0-9])([0-9]{10})(?:[^0-9]|$)/;
+            const match = row.original.FILE_NAME.match(numberPattern);
+            const number = match ? match[1] : null;
+            return(
+                <p>{number??"-"}</p>
+            )
+        },
+    },
+    {
         accessorKey: "INVOICE_DATE",
         enableColumnFilter:true,
         header: ({ column }) => (
@@ -71,7 +93,7 @@ export const DOCUMENT_COLS: ColumnDef<documentType>[] = [
         cell: ({row}) => {
             return(
                 <>
-                    {row.original.FROM?<Moment format={"DD/MM/YYYY"} date={row.original.FROM}></Moment>:<p>-</p>}
+                    {extractDateFromDoc(row.original.FILE_NAME).from}
                 </>
             )
         },
@@ -85,7 +107,7 @@ export const DOCUMENT_COLS: ColumnDef<documentType>[] = [
         cell: ({row}) => {
             return(
                 <>
-                    {row.original.TO?<Moment format={"DD/MM/YYYY"} date={row.original.TO}></Moment>:<p>-</p>}
+                    {extractDateFromDoc(row.original.FILE_NAME).to}
                 </>
             )
         },

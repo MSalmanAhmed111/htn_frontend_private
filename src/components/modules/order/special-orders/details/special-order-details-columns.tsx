@@ -1,11 +1,11 @@
 "use client"
 import { ColumnDef } from "@tanstack/react-table"
-import {orderProductsType} from "@/lib/schema/proposed-order.ts";
 import {Input} from "@/components/ui/input.tsx";
 import {useEffect, useState} from "react";
 import {useUserStore} from "@/store/user.store.ts";
 import {USER_ROLES} from "@/lib/enums";
-export const SPECIAL_ORDER_DETAIL_COLS: ColumnDef<orderProductsType>[] = [
+import {specialProductsType} from "@/lib/schema/special-order.ts";
+export const SPECIAL_ORDER_DETAIL_COLS: ColumnDef<specialProductsType>[] = [
     {
         accessorKey: "PRODUCT",
         id: "PRODUCT_NAME",
@@ -94,7 +94,7 @@ export const SPECIAL_ORDER_DETAIL_COLS: ColumnDef<orderProductsType>[] = [
         header:"Add Tax Value",
         cell:({row})=>{
             return(
-                <p>{(parseFloat(row.original.ADDSURC)*Number(row.original.VALUE)/100).toLocaleString()}</p>
+                <p>{(Number(row.original.ADDSURC)*Number(row.original.VALUE)/100).toLocaleString()}</p>
             )
         }
     },
@@ -103,7 +103,7 @@ export const SPECIAL_ORDER_DETAIL_COLS: ColumnDef<orderProductsType>[] = [
         header:"Adv Tax%",
         cell:({row})=>{
             return(
-                <p>{parseFloat(row.original.ADV_TAX_PER||0).toLocaleString()}</p>
+                <p>{Number(row.original.ADV_TAX_PER||0).toLocaleString()}</p>
             )
         }
     },

@@ -25,6 +25,7 @@ import PendingPage from "@/pages/auth/pending.tsx";
 import SpecialOrders from "@/pages/order/special-orders";
 import SpecialOrderDetailsPage from "@/pages/order/special-orders/details";
 import AddSpecialOrder from "@/pages/order/special-orders/add-special-order.tsx";
+import Replenishments from "@/pages/replenishments";
 
 type RouteShape = {
     title: string;
@@ -251,5 +252,10 @@ export const ADMIN_ROUTES: RouteShape[] = [
         title: "Special Orders ADD",
         path: ROUTE_PATHS.SPECIAL_ORDERS_ADD,
         element: <AddSpecialOrder/>,
+    },
+    {
+        title: "Replenishments",
+        path: ROUTE_PATHS.REPLENISHMENTS,
+        element: <Replenishments/>,
     },
 ];

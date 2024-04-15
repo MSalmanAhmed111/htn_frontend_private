@@ -5,7 +5,7 @@ import {
     flexRender,
     getCoreRowModel,
     getFilteredRowModel,
-    useReactTable, getPaginationRowModel, SortingState, getSortedRowModel,
+    useReactTable, getPaginationRowModel, SortingState, getSortedRowModel, RowData,
 } from "@tanstack/react-table"
 import { Input } from "@/components/ui/input.tsx"
 
@@ -17,27 +17,50 @@ import {
     TableHeader,
     TableRow,
 } from "@/components/ui/table.tsx"
-import {useState} from "react";
+import React, {SetStateAction, useCallback, useEffect, useRef, useState} from "react";
 import {DataTablePagination} from "@/components/common/data-table/data-table-pagination.tsx";
 import {DataTableViewOptions} from "@/components/common/data-table/data-table-column-toggle.tsx";
+import {distributorType} from "@/lib/schema/distributor.ts";
+import {Button} from "@/components/ui/button.tsx";
 
 interface DataTableProps<TData, TValue> {
     columns: ColumnDef<TData, TValue>[]
-    data: TData[]
+    data: TData[];
+    setData:React.Dispatch<SetStateAction<distributorType[]>>
 }
 
+declare module '@tanstack/react-table' {
+    interface TableMeta<TData extends RowData> {
+        updateData: (rowIndex: number, columnId: string, value: unknown) => void
+    }
+}
 
+function useSkipper() {
+    const shouldSkipRef = useRef(true)
+    const shouldSkip = shouldSkipRef.current
+
+    // Wrap a function with this to skip a pagination reset temporarily
+    const skip = useCallback(() => {
+        shouldSkipRef.current = false
+    }, [])
+
+    useEffect(() => {
+        shouldSkipRef.current = true
+    })
+    return [shouldSkip, skip] as const
+}
 
 export function DistributorDataTable<TData, TValue>({
                                              columns,
                                              data,
+    setData
                                          }: DataTableProps<TData, TValue>) {
     // const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>(
     //     []
     // )
     const [globalFilter,setGlobalFilter]=useState("")
     const [sorting, setSorting] = useState<SortingState>([])
-
+    const [autoResetPageIndex, skipAutoResetPageIndex] = useSkipper()
     const table = useReactTable({
         data,
         onGlobalFilterChange: setGlobalFilter,
@@ -50,7 +73,25 @@ export function DistributorDataTable<TData, TValue>({
         state:{
             globalFilter,
             sorting,
-        }
+        },
+        autoResetPageIndex,
+        meta: {
+            updateData: (rowIndex, columnId, value) => {
+                // Skip page index reset until after next rerender
+                skipAutoResetPageIndex()
+                setData(old =>
+                    old?.map((row, index) => {
+                        if (index === rowIndex) {
+                            return {
+                                ...old[rowIndex]!,
+                                [columnId]: value,
+                            }
+                        }
+                        return row
+                    })
+                )
+            },
+        },
     })
     return (
         <div>
@@ -115,6 +156,9 @@ export function DistributorDataTable<TData, TValue>({
             <div className={"mt-4"}>
                 <DataTablePagination table={table}/>
             </div>
+            <Button className={"text-white"}>
+                Save Changes
+            </Button>
         </div>
     )
 }

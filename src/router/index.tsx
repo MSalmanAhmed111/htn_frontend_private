@@ -6,7 +6,7 @@ import AuthGuard from "./auth-guard";
 import {useUserStore} from "@/store/user.store.ts";
 import tokenService from "@/services/token.service.ts";
 import TokenService from "@/services/token.service.ts";
-// import {USER_ROLES} from "@/lib/enums";
+import {USER_ROLES} from "@/lib/enums";
 
 
 const redirectToUnverifiedRoute=()=>{
@@ -27,9 +27,8 @@ const redirectToUnverifiedRoute=()=>{
 export default function AllRoutes() {
     const { isAuthenticated } = useUserStore();
     const company=tokenService.getCompany();
-    // const user=tokenService.getUser();
-    // const isVerified=user?.data.userType===USER_ROLES.ADMIN||(user?.data.IS_PROFILE_VERIFIED&&user.data.IS_DRUG_LICENSE_VERIFIED);
-    const isVerified=true;
+    const user=tokenService.getUser();
+    const isVerified=user?.data.userType===USER_ROLES.ADMIN||(user?.data.IS_PROFILE_VERIFIED&&user.data.IS_DRUG_LICENSE_VERIFIED);
     return (
         <>
             <Routes>

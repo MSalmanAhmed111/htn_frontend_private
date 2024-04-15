@@ -68,8 +68,8 @@ const StructuringInfoForm = ({info}:{info:structuringType|undefined}) => {
                     <div
                         className="rounded-sm  border border-stroke bg-white shadow-default dark:border-strokedark dark:bg-boxdark">
                         <div className="border-b border-stroke px-7 py-4 dark:border-strokedark">
-                            <h3 className="font-medium text-black dark:text-white">
-                                Hilton Structuring Information
+                            <h3 className="font-bold text-base text-primary dark:text-white">
+                                Hilton Structure Information
                             </h3>
                         </div>
                         <div className="p-7 ">
@@ -195,7 +195,7 @@ const StructuringInfoForm = ({info}:{info:structuringType|undefined}) => {
                                                                                min={0}
                                                                                disabled={userRole === USER_ROLES.ADMIN}
                                                                                className={'w-full rounded border border-stroke bg-gray px-4.5 py-3 text-black dark:bg-meta-4 dark:text-white'}
-                                                                               placeholder="No Of Three Wheelers" {...field} />
+                                                                               placeholder="No Of Three Wheelers" onChange={(e)=>field.onChange(Number(e.target.value))} />
                                                                     </FormControl>
                                                                     <FormMessage/>
                                                                 </FormItem>
@@ -213,7 +213,7 @@ const StructuringInfoForm = ({info}:{info:structuringType|undefined}) => {
                                                                                min={0}
                                                                                disabled={userRole === USER_ROLES.ADMIN}
                                                                                className={'w-full rounded border border-stroke bg-gray px-4.5 py-3 text-black dark:bg-meta-4 dark:text-white'}
-                                                                               placeholder="No. Of Vans" {...field} />
+                                                                               placeholder="No. Of Vans" onChange={(e)=>field.onChange(Number(e.target.value))} />
                                                                     </FormControl>
                                                                     <FormMessage/>
                                                                 </FormItem>
@@ -231,7 +231,7 @@ const StructuringInfoForm = ({info}:{info:structuringType|undefined}) => {
                                                                                min={0}
                                                                                disabled={userRole === USER_ROLES.ADMIN}
                                                                                className={'w-full rounded border border-stroke bg-gray px-4.5 py-3 text-black dark:bg-meta-4 dark:text-white'}
-                                                                               placeholder="No. Of Bikes" {...field} />
+                                                                               placeholder="No. Of Bikes" onChange={(e)=>field.onChange(Number(e.target.value))} />
                                                                     </FormControl>
                                                                     <FormMessage/>
                                                                 </FormItem>

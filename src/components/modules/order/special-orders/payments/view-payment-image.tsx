@@ -41,7 +41,7 @@ const ViewPaymentImage=({id}:{id:string})=>{
                   <Button onClick={()=>{
                       const formData=new FormData();
                       if(media){
-                          formData.append("DOC_TYPE","PORDER PAYMENT IMAGE");
+                          formData.append("DOC_TYPE","PORDER");
                           formData.append("IMAGE",media as File);
                           formData.append("USER_ID",user?.data.userID||"");
                           formData.append("COMP_CODE",company?.COMP_CODE||"");

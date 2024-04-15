@@ -46,10 +46,9 @@ const StaffDetailsForm = ({staff}:{staff:fetchAllStaffApiResponse|undefined}) =>
                 return{
                     contact_no: el.contact_no,
                     designation: el.designation,
-                    nature_of_job:el.nature_of_job,
                     name_of_dist_team:el.name_of_dist_team
                 }
-            }):[{contact_no: "",designation:"",name_of_dist_team:"",nature_of_job:""}],
+            }):[{contact_no: "",designation:"",name_of_dist_team:""}],
             comp_code: payload.COMP_CODE,
             userID: payload.userID
         }
@@ -95,8 +94,8 @@ const StaffDetailsForm = ({staff}:{staff:fetchAllStaffApiResponse|undefined}) =>
                     <div
                         className="rounded-sm  border border-stroke bg-white shadow-default dark:border-strokedark dark:bg-boxdark">
                         <div className="flex justify-between items-center w-full border-b border-stroke px-7 py-4 dark:border-strokedark">
-                            <h3 className="font-medium text-black dark:text-white">
-                                Bank Details
+                            <h3 className="font-bold text-base  text-primary dark:text-white">
+                                Staff Details
                             </h3>
                             {/*<button*/}
                             {/*    onClick={()=>{*/}
@@ -114,7 +113,7 @@ const StaffDetailsForm = ({staff}:{staff:fetchAllStaffApiResponse|undefined}) =>
                                     {STAFF_LIST.map((el, index) => {
                                         return (
                                             <div key={index} className={"w-full"}>
-                                                <h4 className={"text-zinc-900 font-semibold text-lg mb-4"}>{el}</h4>
+                                                <h4 className={"text-zinc-900 font-semibold text-base mb-4"}>{el}</h4>
                                                 <div className={"w-full grid grid-cols-1 md:grid-cols-2 gap-x-4"}>
                                                     <FormField
                                                         control={form.control}
@@ -157,22 +156,6 @@ const StaffDetailsForm = ({staff}:{staff:fetchAllStaffApiResponse|undefined}) =>
                                                                         type={"number"}
                                                                         className={'w-full rounded border border-stroke bg-gray px-4.5 py-3 text-black   dark:bg-meta-4 dark:text-white'}
                                                                         placeholder="Contact" {...field} />
-                                                                </FormControl>
-                                                                <FormMessage/>
-                                                            </FormItem>
-                                                        )}
-                                                    />
-
-                                                    <FormField
-                                                        control={form.control}
-                                                        {...form.register(`data.${index}.nature_of_job`)}
-                                                        render={({field}) => (
-                                                            <FormItem className={'mb-5.5'}>
-                                                                <FormLabel>Nature Of Job</FormLabel>
-                                                                <FormControl>
-                                                                    <Input type={"text"}
-                                                                           className={'w-full rounded border border-stroke bg-gray px-4.5 py-3 text-black dark:bg-meta-4 dark:text-white'}
-                                                                           placeholder="Nature Of Job" {...field} />
                                                                 </FormControl>
                                                                 <FormMessage/>
                                                             </FormItem>

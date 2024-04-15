@@ -1,5 +1,3 @@
-
-"use client";
 import {z} from "zod";
 import {
     Form,
@@ -9,18 +7,23 @@ import {
     FormLabel,
     FormMessage,
 } from "@/components/ui/form";
-import {useForm} from "react-hook-form";
+import {useFieldArray, useForm} from "react-hook-form";
 import {zodResolver} from "@hookform/resolvers/zod";
 import {Input} from "@/components/ui/input";
 import BaseDropzone from "@/components/ui/base-dropzone.tsx";
 import {drugLicenseFormSchema} from "@/lib/schema/profile.ts";
 import ProfileService from "@/services/profile.service.tsx";
+import React, {useEffect} from "react";
 import DashboardLayout from "@/components/layouts/dashboard-layout.tsx";
 import tokenService from "@/services/token.service.ts";
 import DefaultLoader from "@/components/common/loaders/default-loader.tsx";
 import {useNavigate, useSearchParams} from "react-router-dom";
 import {ROUTE_PATHS} from "@/lib/constants/route-paths.ts";
 import UploadsService from "@/services/uploads.service.tsx";
+import {Select, SelectContent, SelectItem, SelectTrigger, SelectValue} from "@/components/ui/select.tsx";
+import {DRUG_LICENSE_NATURE, FORM_NO} from "@/lib/constants";
+import {Button} from "@/components/ui/button.tsx";
+import InputMask from "react-input-mask";
 
 export const imageUploadSchema = z.object({
     IMAGE: z
@@ -37,7 +40,10 @@ const AddDrugLicenseForm = () => {
         resolver: zodResolver(drugLicenseFormSchema),
         defaultValues:{
             comp_code: tokenService.getCompany()?.COMP_CODE,
-            userID:tokenService.getUser()?.data.userID
+            userID:tokenService.getUser()?.data.userID,
+            data:{
+                PROPRIETORS:[{PROPRIETOR_NAME:"",PROPRIETORS_FATHER_NAME:"",CNIC:""}]
+            }
         }
     })
     const bulkUploadForm = useForm<z.infer<typeof imageUploadSchema>>({
@@ -59,11 +65,27 @@ const AddDrugLicenseForm = () => {
         handleUploadDoc(formData);
     }
     const navigate=useNavigate();
+    const {control}=form;
+    const { fields, append } = useFieldArray({
+        control,
+        name: "data.PROPRIETORS",
+    });
+    const proprietors=form.watch("data.PROPRIETORS");
+    useEffect(() => {
+        proprietors.forEach((el,index)=>{
+            if(el.CNIC.includes("-")){
+                form.setError(`data.PROPRIETORS.${index}.CNIC`,{
+                    type:"manual",
+                    message:"Invalid CNIC Format"
+                })
+            }
+        })
+    }, [proprietors]);
     return (
         <DashboardLayout>
             <div className="w-full mx-auto">
                 <div className="grid grid-cols-5 gap-8">
-                    <div className="col-span-5 xl:col-span-3">
+                    <div className="col-span-5 xl:col-span-4">
                         <div
                             className="rounded-sm border border-stroke bg-white shadow-default dark:border-strokedark dark:bg-boxdark">
                             <div className="border-b border-stroke px-7 py-4 dark:border-strokedark">
@@ -74,34 +96,52 @@ const AddDrugLicenseForm = () => {
                             <div className="p-7">
                                 <Form {...form}>
                                     <form onSubmit={form.handleSubmit(onSubmit)}>
-                                        <div className={"w-full grid grid-cols-1 md:grid-cols-2 gap-x-4"}>
+                                        <div className={"w-full flex flex-col md:grid  md:grid-cols-3   gap-x-4"}>
                                             <FormField
                                                 control={form.control}
-                                                name="data.FORM_NO"
-                                                render={({field}) => (
-                                                    <FormItem className={'mb-5.5'}>
-                                                        <FormLabel>Form No # </FormLabel>
-                                                        <FormControl>
-                                                            <Input
-                                                                className={'w-full rounded border border-stroke bg-gray px-4.5 py-3 text-black   dark:bg-meta-4 dark:text-white'}
-                                                                placeholder="Form No #" {...field} />
-                                                        </FormControl>
-                                                        <FormMessage/>
+                                                {...form.register(`data.FORM_NO`)}
+                                                render={({ field }) => (
+                                                    <FormItem className={"mb-2"}>
+                                                        <FormLabel>Form No #</FormLabel>
+                                                        <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                                            <FormControl>
+                                                                <SelectTrigger className={"w-full rounded border border-stroke bg-gray px-4.5 py-3 text-black   dark:bg-meta-4 dark:text-white"}>
+                                                                    <SelectValue placeholder="Form #" />
+                                                                </SelectTrigger>
+                                                            </FormControl>
+                                                            <SelectContent>
+                                                                {FORM_NO.map((el,index)=>{
+                                                                    return(
+                                                                        <SelectItem key={index} value={el.value}>{el.title}</SelectItem>
+                                                                    )
+                                                                })}
+                                                            </SelectContent>
+                                                        </Select>
+                                                        <FormMessage />
                                                     </FormItem>
                                                 )}
                                             />
                                             <FormField
                                                 control={form.control}
-                                                name="data.NATURE_OF_LICENSE"
-                                                render={({field}) => (
-                                                    <FormItem className={'mb-5.5'}>
-                                                        <FormLabel>Nature Of License </FormLabel>
-                                                        <FormControl>
-                                                            <Input
-                                                                className={'w-full rounded border border-stroke bg-gray px-4.5 py-3 text-black   dark:bg-meta-4 dark:text-white'}
-                                                                placeholder="Nature Of License" {...field} />
-                                                        </FormControl>
-                                                        <FormMessage/>
+                                                {...form.register(`data.NATURE_OF_LICENSE`)}
+                                                render={({ field }) => (
+                                                    <FormItem className={"mb-2"}>
+                                                        <FormLabel>Nature Of License</FormLabel>
+                                                        <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                                            <FormControl>
+                                                                <SelectTrigger className={"w-full rounded border border-stroke bg-gray px-4.5 py-3 text-black   dark:bg-meta-4 dark:text-white"}>
+                                                                    <SelectValue placeholder="Nature Of License" />
+                                                                </SelectTrigger>
+                                                            </FormControl>
+                                                            <SelectContent>
+                                                                {DRUG_LICENSE_NATURE.map((el,index)=>{
+                                                                    return(
+                                                                        <SelectItem key={index} value={el.value}>{el.title}</SelectItem>
+                                                                    )
+                                                                })}
+                                                            </SelectContent>
+                                                        </Select>
+                                                        <FormMessage />
                                                     </FormItem>
                                                 )}
                                             />
@@ -154,68 +194,6 @@ const AddDrugLicenseForm = () => {
                                             />
                                             <FormField
                                                 control={form.control}
-                                                name="data.CONFIRMATION_DATE"
-                                                render={({field}) => (
-                                                    <FormItem className={'mb-5.5'}>
-                                                        <FormLabel>Confirmation Date</FormLabel>
-                                                        <FormControl>
-                                                            <Input
-                                                                type={"date"}
-                                                                className={'w-full rounded border border-stroke bg-gray px-4.5 py-3 text-black   dark:bg-meta-4 dark:text-white'}
-                                                                placeholder="Confirmation Date" {...field} />
-                                                        </FormControl>
-                                                        <FormMessage/>
-                                                    </FormItem>
-                                                )}
-                                            />
-                                            <FormField
-                                                control={form.control}
-                                                name="data.PROPRIETOR_NAME"
-                                                render={({field}) => (
-                                                    <FormItem className={'mb-5.5'}>
-                                                        <FormLabel>Proprietor Name </FormLabel>
-                                                        <FormControl>
-                                                            <Input
-                                                                className={'w-full rounded border border-stroke bg-gray px-4.5 py-3 text-black   dark:bg-meta-4 dark:text-white'}
-                                                                placeholder="Proprietor Name" {...field} />
-                                                        </FormControl>
-                                                        <FormMessage/>
-                                                    </FormItem>
-                                                )}
-                                            />
-                                            <FormField
-                                                control={form.control}
-                                                name="data.PROPRIETORS_FATHER_NAME"
-                                                render={({field}) => (
-                                                    <FormItem className={'mb-5.5'}>
-                                                        <FormLabel>Proprietor Father Name </FormLabel>
-                                                        <FormControl>
-                                                            <Input
-                                                                className={'w-full rounded border border-stroke bg-gray px-4.5 py-3 text-black   dark:bg-meta-4 dark:text-white'}
-                                                                placeholder="Proprietor Father Name" {...field} />
-                                                        </FormControl>
-                                                        <FormMessage/>
-                                                    </FormItem>
-                                                )}
-                                            />
-                                            <FormField
-                                                control={form.control}
-                                                name="data.CNIC"
-                                                render={({field}) => (
-                                                    <FormItem className={'mb-5.5'}>
-                                                        <FormLabel>CNIC </FormLabel>
-                                                        <FormControl>
-                                                            <Input
-                                                                type={"number"}
-                                                                className={'w-full rounded border border-stroke bg-gray px-4.5 py-3 text-black   dark:bg-meta-4 dark:text-white'}
-                                                                placeholder="CNIC" {...field} />
-                                                        </FormControl>
-                                                        <FormMessage/>
-                                                    </FormItem>
-                                                )}
-                                            />
-                                            <FormField
-                                                control={form.control}
                                                 name="data.DIST_ADDRESS"
                                                 render={({field}) => (
                                                     <FormItem className={'mb-5.5'}>
@@ -229,6 +207,66 @@ const AddDrugLicenseForm = () => {
                                                     </FormItem>
                                                 )}
                                             />
+                                            <div className={"col-span-3 flex items-center justify-between mb-2 text-zinc-900 dark:text-white font-semibold text-lg"}>
+                                                <h2>Proprietor Details</h2>
+                                                <Button onClick={()=>{
+                                                    append({PROPRIETOR_NAME:"",PROPRIETORS_FATHER_NAME:"",CNIC:""});
+                                                }} type={"button"} className={"text-white"}>Add</Button>
+                                            </div>
+                                            {fields.map((_,index)=>{
+                                                return(
+                                                    <React.Fragment key={index}>
+                                                        <FormField
+                                                            control={form.control}
+                                                            name={`data.PROPRIETORS.${index}.PROPRIETOR_NAME`}
+                                                            render={({field}) => (
+                                                                <FormItem className={'mb-5.5'}>
+                                                                    <FormLabel>Proprietor Name </FormLabel>
+                                                                    <FormControl>
+                                                                        <Input
+                                                                            className={'w-full rounded border border-stroke bg-gray px-4.5 py-3 text-black   dark:bg-meta-4 dark:text-white'}
+                                                                            placeholder="Proprietor Name" {...field} />
+                                                                    </FormControl>
+                                                                    <FormMessage/>
+                                                                </FormItem>
+                                                            )}
+                                                        />
+                                                        <FormField
+                                                            control={form.control}
+                                                            name={`data.PROPRIETORS.${index}.PROPRIETORS_FATHER_NAME`}
+                                                            render={({field}) => (
+                                                                <FormItem className={'mb-5.5'}>
+                                                                    <FormLabel>Proprietor Father Name </FormLabel>
+                                                                    <FormControl>
+                                                                        <Input
+                                                                            className={'w-full rounded border border-stroke bg-gray px-4.5 py-3 text-black   dark:bg-meta-4 dark:text-white'}
+                                                                            placeholder="Proprietor Father Name" {...field} />
+                                                                    </FormControl>
+                                                                    <FormMessage/>
+                                                                </FormItem>
+                                                            )}
+                                                        />
+                                                        <FormField
+                                                            control={form.control}
+                                                            name={`data.PROPRIETORS.${index}.CNIC`}
+                                                            render={({field}) => (
+                                                                <FormItem className={'mb-5.5'}>
+                                                                    <FormLabel>CNIC Of
+                                                                        Proprietor {index + 1}</FormLabel>
+                                                                    <FormControl>
+                                                                        <InputMask mask={"99999-9999-9999"}
+                                                                                   className={'w-full rounded border border-stroke bg-gray px-4.5 py-2.5 !text-sm ring-offset-background text-black dark:bg-meta-4 dark:text-white'}
+                                                                                   placeholder="42201-52995-141" {...field}
+                                                                                   maskPlaceholder={null}
+                                                                        />
+                                                                    </FormControl>
+                                                                    <FormMessage/>
+                                                                </FormItem>
+                                                            )}
+                                                        />
+                                                    </React.Fragment>
+                                                )
+                                            })}
                                         </div>
 
                                         <div className="flex justify-between gap-4.5">

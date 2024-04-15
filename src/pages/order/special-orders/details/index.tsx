@@ -1,6 +1,5 @@
 import {useLocation, useNavigate} from "react-router-dom";
 import {
-    orderProductsType,
     proposedOrderPaymentDetailsType,
 } from "@/lib/schema/proposed-order.ts";
 import {useEffect, useState} from "react";
@@ -10,7 +9,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import TokenService from "@/services/token.service.ts";
 import {Input} from "@/components/ui/input.tsx";
 import {Label} from "@/components/ui/label.tsx";
-import {specialOrderMasterType} from "@/lib/schema/special-order.ts";
+import {specialOrderMasterType, specialProductsType} from "@/lib/schema/special-order.ts";
 import SpecialOrdersService from "@/services/orders/special-orders.service.tsx";
 import {
     SpecialOrderDetailsDataTable
@@ -59,8 +58,8 @@ const SpecialOrderDetailsPage=()=>{
     const {mutate:saveOrder,isPending:isSaveOrderPending}=useHandleSaveSpecialOrder();
     const {userRole}=useUserStore()
     const {data:orderData,isLoading:isOrderDataLoading}=useFetchSpecialOrderProducts(data.DOCNO);
-    const [orderState,setOrderState]=useState<orderProductsType[]>([]);
-    const [paymentState,setPaymentState]=useState<proposedOrderPaymentDetailsType[]>()
+    const [orderState,setOrderState]=useState<specialProductsType[]>([]);
+    const [paymentState,setPaymentState]=useState<proposedOrderPaymentDetailsType[]|undefined>()
     const {useHandleCancelOrder}=OrderService();
     const {mutate:handleCancelOrder,isPending:isHandleCancelOrderPending}=useHandleCancelOrder()
     useEffect(() => {
@@ -91,87 +90,104 @@ const SpecialOrderDetailsPage=()=>{
                                 </h3>
                             </div>
                             <div className="p-7 mb-2">
-                                    <div>
-                                        <div
-                                            className={"w-full grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-4"}>
-                                            <div className={"mt-2"}>
-                                                <Label>Company Name</Label>
-                                                <Input disabled={true}
-                                                       defaultValue={TokenService.getCompany()?.COMP_DESC}
-                                                       className={'w-full rounded border border-stroke bg-gray px-4.5 py-3 text-black   dark:bg-meta-4 dark:text-white'}></Input>
-                                            </div>
-                                            <div className={"mt-2"}>
-                                                <Label>Distributor Name</Label>
-                                                <Input disabled={true}
-                                                       defaultValue={TokenService.getUser()?.data.userID}
-                                                       className={'w-full rounded border border-stroke bg-gray px-4.5 py-3 text-black   dark:bg-meta-4 dark:text-white'}></Input>
-                                            </div>
-                                            <div className={"mt-2"}>
-                                                <Label>Order Date</Label>
-                                                <Input disabled={true}
-                                                       defaultValue={data.TRN_DATE?.split("T")[0]}
-                                                       className={'w-full rounded border border-stroke bg-gray px-4.5 py-3 text-black   dark:bg-meta-4 dark:text-white'}></Input>
-                                            </div>
+                                <div>
+                                    <div
+                                        className={"w-full grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-4"}>
+                                        <div className={"mt-2"}>
+                                            <Label>Company Name</Label>
+                                            <Input disabled={true}
+                                                   defaultValue={TokenService.getCompany()?.COMP_DESC}
+                                                   className={'w-full rounded border border-stroke bg-gray px-4.5 py-3 text-black   dark:bg-meta-4 dark:text-white'}></Input>
                                         </div>
-                                        <Tabs  defaultValue={"products"} className="w-full mt-6">
-                                            <TabsList>
-                                                <TabsTrigger value="products">Products</TabsTrigger>
-                                                <TabsTrigger value="payments">Payments</TabsTrigger>
-                                            </TabsList>
-                                            <TabsContent value="products">
-                                            {!isOrderDataLoading&&<SpecialOrderDetailsDataTable columns={SPECIAL_ORDER_DETAIL_COLS} data={orderState||[]} setData={setOrderState}/>}
-                                                {userRole===USER_ROLES.DISTRIBUTOR&&<div className={"flex items-center gap-x-4"}>
-                                                    <Button onClick={()=>{
+                                        <div className={"mt-2"}>
+                                            <Label>Distributor Name</Label>
+                                            <Input disabled={true}
+                                                   defaultValue={TokenService.getUser()?.data.userID}
+                                                   className={'w-full rounded border border-stroke bg-gray px-4.5 py-3 text-black   dark:bg-meta-4 dark:text-white'}></Input>
+                                        </div>
+                                        <div className={"mt-2"}>
+                                            <Label>Order Date</Label>
+                                            <Input disabled={true}
+                                                   defaultValue={data.TRN_DATE?.split("T")[0]}
+                                                   className={'w-full rounded border border-stroke bg-gray px-4.5 py-3 text-black   dark:bg-meta-4 dark:text-white'}></Input>
+                                        </div>
+                                    </div>
+                                    <Tabs defaultValue={"products"} className="w-full mt-6">
+                                        <TabsList>
+                                            <TabsTrigger value="products">Products</TabsTrigger>
+                                            <TabsTrigger value="payments">Payments</TabsTrigger>
+                                        </TabsList>
+                                        <TabsContent value="products">
+                                            {!isOrderDataLoading &&
+                                                <SpecialOrderDetailsDataTable columns={SPECIAL_ORDER_DETAIL_COLS}
+                                                                              data={orderState || []}
+                                                                              setData={setOrderState}/>}
+                                            {userRole === USER_ROLES.DISTRIBUTOR &&
+                                                <div className={"flex items-center gap-x-4"}>
+                                                    <Button onClick={() => {
                                                         saveOrder({
-                                                            status:5,
-                                                            master:data,
-                                                            document:orderState,
-                                                            comp_code:TokenService.getCompany()?.COMP_CODE,
-                                                            seq_id:"113",
-                                                            REMARKS:0,
-                                                            IS_DOWNLOAD:"NO"
+                                                            status: 5,
+                                                            master: data,
+                                                            document: orderState,
+                                                            comp_code: TokenService.getCompany()?.COMP_CODE,
+                                                            seq_id: "113",
+                                                            REMARKS: 0,
+                                                            IS_DOWNLOAD: "NO"
                                                         })
-                                                    }} type={"button"} className={"text-white"}>{isSaveOrderPending?<DefaultLoader/>:"Save Changes"}</Button>
+                                                    }} type={"button"} className={"text-white"}>{isSaveOrderPending ?
+                                                        <DefaultLoader/> : "Save Changes"}</Button>
                                                     <Dialog>
                                                         <DialogTrigger>
-                                                            <Button type={"button"} className={"bg-zinc-900 dark:bg-primary text-white"}>Confirm Order</Button>
+                                                            <Button type={"button"}
+                                                                    className={"bg-zinc-900 dark:bg-primary text-white"}>Confirm
+                                                                Order</Button>
                                                         </DialogTrigger>
                                                         <DialogContent>
                                                             <DialogHeader>
                                                                 <DialogTitle>Confirm Order</DialogTitle>
                                                                 <DialogDescription>
-                                                                    This action cannot be undone. This will mark your order as completed and cant be modified
+                                                                    This action cannot be undone. This will mark your
+                                                                    order as completed and cant be modified
                                                                 </DialogDescription>
                                                             </DialogHeader>
                                                             <DialogFooter>
-                                                                <Button className={"text-white"} type={"button"}>No</Button>
-                                                                <Button className={"text-white"} type={"button"} onClick={()=>{
-                                                                    saveOrder({
-                                                                        master:data,
-                                                                        status:1,
-                                                                        comp_code:TokenService.getCompany()?.COMP_CODE||"",
-                                                                        seq_id:"113"
-                                                                    })
-                                                                }}>{!isSaveOrderPending?"Yes":<DefaultLoader/>}</Button>
+                                                                <Button className={"text-white"}
+                                                                        type={"button"}>No</Button>
+                                                                <Button className={"text-white"} type={"button"}
+                                                                        onClick={() => {
+                                                                            saveOrder({
+                                                                                master: data,
+                                                                                status: 1,
+                                                                                comp_code: TokenService.getCompany()?.COMP_CODE || "",
+                                                                                seq_id: "113"
+                                                                            })
+                                                                        }}>{!isSaveOrderPending ? "Yes" :
+                                                                    <DefaultLoader/>}</Button>
                                                             </DialogFooter>
                                                         </DialogContent>
                                                     </Dialog>
                                                 </div>}
-                                            </TabsContent>
-                                            <TabsContent value="payments">
-                                                {paymentDetails&&<SpecialOrderPaymentDataTable columns={SPECIAL_ORDER_PAYMENT_COLS} data={paymentState} setData={setPaymentState} master={data}/>}
-                                            </TabsContent>
-                                        </Tabs>
-                                    </div>
+                                        </TabsContent>
+                                        <TabsContent value="payments">
+                                            {paymentDetails &&paymentState&&
+                                                <SpecialOrderPaymentDataTable columns={SPECIAL_ORDER_PAYMENT_COLS}
+                                                                              data={paymentState}
+                                                                              setData={setPaymentState} master={data}/>}
+                                        </TabsContent>
+                                    </Tabs>
+                                </div>
 
-                                {userRole===USER_ROLES.ADMIN&&<Button disabled={isHandleCancelOrderPending} onClick={()=>{
-                                    handleCancelOrder({
-                                        doc_no:data.DOCNO||"",
-                                        doc_type:ORDER_TYPE.SPECIAL
-                                    })
-                                }} className={"text-white"}>
-                                    {isHandleCancelOrderPending?<DefaultLoader/>:"Cancel Order"}
-                                </Button>}
+                                <div className={"flex justify-center items-center"}>
+                                    {userRole === USER_ROLES.ADMIN &&
+                                        <Button disabled={isHandleCancelOrderPending} onClick={() => {
+                                            handleCancelOrder({
+                                                doc_no: data.DOCNO || "",
+                                                doc_type: ORDER_TYPE.SPECIAL
+                                            })
+                                        }} className={"text-white m-4"}>
+                                            {isHandleCancelOrderPending ? <DefaultLoader/> : "Cancel Order"}
+                                        </Button>}
+                                </div>
                             </div>
                         </div>
                     </div>

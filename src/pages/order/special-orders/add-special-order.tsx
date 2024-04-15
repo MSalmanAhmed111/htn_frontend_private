@@ -107,8 +107,8 @@ const AddSpecialOrder=()=>{
                                                     status: 0,
                                                     document: orderState,
                                                     master:{
-                                                        DOCNO: 0,
-                                                        TRN_DATE: new Date(),
+                                                        DOCNO: "0",
+                                                        TRN_DATE: new Date().toISOString(),
                                                         DIST: TokenService.getUser()?.data.code,
                                                         COMP_CODE: TokenService.getCompany()?.COMP_CODE,
                                                         REMARKS: 0,

@@ -3,18 +3,18 @@ export const BASE_URL="http://localhost:5002"
 
 
 export const MONTHS = [
-    { name: 'January', number: 1 },
-    { name: 'February', number: 2 },
-    { name: 'March', number: 3 },
-    { name: 'April', number: 4 },
-    { name: 'May', number: 5 },
-    { name: 'June', number: 6 },
-    { name: 'July', number: 7 },
-    { name: 'August', number: 8 },
-    { name: 'September', number: 9 },
-    { name: 'October', number: 10 },
-    { name: 'November', number: 11 },
-    { name: 'December', number: 12 }
+    { name: 'January', number: "01" },
+    { name: 'February', number: "02" },
+    { name: 'March', number: "03" },
+    { name: 'April', number: "04" },
+    { name: 'May', number: "05" },
+    { name: 'June', number: "06" },
+    { name: 'July', number: "07" },
+    { name: 'August', number: "08" },
+    { name: 'September', number: "09" },
+    { name: 'October', number: "10" },
+    { name: 'November', number: "11" },
+    { name: 'December', number: "12" }
 ];
 
 export function makeid(length:number) {
@@ -32,3 +32,45 @@ export function makeid(length:number) {
 export const MEDIA_BASEURL="http://localhost:5002/uploads"
 
 export const NON_BANK_PAYMENTS=["Tax Challans","Credit Note","CN","TAX"];
+
+export const FORM_NO=[
+    {
+        title:"7A",
+        value:"7A"
+    },
+    {
+        title:"9",
+        value:"9"
+    },
+    {
+        title:"10",
+        value:"10"
+    },
+    {
+        title:"11",
+        value:"11"
+    },
+    {
+        title:"12",
+        value:"12"
+    }
+]
+
+export const DRUG_LICENSE_NATURE=[
+    {
+        value:"Wholesale/Distrbution",
+        title:"Wholesale/Distrbution"
+    },
+    {
+        value:"Narcotics",
+        title:"Narcotics"
+    },
+    {
+        value:"Live Stock Vet Medicine",
+        title:"Live Stock Vet Medicine"
+    },
+    {
+        value:"Pharmacy",
+        title:"Pharmacy"
+    }
+]

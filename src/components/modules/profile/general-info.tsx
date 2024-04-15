@@ -44,11 +44,11 @@ const GeneralInfoForm = ({profile}:{profile:profileDataApiResponse|undefined}) =
             userID:profile?.data[0].DIST||user?.data.userID,
             proprietors:profile?.data[0]?.PROPRIETORS||[{NAME:"",MOBILE:"",CNIC:""}],
             ntn:profile?.data[0].NTN||"",
-            ntn_active_from:profile?.data[0].NTN_ACTIVE_FROM.substring(0,10)||"",
-            ntn_valid_till:profile?.data[0].NTN_VALID_TILL.substring(0,10)||"",
+            ntn_active_from:profile?.data[0]?.NTN_ACTIVE_FROM?.substring(0,10)||"",
+            ntn_valid_till:profile?.data[0]?.NTN_VALID_TILL?.substring(0,10)||"",
             strn:profile?.data[0].STRN||"",
-            strn_active_from:profile?.data[0].STRN_ACTIVE_FROM.substring(0,10)||"",
-            strn_valid_till:profile?.data[0].STRN_VALID_TILL.substring(0,10)||"",
+            strn_active_from:profile?.data[0]?.STRN_ACTIVE_FROM?.substring(0,10)||"",
+            strn_valid_till:profile?.data[0]?.STRN_VALID_TILL?.substring(0,10)||"",
         }
     })
     const {control}=form;
@@ -76,7 +76,7 @@ const GeneralInfoForm = ({profile}:{profile:profileDataApiResponse|undefined}) =
                     <div
                         className="rounded-sm  border border-stroke bg-white shadow-default dark:border-strokedark dark:bg-boxdark">
                         <div className="border-b border-stroke px-7 py-4 dark:border-strokedark">
-                            <h3 className="font-medium text-black dark:text-white">
+                            <h3 className="font-bold text-base text-primary dark:text-white">
                                 General Information
                             </h3>
                         </div>

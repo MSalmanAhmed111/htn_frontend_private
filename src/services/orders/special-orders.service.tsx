@@ -7,8 +7,8 @@ import {z} from "zod";
 import {fetchAlLSpecialOrdersApiResponse, specialOrderSearchSchema} from "@/lib/schema/special-order.ts";
 import {
     fetchAllProposedOrdersApiResponse,
-    fetchOrderProductsApiResponse,
-    saveOrderType
+    fetchSpecialOrderProductsApiResponse,
+    saveSpecialOrderType
 } from "@/lib/schema/proposed-order.ts";
 const SpecialOrdersService = () => {
     const useHandleSearchSpecialOrder = () => {
@@ -29,7 +29,7 @@ const SpecialOrdersService = () => {
         });
     };
     const useFetchSpecialOrderProducts = (doc_no:string) => {
-        function fetchProfile(): Promise<fetchOrderProductsApiResponse> {
+        function fetchProfile(): Promise<fetchSpecialOrderProductsApiResponse> {
             return axios.get(`/api/special-orders/get-list?doc_no=${doc_no}`).then((res) => res.data);
         }
 
@@ -40,7 +40,7 @@ const SpecialOrdersService = () => {
         });
     };
     const useHandleSaveSpecialOrder = () => {
-        function handleSave(data:saveOrderType): Promise<fetchAllProposedOrdersApiResponse> {
+        function handleSave(data:saveSpecialOrderType): Promise<fetchAllProposedOrdersApiResponse> {
             return axios.post("/api/special-orders/save", data).then((res) => res.data);
         }
         const onSuccess = async () => {

@@ -33,6 +33,8 @@ import {Button} from "@/components/ui/button.tsx";
 import ProposedOrderService from "@/services/orders/proposed-orders.service.tsx";
 import TokenService from "@/services/token.service.ts";
 import DefaultLoader from "@/components/common/loaders/default-loader.tsx";
+import {useUserStore} from "@/store/user.store.ts";
+import {USER_ROLES} from "@/lib/enums";
 
 interface DataTableProps<TData, TValue> {
     columns: ColumnDef<TData, TValue>[]
@@ -60,7 +62,6 @@ function useSkipper() {
     useEffect(() => {
         shouldSkipRef.current = true
     })
-
     return [shouldSkip, skip] as const
 }
 function calculateTotalPayments(data: proposedOrderPaymentsType[]|undefined) {
@@ -128,19 +129,19 @@ export function ProposedOrderPaymentsDataTable<TData, TValue>({
     const {useHandleSaveProposedOrder}=ProposedOrderService();
     const {mutate:handleSaveOrder,isPending:isHandleSaveOrderPending}=useHandleSaveProposedOrder();
     const appendRow=()=>{
-        setData([...data as proposedOrderPaymentsType[],{PAY_ID:"",PAY_AMT:"0",PAY_NO:"",BANK_NAME:"",SEQ_ID:master.SEQ_ID,YEAR:master.YEAR,MON:master.MON,COMP_CODE:master.COMP_CODE,DIST:master.DIST}])
+        setData([...data as proposedOrderPaymentsType[],{PAY_ID:"",PAY_AMT:"0",PAY_NO:"",BANK_NAME:"",SEQ_ID:master.SEQ_ID,YEAR:master.YEAR,MON:master.MON,COMP_CODE:master.COMP_CODE,DIST:master.DIST,IMAGE_NAME:""}])
     }
     const {paidAmount} = useMemo(() => calculateTotalPayments(data as proposedOrderPaymentsType[]), [data]);
     const [openErrorDialog,setOpenErrorDialog]=useState(false);
-
+    const {userRole}=useUserStore();
     return (
         <div>
             <div className={"mb-2"}>
                 <DataTableViewOptions table={table}/>
             </div>
-            <Button className={"text-white mb-2"} onClick={()=>appendRow()}>
+            {userRole===USER_ROLES.DISTRIBUTOR&&<Button className={"text-white mb-2"} onClick={()=>appendRow()}>
                 Add
-            </Button>
+            </Button>}
             <div className="rounded-md">
                 <Table className={"bg-white"}>
                     <TableHeader>
@@ -205,7 +206,7 @@ export function ProposedOrderPaymentsDataTable<TData, TValue>({
                     </TableFooter>
                 </Table>
             </div>
-            <Button onClick={()=>{
+            {userRole===USER_ROLES.DISTRIBUTOR&&<Button onClick={()=>{
                 if(Number(paidAmount)<Number(netAmount)) {
                     console.log(paidAmount,"pam")
                     console.log(netAmount,"net")
@@ -227,7 +228,7 @@ export function ProposedOrderPaymentsDataTable<TData, TValue>({
 
             }} className={"my-4 text-white"}>
                 {isHandleSaveOrderPending?<DefaultLoader/>:"Save Changes"}
-            </Button>
+            </Button>}
             <Dialog open={openErrorDialog} onOpenChange={setOpenErrorDialog}>
                 <DialogContent>
                     <DialogHeader>

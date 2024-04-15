@@ -17,8 +17,4 @@ export const STAFF_COLS: ColumnDef<staffType>[] = [
         accessorKey: "contact_no",
         header: "Contact No.",
     },
-    {
-        accessorKey: "nature_of_job",
-        header: "Nature Of Job",
-    },
 ]

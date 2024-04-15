@@ -19,13 +19,13 @@ import {
 import React, {useState, useEffect, useRef, useCallback, SetStateAction} from "react";
 import {DataTableViewOptions} from "@/components/common/data-table/data-table-column-toggle.tsx";
 import {
-    proposedOrderPaymentsType,
-    proposedOrderType
+    proposedOrderPaymentDetailsType,
 } from "@/lib/schema/proposed-order.ts";
 import {Button} from "@/components/ui/button.tsx";
 import TokenService from "@/services/token.service.ts";
 import DefaultLoader from "@/components/common/loaders/default-loader.tsx";
 import SpecialOrdersService from "@/services/orders/special-orders.service.tsx";
+import {specialOrderMasterType} from "@/lib/schema/special-order.ts";
 
 interface DataTableProps<TData, TValue> {
     columns: ColumnDef<TData, TValue>[]
@@ -54,12 +54,12 @@ function useSkipper() {
     return [shouldSkip, skip] as const
 }
 
-export function SpecialOrderPaymentDataTable<TData, TValue>({
+export function SpecialOrderPaymentDataTable<TData extends proposedOrderPaymentDetailsType, TValue>({
                                                                  columns,
     master,
                                                                  data,
                                                                  setData
-                                                             }: DataTableProps<TData, TValue>&{setData:React.Dispatch<SetStateAction<proposedOrderPaymentsType[]|undefined>>;master:proposedOrderType}) {
+                                                             }: DataTableProps<TData, TValue>&{setData:React.Dispatch<SetStateAction<proposedOrderPaymentDetailsType[]|undefined>>;master:specialOrderMasterType}) {
 
     // const [orderData,setOrderData]=useState(data);
     const [autoResetPageIndex, skipAutoResetPageIndex] = useSkipper()
@@ -107,7 +107,7 @@ export function SpecialOrderPaymentDataTable<TData, TValue>({
     const {useHandleSaveSpecialOrder}=SpecialOrdersService();
     const {mutate:saveOrder,isPending:isSaveOrderPending}=useHandleSaveSpecialOrder();
     const appendRow=()=>{
-        setData([...data,{DOC_NO:"",PAYMENT_MODE:"",AMOUNT:"0",BANK_NAME:"",DEPOSIT_SLIP:"",DOC_TYPE:"1",BANK_ID:"0",DIST:master.DIST}])
+        setData([...data,{DOC_NO:"",PAYMENT_MODE:"",AMOUNT:"0",BANK_NAME:"",DEPOSIT_SLIP:"",DOC_TYPE:"1",BANK_ID:"0",DIST:master.DIST,ID:"-1"}])
     }
     return (
         <div>

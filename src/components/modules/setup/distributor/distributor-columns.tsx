@@ -2,6 +2,8 @@
 
 import { ColumnDef } from "@tanstack/react-table"
 import {distributorType} from "@/lib/schema/distributor.ts";
+import {useEffect, useState} from "react";
+import {Input} from "@/components/ui/input.tsx";
 
 
 export const DISTRIBUTOR_COLS: ColumnDef<distributorType>[] = [
@@ -27,5 +29,32 @@ export const DISTRIBUTOR_COLS: ColumnDef<distributorType>[] = [
     {
         accessorKey: "USER_ID",
         header: "User Id",
+    },
+    {
+        accessorKey: "DUE_DATE",
+        header:"Due Date",
+        cell: ({ getValue, row: { index }, column, table }) => {
+            const initialValue = getValue()
+            const {id}= column;
+            const [value, setValue] = useState(initialValue)
+            const onBlur = () => {
+                table.options.meta?.updateData(index, id, value)
+            }
+            useEffect(() => {
+                setValue(initialValue)
+            }, [initialValue])
+            return(
+                <Input
+                    className={"min-w-[30px]"}
+                    placeholder={"Days"}
+                    value={value as string}
+                    onChange={e => {
+                        setValue(e.target.value)
+                    }}
+                    onBlur={onBlur}
+                    type={"text"}
+                />
+            )
+        },
     },
 ]

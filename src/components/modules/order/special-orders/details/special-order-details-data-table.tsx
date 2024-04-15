@@ -18,7 +18,7 @@ import {
 } from "@/components/ui/table.tsx"
 import React, {useState, useEffect, useRef, useCallback, SetStateAction} from "react";
 import {DataTableViewOptions} from "@/components/common/data-table/data-table-column-toggle.tsx";
-import {orderProductsType} from "@/lib/schema/proposed-order.ts";
+import {specialProductsType} from "@/lib/schema/special-order.ts";
 
 interface DataTableProps<TData, TValue> {
     columns: ColumnDef<TData, TValue>[]
@@ -51,7 +51,7 @@ export function SpecialOrderDetailsDataTable<TData, TValue>({
                                              columns,
                                              data,
     setData
-                                         }: DataTableProps<TData, TValue>&{setData:React.Dispatch<SetStateAction<orderProductsType[]>>}) {
+                                         }: DataTableProps<TData, TValue>&{setData:React.Dispatch<SetStateAction<specialProductsType[]>>}) {
 
     // const [orderData,setOrderData]=useState(data);
     const [autoResetPageIndex, skipAutoResetPageIndex] = useSkipper()

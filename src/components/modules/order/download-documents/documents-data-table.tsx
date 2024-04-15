@@ -52,6 +52,8 @@ export function DocumentsDataTable<TData, TValue>({
             FROM:docType!=="INVOICE",
             TO:docType!=="INVOICE",
             STATUS:docType!=="DISPATCH",
+            INVOICE_NO:docType==="INVOICE",
+            DOC_NUMBER:docType==="INVOICE"
         }
     );
     useEffect(() => {
@@ -60,6 +62,8 @@ export function DocumentsDataTable<TData, TValue>({
             FROM:docType!=="INVOICE",
             TO:docType!=="INVOICE",
             STATUS:docType!=="DISPATCH",
+            INVOICE_NO:docType==="INVOICE",
+            DOC_NUMBER:docType==="INVOICE"
         })
     }, [docType]);
     const table = useReactTable({
@@ -95,7 +99,7 @@ export function DocumentsDataTable<TData, TValue>({
                 <SelectContent>
                     <SelectItem value="INVOICE">INVOICE</SelectItem>
                     <SelectItem value="LEDGER">LEDGER</SelectItem>
-                    <SelectItem value="DISPATCH">DISPATCH</SelectItem>
+                    <SelectItem value="DISPATCH">DISPATCH REPORT</SelectItem>
                 </SelectContent>
             </Select>
         </div>
@@ -110,7 +114,7 @@ export function DocumentsDataTable<TData, TValue>({
                               key={headerGroup.id}>
                         {headerGroup.headers.map((header) => {
                                 return (
-                                    <TableHead className={"px-4 py-4 font-medium text-black dark:text-white xl:pl-11"} key={header.id}>
+                                    <TableHead className={"px-4 py-4 font-medium text-black dark:text-white xl:pl-6"} key={header.id}>
                                         {header.isPlaceholder
                                             ? null
                                             : flexRender(
@@ -131,7 +135,7 @@ export function DocumentsDataTable<TData, TValue>({
                                 data-state={row.getIsSelected() && "selected"}
                             >
                                 {row.getVisibleCells().map((cell) => (
-                                    <TableCell className={"border-b border-[#eee] text-zinc-900 font-[500]  px-4 py-5 pl-9 dark:border-strokedark xl:pl-11"} key={cell.id}>
+                                    <TableCell className={"border-b border-[#eee] text-zinc-900 font-[500]  px-4 py-5 pl-6 dark:border-strokedark xl:pl-6"} key={cell.id}>
                                         {flexRender(cell.column.columnDef.cell, cell.getContext())}
                                     </TableCell>
                                 ))}

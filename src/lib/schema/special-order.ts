@@ -34,15 +34,15 @@ export type specialProductsType = {
     PRODUCT: string;
     MSTR_CRTN: string;
     PACK_SIZE: string;
-    RATE: number;
+    RATE: number|string;
     ORD_QTY: number;
-    VALUE: number;
+    VALUE: number|string;
     DSIT_ORDR_VALUE: number;
     DIST_ORDR_QTY: number;
-    SALESTAXPER: number;
-    ADDSURC: number;
+    SALESTAXPER: number|string;
+    ADDSURC: number|string;
     TOT_QTY: number;
-    TOT_VALUE: number;
+    TOT_VALUE: number|string;
     TOT_APPCLAIM_QTY: number;
     TOT_APPCLAIM_VALUE: number;
     TOT_REJCLAIM_QTY: number;
@@ -56,8 +56,6 @@ export type specialProductsType = {
     PRODUCT_NAME: string;
     ADV_TAX_PER: number;
     ADV_TAX_AMOUNT: number;
-    ADDSURC_VALUE: number;
-    GST_VALUE: number;
 };
 export type mutatedSpecialProductsType={
     data:specialProductsType[];

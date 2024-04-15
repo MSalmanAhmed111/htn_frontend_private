@@ -99,8 +99,6 @@ export function SpecialOrderAddDataTable<TData, TValue>({
                                 [columnId]: value,
                                 VALUE:totalValue.toFixed(2),
                                 ADV_TAX_AMOUNT:parseFloat(tadvtax.toFixed(2)),
-                                ADDSURC_VALUE:tadsrc.toFixed(2),
-                                GST_VALUE:tgst.toFixed(2),
                                 TOT_VALUE:(tgst+tadsrc+tadvtax+totalValue).toFixed(2)
                             }
                         }

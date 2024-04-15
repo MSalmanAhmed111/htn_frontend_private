@@ -21,8 +21,8 @@ import StructuringInfoForm from "@/components/modules/profile/structuring-info.t
 
 const steps = [
     { label: 'General Information' },
-    { label: 'Staff Info'},
-    { label: 'Hilton Structuring Info'},
+    { label: 'Staff Information'},
+    { label: 'Hilton Structure Information'},
     { label: 'Business Information'},
     { label: 'Bank Details'},
 ];
@@ -153,7 +153,6 @@ const ProfileStepper=()=>{
                 activeStep={step}/>
             <div style={{padding: '20px'}}>
                 {getSectionComponent()}
-
             </div>
         </div>
     )

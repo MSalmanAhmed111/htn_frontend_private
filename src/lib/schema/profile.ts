@@ -12,8 +12,8 @@ export const generalProfileFormSchema = z.object({
     }),
     proprietors:z.array(z.object({
         NAME:z.string({required_error:"Proprietor Name Is Required"}),
-        CNIC:z.string({required_error:"Proprietor Name Is Required"}),
-        MOBILE:z.string({required_error:"Proprietor Name Is Required"}),
+        CNIC:z.string({required_error:"Proprietor CNIC Is Required"}),
+        MOBILE:z.string({required_error:"Proprietor Mobile Is Required"}),
     }),{required_error:"Proprietors Are Required"}),
     telephone:z.string({
         required_error: "Office Telephone Is Required",
@@ -89,6 +89,13 @@ export const bankDetailsSchema=z.object({
     comp_code:z.string()
 })
 
+export type bankStateType={
+    bank_name:string;
+    branch_name:string;
+    city:string;
+    account_number:string;
+}
+
 export type fetchBankProfileApiResponse= {
     data: fetchBankProfile[];
     statusCode: number;
@@ -142,12 +149,12 @@ export type fetchAllBusinessTurnoverApiResponse= {
 }
 
 export type  businessTurnover= {
-    id: string;
+    // id: string;
     sales:{
         sale:number;
         year:number;
     }[];
-    particulars:string;
+    // particulars:string;
     company_name:string;
     startup_date: string;
 }
@@ -186,7 +193,6 @@ export const staffDetailsSchema=z.object({
         contact_no:z.string().optional(),
         designation:z.string().optional(),
         name_of_dist_team:z.string().optional(),
-        nature_of_job:z.string().optional(),
     })),
     userID:z.string(),
     comp_code:z.string()
@@ -202,10 +208,11 @@ export const drugLicenseFormSchema=z.object({
         FROMS:z.string(),
         TOS:z.string(),
         DRUG_LICENSE_NO:z.string(),
-        CONFIRMATION_DATE:z.string(),
-        PROPRIETOR_NAME:z.string(),
-        PROPRIETORS_FATHER_NAME:z.string(),
-        CNIC:z.string(),
+        PROPRIETORS:z.array(z.object({
+            PROPRIETOR_NAME:z.string(),
+            PROPRIETORS_FATHER_NAME:z.string(),
+            CNIC:z.string()
+        })),
         DIST_ADDRESS:z.string()
     })
 })

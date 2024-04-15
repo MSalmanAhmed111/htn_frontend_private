@@ -1,3 +1,5 @@
+import moment from "moment";
+
 export function viewError(err: string | string[]) {
     if (Array.isArray(err)) {
         return err[0];
@@ -46,3 +48,29 @@ export function truncateString(str:string, maxLength:number, suffix = '...') {
     }
     return str.substring(0, maxLength - suffix.length) + suffix;
 }
+
+export const extractDateFromDoc=(text:string)=>{
+    const datePattern = /\d{2}\.\d{2}\.\d{2}/g;
+    const dates = text.match(datePattern);
+    let startDate;
+    let endDate;
+    if(dates){
+         startDate = moment(dates[0], 'DD.MM.YY').format('DD/MM/YYYY');
+         endDate = moment(dates[1], 'DD.MM.YY').format('DD/MM/YYYY');
+    }
+    return {
+        from:startDate as string,
+        to:endDate as string
+    }
+}
+
+export const makeid = (length:number) => {
+    var result = "";
+    var characters =
+        "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
+    var charactersLength = characters.length;
+    for (var i = 0; i < length; i++) {
+        result += characters.charAt(Math.floor(Math.random() * charactersLength));
+    }
+    return result;
+};

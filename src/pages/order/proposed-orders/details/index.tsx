@@ -11,7 +11,6 @@ import LoadingPage from "@/components/common/loaders/loading-page.tsx";
 import DashboardLayout from "@/components/layouts/dashboard-layout.tsx";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import moment from "moment";
-
 import {
     Dialog,
     DialogContent,
@@ -33,11 +32,12 @@ import {Label} from "@/components/ui/label.tsx";
 import DefaultLoader from "@/components/common/loaders/default-loader.tsx";
 import {ORDER_TYPE, USER_ROLES} from "@/lib/enums";
 import {useUserStore} from "@/store/user.store.ts";
-import {PROPOSED_ORDER_PAYMENT_COLS} from "@/components/modules/order/proposed-orders/payments/proposed-order-payment-cols.tsx";
 import {
     ProposedOrderPaymentsDataTable
 } from "@/components/modules/order/proposed-orders/payments/proposed-order-payment-data-table.tsx";
 import OrderService from "@/services/orders/order.service.tsx";
+import useProposedOrderPaymentColumns
+    from "@/components/modules/order/proposed-orders/payments/proposed-order-payment-cols.tsx";
 
 function calculateTotalValues(data: orderProductsType[]) {
     let totalOrdQty = 0;
@@ -103,6 +103,9 @@ const ProposedOrderDetailsPage=()=>{
         }
     }, [paymentDetails]);
     const totals = useMemo(() => calculateTotalValues(orderState), [orderState]);
+    const {useHandleCancelOrder}=OrderService();
+    const {mutate:handleCancelOrder,isPending:isHandleCancelOrderPending}=useHandleCancelOrder()
+    const PROPOSED_ORDER_PAYMENT_COLS=useProposedOrderPaymentColumns(paymentState,setPaymentState);
 
     if(isOrderDataLoading){
         return <LoadingPage/>
@@ -111,8 +114,8 @@ const ProposedOrderDetailsPage=()=>{
     const date1 = moment(data.TRN_DATE.replace("0023","2023"))
 
     const diffInDays = date2.diff(date1, 'days');
-    const {useHandleCancelOrder}=OrderService();
-    const {mutate:handleCancelOrder,isPending:isHandleCancelOrderPending}=useHandleCancelOrder()
+
+
     return(
         <DashboardLayout>
             <div className="w-full mx-auto">
@@ -128,13 +131,13 @@ const ProposedOrderDetailsPage=()=>{
                             {diffInDays>0&&<Alert variant={"destructive"} className={"w-4/5 m-auto p-4 mt-4"}>
                                 <AlertTitle>Heads up!</AlertTitle>
                                 <AlertDescription>
-                                    The difference between Due Date And Confimation Date is {diffInDays} Days
+                                    Sale Order Due Date Vs Confirmation Date {diffInDays} Days
                                 </AlertDescription>
                             </Alert>}
                             <Alert variant={"destructive"} className={"w-4/5 m-auto p-4 mt-4"}>
                                 <AlertTitle>Heads up!</AlertTitle>
                                 <AlertDescription>
-                                    The difference between  Confimation Date and Payment Date is 4 Days
+                                   Confirmation Date Vs Payment Date 4 Days
                                 </AlertDescription>
                             </Alert>
                             <div className="p-7 mb-2">
@@ -179,7 +182,7 @@ const ProposedOrderDetailsPage=()=>{
                                             </div>
 
                                         </div>
-                                        <Tabs   defaultValue={data.IS_DOWNLOAD?"payments":"products"} className="w-full mt-6">
+                                        <Tabs defaultValue={data.IS_DOWNLOAD?"payments":"products"} className="w-full mt-6">
                                             <TabsList>
                                                 <TabsTrigger value="products">Products</TabsTrigger>
                                                 <TabsTrigger disabled={!data.IS_DOWNLOAD} value="payments">Payments</TabsTrigger>
@@ -197,32 +200,32 @@ const ProposedOrderDetailsPage=()=>{
                                                 className={"w-full mt-4 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-4"}>
                                                 <div className={"mt-2"}>
                                                     <Label>Total Actual Quantity</Label>
-                                                    <Input disabled={true} value={totals.totalOrdQty}
+                                                    <Input disabled={true} value={totals.totalOrdQty.toLocaleString()}
                                                            className={'w-full rounded border border-stroke bg-gray px-4.5 py-3 text-black   dark:bg-meta-4 dark:text-white'}></Input>
                                                 </div>
                                                 <div className={"mt-2"}>
                                                     <Label>Total Actual Amount</Label>
-                                                    <Input disabled={true} value={totals.totalValue}
+                                                    <Input disabled={true} value={totals.totalValue.toLocaleString()}
                                                            className={'w-full rounded border border-stroke bg-gray px-4.5 py-3 text-black   dark:bg-meta-4 dark:text-white'}></Input>
                                                 </div>
                                                 <div className={"mt-2"}>
                                                     <Label>Total Proposed Quantity</Label>
-                                                    <Input disabled={true} value={totals.totalDistOrdrQty}
+                                                    <Input disabled={true} value={totals.totalDistOrdrQty.toLocaleString()}
                                                            className={'w-full rounded border border-stroke bg-gray px-4.5 py-3 text-black   dark:bg-meta-4 dark:text-white'}></Input>
                                                 </div>
                                                 <div className={"mt-2"}>
                                                     <Label>Total Proposed Amount</Label>
-                                                    <Input disabled={true} value={totals.totalDsitOrdrValue}
+                                                    <Input disabled={true} value={totals.totalDsitOrdrValue.toLocaleString()}
                                                            className={'w-full rounded border border-stroke bg-gray px-4.5 py-3 text-black   dark:bg-meta-4 dark:text-white'}></Input>
                                                 </div>
                                                 <div className={"mt-2"}>
                                                     <Label>Difference Quantity</Label>
-                                                    <Input disabled={true} value={Math.abs(totals.totalOrdQty-totals.totalDistOrdrQty)}
+                                                    <Input disabled={true} value={Math.abs(totals.totalOrdQty-totals.totalDistOrdrQty).toLocaleString()}
                                                            className={'w-full rounded border border-stroke bg-gray px-4.5 py-3 text-black   dark:bg-meta-4 dark:text-white'}></Input>
                                                 </div>
                                                 <div className={"mt-2"}>
                                                     <Label>Difference Amount</Label>
-                                                    <Input disabled={true} value={Math.abs(totals.totalValue-totals.totalDsitOrdrValue)}
+                                                    <Input disabled={true} value={Math.abs(totals.totalValue-totals.totalDsitOrdrValue).toLocaleString()}
                                                            className={'w-full rounded border border-stroke bg-gray px-4.5 py-3 text-black   dark:bg-meta-4 dark:text-white'}></Input>
                                                 </div>
                                             </div>
@@ -265,14 +268,17 @@ const ProposedOrderDetailsPage=()=>{
                                         </div>}
                                     </div>
                             </div>
-                            {userRole===USER_ROLES.ADMIN&&<Button disabled={isHandleCancelOrderPending} onClick={()=>{
-                                handleCancelOrder({
-                                    doc_no:data.DOCNO||"",
-                                    doc_type:ORDER_TYPE.PORDER
-                                })
-                            }} className={"text-white"}>
-                                {isHandleCancelOrderPending?<DefaultLoader/>:"Cancel Order"}
-                            </Button>}
+                            <div className={"flex justify-center items-center"}>
+                                {userRole===USER_ROLES.ADMIN&&<Button  disabled={isHandleCancelOrderPending} onClick={()=>{
+                                    handleCancelOrder({
+                                        doc_no:data.DOCNO||"",
+                                        doc_type:ORDER_TYPE.PORDER
+                                    })
+                                }} className={"text-white m-4"}>
+                                    {isHandleCancelOrderPending?<DefaultLoader/>:"Cancel Order"}
+                                </Button>}
+                            </div>
+
                         </div>
                     </div>
                 </div>

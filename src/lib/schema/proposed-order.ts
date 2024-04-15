@@ -1,5 +1,5 @@
 import {z} from "zod";
-
+import {specialProductsType} from "@/lib/schema/special-order.ts";
 export type proposedOrderType = {
     COMP_CODE: string;
     DIST: string;
@@ -111,7 +111,11 @@ export type fetchOrderProductsApiResponse= {
     statusDescription: string;
     data: orderProductsType[];
 }
-
+export type fetchSpecialOrderProductsApiResponse= {
+    statusCode: number;
+    statusDescription: string;
+    data: specialProductsType[];
+}
 export type orderProductsPayloadType={
     comp_code:string;
     dist_code:string;
@@ -132,7 +136,25 @@ export type saveOrderType={
     seq_id:string;
     payment?:proposedOrderPaymentsType[]
 }
-
+export type saveSpecialOrderType={
+    document?:specialProductsType[];
+    status?:number;
+    master:{
+        DOCNO:string|null;
+        TRN_DATE:string|null;
+        DIST:string|undefined;
+        COMP_CODE?:string|undefined;
+        REMARKS?:number|undefined;
+        COMP_DESC?:string|undefined;
+        NAME:string|undefined;
+        IS_DOWNLOAD?:string|undefined;
+    }
+    payment?:proposedOrderPaymentDetailsType[]
+    comp_code?:string;
+    seq_id?:string,
+    REMARKS?: number,
+    IS_DOWNLOAD?: string;
+}
 export type paymentListType={
     ACTIVE:string;
     IS_UPLOAD:string;
@@ -175,7 +197,7 @@ export type proposedOrderPaymentDetailsType = {
     DOC_TYPE: string;
     BANK_ID: string;
     ID: string;
-    COMP_CODE: string;
+    // COMP_CODE: string;
 };
 
 export type fetchAllProposedOrderPaymentDetailsApiResponse = {

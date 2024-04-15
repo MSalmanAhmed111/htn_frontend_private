@@ -104,9 +104,9 @@ export const ROUTES = [
         ],
     },
     {
-        title: "Replinishment",
-        roles:[USER_ROLES.ADMIN,USER_ROLES.DISTRIBUTOR],
-        route: "/replinishment",
+        title: "Replenishments",
+        roles:[USER_ROLES.ADMIN],
+        route: ROUTE_PATHS.REPLENISHMENTS,
         icon: <RxDashboard/>,
     },
 ];

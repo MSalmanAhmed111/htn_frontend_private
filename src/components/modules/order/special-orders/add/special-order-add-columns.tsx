@@ -68,7 +68,9 @@ export const ADD_SPECIAL_ORDER_COLS: ColumnDef<specialProductsType>[] = [
         accessorKey: "GST_VALUE",
         header:"GST Value",
         cell:({row})=>{
-            return  <p>{Number(row.original.GST_VALUE).toLocaleString()}</p>
+            const totalValue=Number(row.original.VALUE);
+            const tgst=(totalValue/100)*Number(row.original.SALESTAXPER);
+            return  <p>{Number(tgst).toLocaleString()}</p>
         }
     },
     {
@@ -79,7 +81,9 @@ export const ADD_SPECIAL_ORDER_COLS: ColumnDef<specialProductsType>[] = [
         accessorKey: "ADDSURC_VALUE",
         header:"Add Tax Value",
         cell:({row})=>{
-            return  <p>{Number(row.original.ADDSURC_VALUE).toLocaleString()}</p>
+            return(
+                <p>{(Number(row.original.ADDSURC)*Number(row.original.VALUE)/100).toLocaleString()}</p>
+            )
         }
     },
     {

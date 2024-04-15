@@ -11,6 +11,7 @@ import {Input} from "@/components/ui/input.tsx";
 import {Button} from "@/components/ui/button.tsx";
 import {proposedOrderPaymentsType} from "@/lib/schema/proposed-order.ts";
 import {MEDIA_BASEURL} from "@/lib/constants";
+import {makeid} from "@/lib/helpers";
 const ViewPaymentImage=({data}:{data:proposedOrderPaymentsType})=>{
     const [media,setMedia]=useState<File|null>(null);
     const company=TokenService.getCompany();
@@ -37,13 +38,14 @@ const ViewPaymentImage=({data}:{data:proposedOrderPaymentsType})=>{
                   <Button onClick={()=>{
                       const formData=new FormData();
                       if(media){
-                          formData.append("DOC_TYPE","PORDER PAYMENT IMAGE");
+                          formData.append("DOC_TYPE","PORDER");
                           formData.append("IMAGE",media as File);
                           formData.append("USER_ID",user?.data.userID||"");
                           formData.append("COMP_CODE",company?.COMP_CODE||"");
                           formData.append("SEQ_ID",data.SEQ_ID);
                           formData.append("MON",data.MON);
                           formData.append("YEAR",data.YEAR);
+                          formData.append("ID",makeid(50));
                       }
                       uploadDoc(formData);
                   }} className={"text-white mt-2"}>

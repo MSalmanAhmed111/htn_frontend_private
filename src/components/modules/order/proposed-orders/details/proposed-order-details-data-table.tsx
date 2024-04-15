@@ -82,11 +82,19 @@ export function ProposedOrderDetailsDataTable<TData, TValue>({
                 skipAutoResetPageIndex()
                 setData(old =>
                     old.map((row, index) => {
+                        const totalValue=Number(row.MSTR_CRTN)*Number(value)*Number(row.RATE);
+                        const tgst=(totalValue/100)*Number(row.SALESTAXPER);
+                        const tadsrc=(totalValue/100)*Number(row.ADDSURC);
+                        let tadvtax = totalValue + tgst+tadsrc;
+                        tadvtax=(tadvtax /100) * Number(row.ADV_TAX_PER);
                         if (index === rowIndex) {
                             return {
                                 ...old[rowIndex]!,
                                 [columnId]: value,
-                                DSIT_ORDR_VALUE: `${Math.round(Number(row.MSTR_CRTN)*Number(value)*Number(row.RATE))}`
+                                DSIT_ORDR_VALUE: totalValue.toFixed(2),
+                                ADV_TAX_AMOUNT:tadvtax.toFixed(2),
+                                TOT_QTY:Number(value).toFixed(2),
+                                TOT_VALUE:(totalValue+tgst+tadsrc+tadvtax).toFixed(2)
                             }
                         }
                         return row

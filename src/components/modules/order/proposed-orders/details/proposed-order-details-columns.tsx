@@ -135,6 +135,11 @@ export const PROPOSED_ORDER_DETAILS_COLS: ColumnDef<orderProductsType>[] = [
         accessorKey: "ADV_TAX_AMOUNT",
        header:"Tax",
         cell: ({row}) => {
+            const totalValue=Number(row.original.MSTR_CRTN)*Number(row.original.DIST_ORDR_QTY)*Number(row.original.RATE);
+            const tgst=(totalValue/100)*Number(row.original.SALESTAXPER);
+            const tadsrc=(totalValue/100)*Number(row.original.ADDSURC);
+            let tadvtax = totalValue + tgst+tadsrc;
+            tadvtax=(tadvtax /100) * Number(row.original.ADV_TAX_PER);
             return(
                 <Dialog>
                     <DialogTrigger className={"text-primary"}>View</DialogTrigger>
@@ -152,22 +157,22 @@ export const PROPOSED_ORDER_DETAILS_COLS: ColumnDef<orderProductsType>[] = [
                             <TableBody>
                                     <TableRow>
                                         <TableCell>Sales Tax</TableCell>
-                                        <TableCell className="font-medium">{Number(row.original.SALESTAXPER).toLocaleString()}</TableCell>
+                                        <TableCell className="font-medium">{tgst.toLocaleString()}</TableCell>
                                     </TableRow>
                                 <TableRow>
                                     <TableCell>Add Sur Charge</TableCell>
-                                    <TableCell>{Number(row.original.add_surc_prcnt).toLocaleString()}</TableCell>
+                                    <TableCell>{tadsrc.toLocaleString()}</TableCell>
                                 </TableRow>
                                 <TableRow>
                                     <TableCell>Advance Tax</TableCell>
-                                    <TableCell>{Number(row.original.ADV_TAX_AMOUNT).toLocaleString()}</TableCell>
+                                    <TableCell>{tadvtax.toLocaleString()}</TableCell>
                                 </TableRow>
 
                             </TableBody>
                             <TableFooter>
                                 <TableRow>
                                     <TableCell>Total</TableCell>
-                                    <TableCell>{(Number(row.original.SALESTAXPER)+Number(row.original.add_surc_prcnt)+Number(row.original.ADV_TAX_AMOUNT)).toLocaleString()}</TableCell>
+                                    <TableCell>{(totalValue+tgst+tadsrc+tadvtax).toLocaleString()}</TableCell>
                                 </TableRow>
                             </TableFooter>
                         </Table>
