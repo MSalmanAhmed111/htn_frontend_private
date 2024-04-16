@@ -23,9 +23,11 @@ import DefaultLoader from "@/components/common/loaders/default-loader.tsx";
 import {useUserStore} from "@/store/user.store.ts";
 import {USER_ROLES} from "@/lib/enums";
 import ProfileService from "@/services/profile.service.tsx";
-import {businessTurnover} from "@/lib/schema/profile.ts";
+import {businessTurnover, businessTurnoverSchema} from "@/lib/schema/profile.ts";
 import TokenService from "@/services/token.service.ts";
 import {useProfileStore} from "@/store/profile.store.ts";
+import {toast} from "sonner";
+import {fromZodError} from "zod-validation-error";
 
 interface DataTableProps<TData, TValue> {
     columns: ColumnDef<TData, TValue>[]
@@ -99,7 +101,6 @@ export function BusinessTurnoverDataTable<TData, TValue>({
                 )
             },
         },
-        debugTable: true,
     })
 
     const {useHandleCreateBusinessTurnover}=ProfileService();
@@ -205,11 +206,7 @@ export function BusinessTurnoverDataTable<TData, TValue>({
                     Back
                 </button>
                 <Button onClick={() => {
-                    if(userRole===USER_ROLES.ADMIN) {
-                        setStep(step+1);
-                        return;
-                    }
-                    handleSaveTurnover({
+                    const payload={
                         userID: TokenService.getUser()?.data.userID || "",
                         comp_code: TokenService.getCompany()?.COMP_CODE || "",
                         data: data?.map((el: any) => {
@@ -219,32 +216,43 @@ export function BusinessTurnoverDataTable<TData, TValue>({
                                 sales: [
                                     {
                                         year: 2021,
-                                        sale: el["2021"] ?? "0"
+                                        sale: Number(el["2021"]) ?? 0
                                     },
                                     {
                                         year: 2022,
-                                        sale: el["2022"] ?? "0"
+                                        sale: Number(el["2022"]) ?? 0
                                     },
                                     {
                                         year: 2023,
-                                        sale: el["2023"] ?? "0"
+                                        sale: Number(el["2023"]) ?? 0
                                     },
                                     {
                                         year: 2024,
-                                        sale: el["2024"] ?? "0"
+                                        sale: Number(el["2024"]) ?? 0
                                     },
                                     {
                                         year: 2025,
-                                        sale: el["2025"] ?? "0"
+                                        sale: Number(el["2025"]) ?? 0
                                     },
                                     {
                                         year: 2026,
-                                        sale: el["2026"] ?? "0"
+                                        sale: Number(el["2026"]) ?? 0
                                     }
                                 ]
                             }
                         })
-                    });
+                    }
+                    if(userRole===USER_ROLES.ADMIN) {
+                        setStep(step+1);
+                        return;
+                    }
+                    const parsedData = businessTurnoverSchema.safeParse(payload);
+                    if (parsedData.success) {
+                        handleSaveTurnover(payload);
+                    } else {
+                        const err=fromZodError(parsedData.error)
+                        toast.error(err.toString())
+                    }
 
                 }} className={"text-white"}>
                     {isHandleSaveTurnoverPending ? <DefaultLoader/> : "Next"}

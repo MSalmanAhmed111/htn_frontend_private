@@ -101,6 +101,10 @@ export const ROUTES = [
                 route: "/complaints/add-complaints",
                 title: "Add Complains",
             },
+            {
+                route: ROUTE_PATHS.VIEW_COMPLAINT,
+                title: "View Complains",
+            },
         ],
     },
     {

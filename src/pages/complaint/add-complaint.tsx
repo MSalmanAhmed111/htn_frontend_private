@@ -12,28 +12,40 @@ import {useForm} from "react-hook-form";
 import {zodResolver} from "@hookform/resolvers/zod";
 import {Input} from "@/components/ui/input";
 import DashboardLayout from "@/components/layouts/dashboard-layout.tsx";
-import {useNavigate} from "react-router-dom";
-import {ROUTE_PATHS} from "@/lib/constants/route-paths.ts";
 import CategoryService from "@/services/category.service.tsx";
 import {Select, SelectContent, SelectItem, SelectTrigger, SelectValue} from "@/components/ui/select.tsx";
 import {Textarea} from "@/components/ui/textarea.tsx";
+import {useMemo} from "react";
+import {complaintFormSchema} from "@/lib/schema/complaints.ts";
+import ComplaintsService from "@/services/complaints.service.tsx";
+import TokenService from "@/services/token.service.ts";
+import DefaultLoader from "@/components/common/loaders/default-loader.tsx";
 
-const complainFormSchema=z.object({
-    comments:z.string(),
-    category:z.string(),
-    file:z.any(),
-    subcategory:z.string()
-})
+
 const AddComplaint = () => {
-    const form = useForm<z.infer<typeof complainFormSchema>>({
-        resolver: zodResolver(complainFormSchema),
+    const form = useForm<z.infer<typeof complaintFormSchema>>({
+        resolver: zodResolver(complaintFormSchema),
+        defaultValues:{
+            comp_code:TokenService.getCompany()?.COMP_CODE||""
+        }
     })
     const {useFetchAllCategories}=CategoryService()
     const {data:categoryData}=useFetchAllCategories()
-    function onSubmit(data: z.infer<typeof complainFormSchema>) {
-        console.log(data);
+    const {useHandleCreateComplaint}=ComplaintsService();
+    const {mutate:handleCreateComplaint,isPending:isHandleCreateComplaintPending}=useHandleCreateComplaint();
+
+    function onSubmit(data: z.infer<typeof complaintFormSchema>) {
+        const formData=new FormData();
+        const keys=Object.keys(data);
+        keys.forEach((el)=>{
+            formData.append(el,data[el as keyof z.infer<typeof complaintFormSchema>])
+        })
+        handleCreateComplaint(formData);
     }
-    const navigate=useNavigate();
+    const selectedCategory=form.watch("category_id");
+    const selectedCategoryData=useMemo(()=>{
+        return categoryData?.data.find((el)=>el.CATEGORY_ID===selectedCategory)
+    },[selectedCategory])
     return (
         <DashboardLayout>
             <div className="w-full mx-auto">
@@ -52,7 +64,22 @@ const AddComplaint = () => {
                                         <div className={"w-full grid grid-cols-1 gap-x-4"}>
                                             <FormField
                                                 control={form.control}
-                                                name="category"
+                                                name="subject"
+                                                render={({field}) => (
+                                                    <FormItem className={'mb-5.5'}>
+                                                        <FormLabel>Subject</FormLabel>
+                                                        <FormControl>
+                                                            <Input
+                                                                className={'w-full rounded border border-stroke bg-gray px-4.5 py-3 text-black   dark:bg-meta-4 dark:text-white'}
+                                                                placeholder="Subject" {...field} />
+                                                        </FormControl>
+                                                        <FormMessage/>
+                                                    </FormItem>
+                                                )}
+                                            />
+                                            <FormField
+                                                control={form.control}
+                                                name="category_id"
                                                 render={({ field }) => (
                                                     <FormItem className={"mb-5.5"}>
                                                         <FormLabel>Category</FormLabel>
@@ -74,9 +101,9 @@ const AddComplaint = () => {
                                                     </FormItem>
                                                 )}
                                             />
-                                            {form.watch("category")&&<FormField
+                                            {form.watch("category_id")&&<FormField
                                                 control={form.control}
-                                                name="subcategory"
+                                                name="subcategory_name"
                                                 render={({ field }) => (
                                                     <FormItem className={"mb-5.5"}>
                                                         <FormLabel>Sub Category</FormLabel>
@@ -87,9 +114,9 @@ const AddComplaint = () => {
                                                                 </SelectTrigger>
                                                             </FormControl>
                                                             <SelectContent>
-                                                                {categoryData?.data?.map((el,index)=>{
+                                                                {selectedCategoryData?.SUBCATEGORIES?.map((el,index)=>{
                                                                     return(
-                                                                        <SelectItem key={index} value={el.CATEGORY_ID}>{el.CATEGORY}</SelectItem>
+                                                                        <SelectItem key={index} value={el}>{el}</SelectItem>
                                                                     )
                                                                 })}
                                                             </SelectContent>
@@ -98,24 +125,9 @@ const AddComplaint = () => {
                                                     </FormItem>
                                                 )}
                                             />}
-                                            {form.watch("category")==="other"&&<FormField
-                                                control={form.control}
-                                                name="subcategory"
-                                                render={({field}) => (
-                                                    <FormItem className={'mb-5.5'}>
-                                                        <FormLabel>Subject</FormLabel>
-                                                        <FormControl>
-                                                            <Input
-                                                                className={'w-full rounded border border-stroke bg-gray px-4.5 py-3 text-black   dark:bg-meta-4 dark:text-white'}
-                                                                placeholder="Subject" {...field} />
-                                                        </FormControl>
-                                                        <FormMessage/>
-                                                    </FormItem>
-                                                )}
-                                            />}
                                             <FormField
                                                 control={form.control}
-                                                name="comments"
+                                                name="comment"
                                                 render={({field}) => (
                                                     <FormItem className={'mb-5.5'}>
                                                         <FormLabel>Comments </FormLabel>
@@ -131,7 +143,7 @@ const AddComplaint = () => {
                                             />
                                             <FormField
                                                 control={form.control}
-                                                name="file"
+                                                name="image"
                                                 render={({field}) => (
                                                     <FormItem className={'mb-5.5'}>
                                                         <FormLabel>Attachment</FormLabel>
@@ -139,7 +151,7 @@ const AddComplaint = () => {
                                                             <Input
                                                                 type={"file"}
                                                                 className={'w-full rounded border border-stroke bg-gray px-4.5 py-3 text-black   dark:bg-meta-4 dark:text-white'}
-                                                                placeholder="Attachement" {...field} />
+                                                                placeholder="Attachement" onChange={(event)=>field.onChange(event.target.files && event.target.files[0])} />
                                                         </FormControl>
                                                         <FormMessage/>
                                                     </FormItem>
@@ -149,17 +161,10 @@ const AddComplaint = () => {
 
                                         <div className="flex justify-between gap-4.5">
                                             <button
-                                                onClick={() => navigate(ROUTE_PATHS.DRUG_LICENSE)}
-                                                className="flex justify-center rounded border border-stroke px-6 py-2 font-medium text-black hover:shadow-1 dark:border-strokedark dark:text-white"
-                                                type="button"
-                                            >
-                                                Close
-                                            </button>
-                                            <button
                                                 className="flex justify-center rounded bg-primary px-6 py-2 font-medium text-gray hover:bg-opacity-90"
                                                 type="submit"
                                             >
-                                                Add Complain
+                                                {isHandleCreateComplaintPending?<DefaultLoader/>:"Add Complain"}
                                             </button>
                                         </div>
                                     </form>

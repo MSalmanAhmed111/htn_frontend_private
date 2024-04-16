@@ -13,7 +13,7 @@ const CategoryService = () => {
     const queryClient=useQueryClient();
     const useFetchAllCategories = () => {
         function fetchAllProducts(): Promise<fetchAllCategoriesApiResponse> {
-            let url = `/api/category/get-all-categories`;
+            let url = `/api/category/all`;
             return axios.get(url).then((res) => res.data);
         }
 
@@ -25,7 +25,7 @@ const CategoryService = () => {
     };
     const useHandleSaveCategory = () => {
         function handleSaveCategory(data:z.infer<typeof categorySchema>): Promise<z.infer<typeof categorySchema>> {
-            return axios.post("/api/category/save-category", data).then((res) => res.data);
+            return axios.post("/api/category/", data).then((res) => res.data);
         }
         const onSuccess = async () => {
             toast.success("Category Saved Successfully");

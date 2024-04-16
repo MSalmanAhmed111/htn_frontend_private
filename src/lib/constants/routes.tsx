@@ -26,6 +26,7 @@ import SpecialOrders from "@/pages/order/special-orders";
 import SpecialOrderDetailsPage from "@/pages/order/special-orders/details";
 import AddSpecialOrder from "@/pages/order/special-orders/add-special-order.tsx";
 import Replenishments from "@/pages/replenishments";
+import ViewComplaintsPage from "@/pages/complaint/view-complaints.tsx";
 
 type RouteShape = {
     title: string;
@@ -257,5 +258,10 @@ export const ADMIN_ROUTES: RouteShape[] = [
         title: "Replenishments",
         path: ROUTE_PATHS.REPLENISHMENTS,
         element: <Replenishments/>,
+    },
+    {
+        title: "View Complaints",
+        path: ROUTE_PATHS.VIEW_COMPLAINT,
+        element: <ViewComplaintsPage/>,
     },
 ];

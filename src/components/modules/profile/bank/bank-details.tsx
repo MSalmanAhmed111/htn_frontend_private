@@ -1,5 +1,5 @@
 "use client";
-import {fetchBankProfile, fetchBankProfileApiResponse} from "@/lib/schema/profile.ts";
+import {businessTurnoverSchema, fetchBankProfile, fetchBankProfileApiResponse} from "@/lib/schema/profile.ts";
 import ProfileService from "@/services/profile.service.tsx";
 import {useEffect, useState} from "react";
 import {useProfileStore} from "@/store/profile.store.ts";
@@ -11,6 +11,8 @@ import {ProfileBanksDataTable} from "@/components/modules/profile/bank/profile-b
 import TokenService from "@/services/token.service.ts";
 import DefaultLoader from "@/components/common/loaders/default-loader.tsx";
 import {USER_ROLES} from "@/lib/enums";
+import {fromZodError} from "zod-validation-error";
+import {toast} from "sonner";
 
 
 
@@ -44,7 +46,7 @@ const BankDetailsForm = ({bank}:{bank:fetchBankProfileApiResponse|undefined}) =>
                 {userRole===USER_ROLES.DISTRIBUTOR&&<button
                     onClick={() => {
                         if(bankState) {
-                            handleCreateBank({
+                            const payload={
                                 data: bankState?.map((el) => {
                                     return {
                                         bank_name: el.BANK_NAME,
@@ -55,7 +57,14 @@ const BankDetailsForm = ({bank}:{bank:fetchBankProfileApiResponse|undefined}) =>
                                 }),
                                 userID: TokenService.getUser()?.data.userID || "",
                                 comp_code: "002"
-                            })
+                            }
+                            const parsedData = businessTurnoverSchema.safeParse(payload);
+                            if (parsedData.success) {
+                                handleCreateBank(payload)
+                            } else {
+                                const err=fromZodError(parsedData.error)
+                                toast.error(err.toString())
+                            }
                         }
                     }}
                     className="flex mt-4 justify-center rounded bg-primary border border-primary text-white px-6 py-2 font-medium  hover:bg-opacity-90"

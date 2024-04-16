@@ -14,6 +14,8 @@ import {
     DialogTrigger,
 } from "@/components/ui/dialog.tsx"
 import {Button} from "@/components/ui/button.tsx";
+import {Badge} from "@/components/ui/badge.tsx";
+import {useState} from "react";
 
 export const CATEGORY_COLS: ColumnDef<categoryType>[] = [
     {
@@ -24,23 +26,43 @@ export const CATEGORY_COLS: ColumnDef<categoryType>[] = [
         ),
     },
     {
-        accessorKey: "actions",
-        header: "Actions",
-        cell: () => {
+        accessorKey: "TYPE",
+        enableColumnFilter:true,
+        header: ({ column }) => (
+            <DataTableColumnHeader column={column} title="Category Type" />
+        ),
+        cell: ({row}) => {
             return(
-                <Dialog>
-                    <DialogTrigger  asChild>
+                <Badge className={"text-white"}>{row.original.TYPE}</Badge>
+            )
+        },
+    },
+    {
+        accessorKey: "actions",
+        header: "Subcategories",
+        cell: ({row}) => {
+            const [open,setOpen]=useState(false);
+            return(
+                <Dialog open={open} onOpenChange={setOpen}>
+                    <DialogTrigger onClick={()=>setOpen(true)}  asChild>
                         <IoEyeOutline className={"text-zinc-900 dark:text-white cursor-pointer"} size={20}/>
                     </DialogTrigger>
                     <DialogContent className="text-zinc-900 dark:text-white sm:max-w-[425px]">
                         <DialogHeader>
                             <DialogTitle>Sub Category List</DialogTitle>
                             <DialogDescription>
-                                There is No Sub Category Against This Category
+                                {row.original.SUBCATEGORIES.length>0&&<div className={"mt-2"}>
+                                   {row.original.SUBCATEGORIES.map((el,index)=>{
+                                       return(
+                                           <li key={index}>{el}</li>
+                                       )
+                                   })}
+                               </div>}
+                                {row.original.SUBCATEGORIES.length<=0&&<p>There is No Sub Category Against This Category</p>}
                             </DialogDescription>
                         </DialogHeader>
                         <DialogFooter>
-                            <Button className={"text-white"} type="button">Close</Button>
+                            <Button onClick={()=>setOpen(false)} className={"text-white"} type="button">Close</Button>
                         </DialogFooter>
                     </DialogContent>
                 </Dialog>

@@ -30,12 +30,14 @@ import {
 } from "@/components/ui/dialog.tsx";
 import {Button} from "@/components/ui/button.tsx";
 import {categorySchema} from "@/lib/schema/category.ts";
-import {useForm} from "react-hook-form";
+import {useFieldArray, useForm} from "react-hook-form";
 import {zodResolver} from "@hookform/resolvers/zod";
 import {z} from "zod";
 import CategoryService from "@/services/category.service.tsx";
 import {Form, FormControl, FormField, FormItem, FormLabel, FormMessage} from "@/components/ui/form.tsx";
 import DefaultLoader from "@/components/common/loaders/default-loader.tsx";
+import { ScrollArea } from "@/components/ui/scroll-area"
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 
 interface DataTableProps<TData, TValue> {
     columns: ColumnDef<TData, TValue>[]
@@ -72,10 +74,11 @@ export function CategoryDataTable<TData, TValue>({
     const {mutate:handleSaveCategory,isPending:isHandleSaveCategoryPending}=useHandleSaveCategory();
     const form = useForm<z.infer<typeof categorySchema>>({
         resolver: zodResolver(categorySchema),
-        defaultValues: {
-            CAT_ID: "temp",
-        },
     })
+    const { fields, append } = useFieldArray({
+        control:form.control, // control props comes from useForm (optional: if you are using FormProvider)
+        name: "SUBCATEGORIES", // unique name for your Field Array
+    });
     function onSubmit(values: z.infer<typeof categorySchema>) {
         handleSaveCategory(values);
     }
@@ -94,7 +97,7 @@ export function CategoryDataTable<TData, TValue>({
                 <DialogTrigger asChild>
                     <Button className={"bg-zinc-900 dark:bg-red-700 dark:text-white hover:bg-zinc-700 hover:text-white text-white"} variant="outline">Add A Category</Button>
                 </DialogTrigger>
-                <DialogContent className="!text-zinc-900 dark:!text-white sm:max-w-[425px]">
+                <DialogContent className="!text-zinc-900 dark:!text-white sm:max-w-[425px] z-999999">
                     <DialogHeader>
                         <DialogTitle>Add A New Category</DialogTitle>
                         <DialogDescription>
@@ -102,7 +105,7 @@ export function CategoryDataTable<TData, TValue>({
                         </DialogDescription>
                     </DialogHeader>
                     <Form {...form}>
-                        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
+                        <form onSubmit={form.handleSubmit(onSubmit)} className="">
                             <FormField
                                 control={form.control}
                                 name="CAT"
@@ -119,7 +122,63 @@ export function CategoryDataTable<TData, TValue>({
                                     </FormItem>
                                 )}
                             />
-                            <Button className={"text-white"} type="submit">{isHandleSaveCategoryPending?<DefaultLoader/>:"Create"}</Button>
+                            <FormField
+                                control={form.control}
+                                name="TYPE"
+                                render={({ field }) => (
+                                    <FormItem className="space-y-3 mt-4">
+                                        <FormLabel>Category Type</FormLabel>
+                                        <FormControl>
+                                            <RadioGroup
+                                                onValueChange={field.onChange}
+                                                defaultValue={field.value}
+                                                className="flex flex-col space-y-1"
+                                            >
+                                                <FormItem className="flex items-center space-x-3 space-y-0">
+                                                    <FormControl>
+                                                        <RadioGroupItem value="WAREHOUSE" />
+                                                    </FormControl>
+                                                    <FormLabel className="font-normal">
+                                                        Warehouse
+                                                    </FormLabel>
+                                                </FormItem>
+                                                <FormItem className="flex items-center space-x-3 space-y-0">
+                                                    <FormControl>
+                                                        <RadioGroupItem value="DISTRIBUTION" />
+                                                    </FormControl>
+                                                    <FormLabel className="font-normal">
+                                                        Distributor
+                                                    </FormLabel>
+                                                </FormItem>
+                                            </RadioGroup>
+                                        </FormControl>
+                                        <FormMessage />
+                                    </FormItem>
+                                )}
+                            />
+                            <div className={"w-full flex mt-4 items-center justify-between"}>
+                                <h2 className={"font-semibold"}>Sub Categories</h2>
+                                <Button onClick={()=>append("")} className={"text-white"} type={"button"}>Add</Button>
+                            </div>
+                            <ScrollArea className="max-h-[150px] gap-4 flex flex-col">
+                                {fields.map((_,index)=>{
+                                    return(
+                                        <FormField
+                                            control={form.control}
+                                            name={`SUBCATEGORIES.${index}`}
+                                            render={({ field }) => (
+                                                <FormItem className={"mt-2"}>
+                                                    <FormControl>
+                                                        <Input placeholder="SubCategory" {...field} />
+                                                    </FormControl>
+                                                    <FormMessage />
+                                                </FormItem>
+                                            )}
+                                        />
+                                    )
+                                })}
+                            </ScrollArea>
+                            <Button className={"text-white mt-4"} type="submit">{isHandleSaveCategoryPending?<DefaultLoader/>:"Create"}</Button>
                         </form>
                     </Form>
                 </DialogContent>

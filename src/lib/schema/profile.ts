@@ -3,30 +3,24 @@ import {z} from "zod";
 export const generalProfileFormSchema = z.object({
     name_id_dist:z.string({
         required_error: "Distributor Name Is Required",
-    }),
+    }).min(2,"Distributor Name Must Be Atleast 2 Characters"),
     area:z.string({
         required_error: "Area Is Required",
-    }),
+    }).min(4,"Area Must Be Atleast 4 Characters"),
     address:z.string({
         required_error: "Address Is Required",
-    }),
+    }).min(5,"Address Must Be Atleast 5 Characters"),
     proprietors:z.array(z.object({
-        NAME:z.string({required_error:"Proprietor Name Is Required"}),
-        CNIC:z.string({required_error:"Proprietor CNIC Is Required"}),
-        MOBILE:z.string({required_error:"Proprietor Mobile Is Required"}),
+        NAME:z.string({required_error:"Proprietor Name Is Required"}).min(2,"Name Should Be Atleast 4 Characters"),
+        CNIC: z.string({ required_error: "Proprietor CNIC Is Required" }).refine(value => !/_/.test(value), { message: "Invalid CNIC" }),
+        MOBILE:z.string({required_error:"Proprietor Mobile Is Required"}).min(11,"Mobile No Must Be Atleast 11 Characters"),
     }),{required_error:"Proprietors Are Required"}),
     telephone:z.string({
         required_error: "Office Telephone Is Required",
-    }),
+    }).min(6,"Telephone Must Be Atleast 6 Digits"),
     fax:z.string({
         required_error: "Fax Number Is Required",
-    }),
-    mobile:z.string({
-        required_error: "Mobile Number Is Required",
-    }),
-    tel_res:z.string({
-        required_error: "Telephone Number Is Required",
-    }),
+    }).min(8,"Fax No Must Be Atleast 8 Digits"),
     office_email:z.string({
         required_error: "Email Is Required",
     }).email({message:"Must Be A Valid Email"}),
@@ -36,11 +30,11 @@ export const generalProfileFormSchema = z.object({
     userID:z.string().optional(),
     id:z.string().optional(),
     comp_code:z.string().optional(),
-    ntn:z.string({required_error:"NTN Number Is Required"}),
-    ntn_active_from:z.string({required_error:"NTN Active Date Is Required"}),
-    ntn_valid_till:z.string({required_error:"NTN End Date Is Required"}),
-    strn:z.string({required_error:"NTN Number Is Required"}),
-    strn_active_from:z.string({required_error:"STRN Active Date Is Required"}),
+    ntn:z.string({required_error:"NTN Number Is Required"}).min(7,"NTN Must Be Minimum 6 Characters"),
+    ntn_active_from:z.string({required_error:"NTN Active Date Is Required"}).min(1,"NTN Active Date Is Required"),
+    ntn_valid_till:z.string({required_error:"NTN End Date Is Required"}).min(1,"NTN End Date Is Required"),
+    strn:z.string({required_error:"STRN Number Is Required"}).min(13,"STRN Must Be Atleast 13 Characters"),
+    strn_active_from:z.string({required_error:"STRN Active Date Is Required"}).min(1,"STRN Active Date Is Required"),
     strn_valid_till:z.string({required_error:"STRN End Date Is Required"})
 })
 
@@ -161,8 +155,8 @@ export type  businessTurnover= {
 
 export const businessTurnoverSchema=z.object({
     data:z.array(z.object({
-        company_name:z.string(),
-        startup_date:z.string(),
+        company_name:z.string().min(1,"Company Name Is Required"),
+        startup_date:z.string().min(1,"Startup Date Is Required"),
         sales:z.array(z.object({
             year:z.number(),
             sale:z.number(),
@@ -203,17 +197,17 @@ export const drugLicenseFormSchema=z.object({
     userID:z.string(),
     comp_code:z.string(),
     data:z.object({
-        FORM_NO:z.string(),
-        NATURE_OF_LICENSE:z.string(),
-        FROMS:z.string(),
-        TOS:z.string(),
+        FORM_NO:z.string().min(1,"Form No Is Required"),
+        NATURE_OF_LICENSE:z.string().min(1,"Nature Of License Is Required"),
+        FROMS:z.string().min(1,"License Starting Date Is Required"),
+        TOS:z.string().min(1,"License Ending Date Is Required"),
         DRUG_LICENSE_NO:z.string(),
         PROPRIETORS:z.array(z.object({
-            PROPRIETOR_NAME:z.string(),
-            PROPRIETORS_FATHER_NAME:z.string(),
-            CNIC:z.string()
+            PROPRIETOR_NAME:z.string().min(2,"Name Must Be Atleast 2 Characters"),
+            PROPRIETORS_FATHER_NAME:z.string().min(2,"Father Name Must Be Atleast 2 Characters"),
+            CNIC: z.string({ required_error: "Proprietor CNIC Is Required" }).refine(value => !/_/.test(value), { message: "Invalid CNIC" }),
         })),
-        DIST_ADDRESS:z.string()
+        DIST_ADDRESS:z.string().min(5,"Must Be Atleast 5 Characters")
     })
 })
 
@@ -251,7 +245,7 @@ export const structuringFormSchema=z.object({
     comp_code:z.string(),
     no_of_bricks:z.number(),
     no_of_pharmacies:z.number(),
-    distributor_coverage:z.string(),
+    distributor_coverage:z.string().min(1,"Distribution Coverage Is Required"),
     order_brookers:z.number(),
     no_delivery_man:z.number(),
     merge_ord_broker:z.number(),
