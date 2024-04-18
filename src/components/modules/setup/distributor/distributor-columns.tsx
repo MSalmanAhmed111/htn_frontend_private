@@ -49,10 +49,10 @@ export const DISTRIBUTOR_COLS: ColumnDef<distributorType>[] = [
                     placeholder={"Days"}
                     value={value as string}
                     onChange={e => {
-                        setValue(e.target.value)
+                        setValue(Number(e.target.value))
                     }}
                     onBlur={onBlur}
-                    type={"text"}
+                    type={"number"}
                 />
             )
         },
@@ -75,11 +75,11 @@ export const DISTRIBUTOR_COLS: ColumnDef<distributorType>[] = [
                     className={"min-w-[30px]"}
                     placeholder={"Days"}
                     value={value as string}
+                    type={"number"}
                     onChange={e => {
-                        setValue(e.target.value)
+                        setValue(Number(e.target.value))
                     }}
                     onBlur={onBlur}
-                    type={"text"}
                 />
             )
         },
