@@ -13,7 +13,7 @@ export const ROUTE_PATHS = {
     PROPOSED_ORDERS_DETAIL:"/orders/proposed-orders-detail",
     DRUG_LICENSE:"/general/drug-license",
     ADD_DRUG_LICENSE:"/general/drug-license/add",
-    LOGS:"/activity-logs",
+    LOGS:"/activity-activity-logs",
     ADD_COMPLAINT:"/complaints/add-complaints",
     VIEW_COMPLAINT:"/complaints/view-complaint",
     ADD_CLAIMS:"/claims/add",

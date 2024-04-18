@@ -13,7 +13,7 @@ import ProposedOrders from "@/pages/order/proposed-orders";
 import ProposedOrderDetailsPage from "@/pages/order/proposed-orders/details";
 import AddDrugLicenseForm from "@/pages/drug-license";
 import ViewAllDrugLicense from "@/pages/drug-license/view-all-drug-license.tsx";
-import ActivityLogPage from "@/pages/logs";
+import ActivityLogPage from "@/pages/activity-logs";
 import AddComplaint from "@/pages/complaint/add-complaint.tsx";
 import ViewAllClaims from "@/pages/claims/view-all-claims.tsx";
 import AddClaimForm from "@/pages/claims/add-claim-form.tsx";
