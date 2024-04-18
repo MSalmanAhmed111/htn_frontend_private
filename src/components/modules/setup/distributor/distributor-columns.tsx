@@ -31,8 +31,35 @@ export const DISTRIBUTOR_COLS: ColumnDef<distributorType>[] = [
         header: "User Id",
     },
     {
-        accessorKey: "DUE_DATE",
-        header:"Due Date",
+        accessorKey: "FST_ORDR_DURATION",
+        header:"First Order Duration",
+        cell: ({ getValue, row: { index }, column, table }) => {
+            const initialValue = getValue()
+            const {id}= column;
+            const [value, setValue] = useState(initialValue)
+            const onBlur = () => {
+                table.options.meta?.updateData(index, id, value)
+            }
+            useEffect(() => {
+                setValue(initialValue)
+            }, [initialValue])
+            return(
+                <Input
+                    className={"min-w-[30px]"}
+                    placeholder={"Days"}
+                    value={value as string}
+                    onChange={e => {
+                        setValue(e.target.value)
+                    }}
+                    onBlur={onBlur}
+                    type={"text"}
+                />
+            )
+        },
+    },
+    {
+        accessorKey: "SCND_ORDR_DURATION",
+        header:"Second Order Duration",
         cell: ({ getValue, row: { index }, column, table }) => {
             const initialValue = getValue()
             const {id}= column;

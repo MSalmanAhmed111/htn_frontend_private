@@ -27,6 +27,7 @@ import SpecialOrderDetailsPage from "@/pages/order/special-orders/details";
 import AddSpecialOrder from "@/pages/order/special-orders/add-special-order.tsx";
 import Replenishments from "@/pages/replenishments";
 import ViewComplaintsPage from "@/pages/complaint/view-complaints.tsx";
+import GeneralDocUpload from "@/pages/setup/uploads/general-doc-upload.tsx";
 
 type RouteShape = {
     title: string;
@@ -146,6 +147,11 @@ export const DISTRIBUTOR_ROUTES: RouteShape[] = [
         path: ROUTE_PATHS.SPECIAL_ORDERS_ADD,
         element: <AddSpecialOrder/>,
     },
+    {
+        title: "General Documents",
+        path: ROUTE_PATHS.GENERAL_DOCS,
+        element: <GeneralDocUpload/>,
+    },
 ];
 
 export const ADMIN_ROUTES: RouteShape[] = [
@@ -263,5 +269,10 @@ export const ADMIN_ROUTES: RouteShape[] = [
         title: "View Complaints",
         path: ROUTE_PATHS.VIEW_COMPLAINT,
         element: <ViewComplaintsPage/>,
+    },
+    {
+        title: "General Documents",
+        path: ROUTE_PATHS.GENERAL_DOCS,
+        element: <GeneralDocUpload/>,
     },
 ];

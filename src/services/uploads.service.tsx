@@ -28,8 +28,29 @@ const UploadsService = () => {
             retry: 0,
         });
     };
+    const useHandleUploadGeneralDoc = () => {
+
+        function handleLogin(data:FormData): Promise<any> {
+            return axios.post("/api/docs/general/upload", data).then((res) => res.data);
+        }
+        const onSuccess = async () => {
+            toast.success("Documents Uploaded Successfully");
+            await queryClient.invalidateQueries({queryKey:["general-doc"]})
+        };
+        const onError = (error: errorType) => {
+            toast.error(viewError(error.response.data.statusDescription));
+        };
+
+        return useMutation({
+            mutationFn: handleLogin,
+            onError,
+            onSuccess,
+            retry: 0,
+        });
+    };
     return {
-        useHandleUploadDoc
+        useHandleUploadDoc,
+        useHandleUploadGeneralDoc
     };
 };
 export default UploadsService;

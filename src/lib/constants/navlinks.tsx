@@ -33,6 +33,10 @@ export const ROUTES = [
                 route: "/setup/distributor",
                 title: "Distributor",
             },
+            {
+                route: "/setup/gen-docs",
+                title: "General Documents",
+            },
         ],
     },
     {
@@ -57,6 +61,7 @@ export const ROUTES = [
                 route: "/orders/download-documents",
                 title: "Download Documents",
             },
+
         ],
     },
     {
