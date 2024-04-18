@@ -1,5 +1,5 @@
 
-export const BASE_URL="http://localhost:5002"
+export const BASE_URL="https://ef00-202-47-45-101.ngrok-free.app"
 
 
 export const MONTHS = [
@@ -29,7 +29,7 @@ export function makeid(length:number) {
 }
 
 
-export const MEDIA_BASEURL="http://localhost:5002/uploads"
+export const MEDIA_BASEURL=`${BASE_URL}/uploads`
 
 export const NON_BANK_PAYMENTS=["Tax Challans","Credit Note","CN","TAX"];
 

@@ -5,7 +5,7 @@ import {
     flexRender,
     getCoreRowModel,
     getFilteredRowModel,
-    useReactTable, SortingState, getSortedRowModel, RowData,
+    useReactTable, SortingState, getSortedRowModel,
 } from "@tanstack/react-table"
 
 import {
@@ -16,7 +16,7 @@ import {
     TableHeader,
     TableRow,
 } from "@/components/ui/table.tsx"
-import React, {useState, useEffect, useRef, useCallback, SetStateAction} from "react";
+import React, {useState, useEffect, useRef, useCallback, SetStateAction, useMemo} from "react";
 import {DataTableViewOptions} from "@/components/common/data-table/data-table-column-toggle.tsx";
 import {
     proposedOrderPaymentDetailsType,
@@ -26,17 +26,16 @@ import TokenService from "@/services/token.service.ts";
 import DefaultLoader from "@/components/common/loaders/default-loader.tsx";
 import SpecialOrdersService from "@/services/orders/special-orders.service.tsx";
 import {specialOrderMasterType} from "@/lib/schema/special-order.ts";
+import {Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle} from "@/components/ui/dialog.tsx";
+import {USER_ROLES} from "@/lib/enums";
+import {useUserStore} from "@/store/user.store.ts";
 
 interface DataTableProps<TData, TValue> {
     columns: ColumnDef<TData, TValue>[]
-    data: TData[]
+    data: TData[];
+    netAmount:number
 }
 
-declare module '@tanstack/react-table' {
-    interface TableMeta<TData extends RowData> {
-        updateData: (rowIndex: number, columnId: string, value: unknown) => void
-    }
-}
 
 function useSkipper() {
     const shouldSkipRef = useRef(true)
@@ -54,12 +53,26 @@ function useSkipper() {
     return [shouldSkip, skip] as const
 }
 
+function calculateTotalPayments(data: proposedOrderPaymentDetailsType[]|undefined) {
+    let paidAmount=0;
+
+    data?.forEach((item) => {
+        paidAmount += Number(item.AMOUNT)
+    });
+
+    return {
+        paidAmount
+    };
+}
 export function SpecialOrderPaymentDataTable<TData extends proposedOrderPaymentDetailsType, TValue>({
                                                                  columns,
     master,
+    netAmount,
                                                                  data,
                                                                  setData
                                                              }: DataTableProps<TData, TValue>&{setData:React.Dispatch<SetStateAction<proposedOrderPaymentDetailsType[]|undefined>>;master:specialOrderMasterType}) {
+    const [openErrorDialog,setOpenErrorDialog]=useState(false);
+    const {paidAmount} = useMemo(() => calculateTotalPayments(data as proposedOrderPaymentDetailsType[]), [data]);
 
     // const [orderData,setOrderData]=useState(data);
     const [autoResetPageIndex, skipAutoResetPageIndex] = useSkipper()
@@ -107,16 +120,17 @@ export function SpecialOrderPaymentDataTable<TData extends proposedOrderPaymentD
     const {useHandleSaveSpecialOrder}=SpecialOrdersService();
     const {mutate:saveOrder,isPending:isSaveOrderPending}=useHandleSaveSpecialOrder();
     const appendRow=()=>{
-        setData([...data,{DOC_NO:"",PAYMENT_MODE:"",AMOUNT:"0",BANK_NAME:"",DEPOSIT_SLIP:"",DOC_TYPE:"1",BANK_ID:"0",DIST:master.DIST,ID:"-1"}])
+        setData([...data,{DOC_NO:"",PAYMENT_MODE:"",AMOUNT:"0",BANK_NAME:"",DEPOSIT_SLIP:"",DOC_TYPE:"1",BANK_ID:"0",DIST:master.DIST,ID:"-1",IMAGE_NAME:null}])
     }
+    const {userRole}=useUserStore();
     return (
         <div>
             <div className={"mb-2"}>
                 <DataTableViewOptions table={table}/>
             </div>
-            <Button className={"text-white mb-2"} onClick={()=>appendRow()}>
+            {userRole===USER_ROLES.DISTRIBUTOR&&<Button className={"text-white mb-2"} onClick={()=>appendRow()}>
                 Add
-            </Button>
+            </Button>}
             <div className="rounded-md">
                 <Table className={"bg-white"}>
                     <TableHeader>
@@ -181,23 +195,41 @@ export function SpecialOrderPaymentDataTable<TData extends proposedOrderPaymentD
                     </TableFooter>
                 </Table>
             </div>
-            <Button onClick={()=>{
-                saveOrder({
-                    master:{
-                        DOCNO:master.DOCNO,
-                        TRN_DATE:master.TRN_DATE,
-                        DIST:TokenService.getUser()?.data.code,
-                        COMP_CODE:TokenService.getCompany()?.COMP_CODE,
-                        REMARKS:0,
-                        COMP_DESC:TokenService.getCompany()?.COMP_DESC,
-                        NAME:TokenService.getUser()?.data.userID,
-                        IS_DOWNLOAD:"NO"
-                    },
-                    payment:data
-                })
+            {userRole===USER_ROLES.DISTRIBUTOR&&<Button onClick={()=>{
+                if(Number(paidAmount)<Number(netAmount)) {
+                    console.log(paidAmount,"pam")
+                    console.log(netAmount,"net")
+                    setOpenErrorDialog(true);
+                }
+                else {
+                    saveOrder({
+                        master:{
+                            DOCNO:master.DOCNO,
+                            TRN_DATE:master.TRN_DATE,
+                            DIST:TokenService.getUser()?.data.code,
+                            COMP_CODE:TokenService.getCompany()?.COMP_CODE,
+                            REMARKS:0,
+                            COMP_DESC:TokenService.getCompany()?.COMP_DESC,
+                            NAME:TokenService.getUser()?.data.userID,
+                            IS_DOWNLOAD:"NO"
+                        },
+                        payment:data
+                    })
+                }
+
             }} className={"my-4 text-white"}>
                 {isSaveOrderPending?<DefaultLoader/>:"Save Changes"}
-            </Button>
+            </Button>}
+            <Dialog open={openErrorDialog} onOpenChange={setOpenErrorDialog}>
+                <DialogContent>
+                    <DialogHeader>
+                        <DialogTitle>Error!</DialogTitle>
+                        <DialogDescription>
+                            The Payment Amount Is Less Then The Total Order Amount Please Complete Your Payment First Before Proceeding To Save
+                        </DialogDescription>
+                    </DialogHeader>
+                </DialogContent>
+            </Dialog>
             {/*<div className={"mt-4"}>*/}
             {/*    <DataTablePagination table={table}/>*/}
             {/*</div>*/}

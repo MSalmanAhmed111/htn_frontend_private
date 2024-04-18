@@ -2,7 +2,7 @@ import {useLocation, useNavigate} from "react-router-dom";
 import {
     proposedOrderPaymentDetailsType,
 } from "@/lib/schema/proposed-order.ts";
-import {useEffect, useState} from "react";
+import {useEffect, useMemo, useState} from "react";
 import LoadingPage from "@/components/common/loaders/loading-page.tsx";
 import DashboardLayout from "@/components/layouts/dashboard-layout.tsx";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
@@ -33,11 +33,22 @@ import ProposedOrdersService from "@/services/orders/proposed-orders.service.tsx
 import {
     SpecialOrderPaymentDataTable
 } from "@/components/modules/order/special-orders/payments/special-order-payments-data-table.tsx";
-import {
-    SPECIAL_ORDER_PAYMENT_COLS
-} from "@/components/modules/order/special-orders/payments/special-order-payment-cols.tsx";
+import useSpecialOrderPaymentCols from "@/components/modules/order/special-orders/payments/special-order-payment-cols.tsx";
 import OrderService from "@/services/orders/order.service.tsx";
+import {Alert, AlertDescription, AlertTitle} from "@/components/ui/alert.tsx";
+import moment from "moment";
 
+function calculateTotalValues(data: specialProductsType[]) {
+    let totalValue = 0;
+
+    data.forEach((item) => {
+        totalValue += Number(item.TOT_VALUE);
+    });
+
+    return {
+        totalValue
+    };
+}
 
 
 const SpecialOrderDetailsPage=()=>{
@@ -67,6 +78,7 @@ const SpecialOrderDetailsPage=()=>{
             setOrderState(orderData?.data)
         }
     }, [orderData]);
+    const totals = useMemo(() => calculateTotalValues(orderState), [orderState]);
 
     useEffect(() => {
         if(paymentDetails){
@@ -74,9 +86,17 @@ const SpecialOrderDetailsPage=()=>{
         }
     }, [paymentDetails]);
 
+    const date2 = moment(data.CONFIRM_DATE);
+    const paymentDate=moment(data.PAYMENT_CONFIRM_DATE);
+    const paymentDiff = date2.diff(paymentDate, 'days');
+
+    const SPECIAL_ORDER_PAYMENT_COLS=useSpecialOrderPaymentCols(paymentState,setPaymentState);
+
     if(isOrderDataLoading){
         return <LoadingPage/>
     }
+
+
     return(
         <DashboardLayout>
             <div className="w-full mx-auto">
@@ -86,9 +106,15 @@ const SpecialOrderDetailsPage=()=>{
                             className="rounded-sm  border border-stroke bg-white shadow-default dark:border-strokedark dark:bg-boxdark">
                             <div className="border-b border-stroke px-7 py-4 dark:border-strokedark">
                                 <h3 className="font-medium text-black dark:text-white">
-                                    Proposed Orders
+                                    Special Orders
                                 </h3>
                             </div>
+                            {paymentDiff>0&&<Alert variant={"destructive"} className={"w-4/5 m-auto p-4 mt-4"}>
+                                <AlertTitle>Heads up!</AlertTitle>
+                                <AlertDescription>
+                                    Confirmation Date Vs Payment Date {paymentDiff} Days
+                                </AlertDescription>
+                            </Alert>}
                             <div className="p-7 mb-2">
                                 <div>
                                     <div
@@ -111,18 +137,27 @@ const SpecialOrderDetailsPage=()=>{
                                                    defaultValue={data.TRN_DATE?.split("T")[0]}
                                                    className={'w-full rounded border border-stroke bg-gray px-4.5 py-3 text-black   dark:bg-meta-4 dark:text-white'}></Input>
                                         </div>
+                                        <div className={"mt-2"}>
+                                            <Label>Total Order Value</Label>
+                                            <Input disabled={true}
+                                                   value={Number(totals.totalValue).toLocaleString()}
+                                                   className={'w-full rounded border border-stroke bg-gray px-4.5 py-3 text-black   dark:bg-meta-4 dark:text-white'}></Input>
+                                        </div>
                                     </div>
-                                    <Tabs defaultValue={"products"} className="w-full mt-6">
+                                    <Tabs
+                                        defaultValue={data.CONFIRM && data.CONFIRM === "YES" ? "payments" : "products"}
+                                        className="w-full mt-6">
                                         <TabsList>
                                             <TabsTrigger value="products">Products</TabsTrigger>
-                                            <TabsTrigger value="payments">Payments</TabsTrigger>
+                                            <TabsTrigger disabled={!data.CONFIRM || data.CONFIRM === "NO"}
+                                                         value="payments">Payments</TabsTrigger>
                                         </TabsList>
                                         <TabsContent value="products">
                                             {!isOrderDataLoading &&
                                                 <SpecialOrderDetailsDataTable columns={SPECIAL_ORDER_DETAIL_COLS}
                                                                               data={orderState || []}
                                                                               setData={setOrderState}/>}
-                                            {userRole === USER_ROLES.DISTRIBUTOR &&
+                                            {userRole === USER_ROLES.DISTRIBUTOR && data.CONFIRM==="NO"&&
                                                 <div className={"flex items-center gap-x-4"}>
                                                     <Button onClick={() => {
                                                         saveOrder({
@@ -172,6 +207,7 @@ const SpecialOrderDetailsPage=()=>{
                                             {paymentDetails &&paymentState&&
                                                 <SpecialOrderPaymentDataTable columns={SPECIAL_ORDER_PAYMENT_COLS}
                                                                               data={paymentState}
+                                                                              netAmount={totals.totalValue}
                                                                               setData={setPaymentState} master={data}/>}
                                         </TabsContent>
                                     </Tabs>

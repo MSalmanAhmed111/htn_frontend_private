@@ -101,7 +101,7 @@ const AddComplaint = () => {
                                                     </FormItem>
                                                 )}
                                             />
-                                            {form.watch("category_id")&&<FormField
+                                            {selectedCategoryData&&selectedCategoryData?.SUBCATEGORIES?.length>0&&<FormField
                                                 control={form.control}
                                                 name="subcategory_name"
                                                 render={({ field }) => (

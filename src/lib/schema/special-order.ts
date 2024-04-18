@@ -11,6 +11,9 @@ export type specialOrderMasterType = {
     DOCNO: string;
     DIST: string;
     TRN_DATE: string;
+    CONFIRM:string;
+    CONFIRM_DATE:string|null;
+    PAYMENT_CONFIRM_DATE:string|null;
     so_po: null | string;
     NAME: string;
     APP_QTY: number;

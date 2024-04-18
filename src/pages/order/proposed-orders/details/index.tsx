@@ -115,6 +115,9 @@ const ProposedOrderDetailsPage=()=>{
 
     const diffInDays = date2.diff(date1, 'days');
 
+    const paymentDate=moment(data.PAYMENT_CONFIRM_DATE);
+    const paymentDiff = date2.diff(paymentDate, 'days');
+
 
     return(
         <DashboardLayout>
@@ -134,12 +137,12 @@ const ProposedOrderDetailsPage=()=>{
                                     Sale Order Due Date Vs Confirmation Date {diffInDays} Days
                                 </AlertDescription>
                             </Alert>}
-                            <Alert variant={"destructive"} className={"w-4/5 m-auto p-4 mt-4"}>
+                            {paymentDiff>0&&<Alert variant={"destructive"} className={"w-4/5 m-auto p-4 mt-4"}>
                                 <AlertTitle>Heads up!</AlertTitle>
                                 <AlertDescription>
-                                   Confirmation Date Vs Payment Date 4 Days
+                                   Confirmation Date Vs Payment Date {paymentDiff} Days
                                 </AlertDescription>
-                            </Alert>
+                            </Alert>}
                             <div className="p-7 mb-2">
                                     <div>
                                         <div
@@ -182,10 +185,10 @@ const ProposedOrderDetailsPage=()=>{
                                             </div>
 
                                         </div>
-                                        <Tabs defaultValue={data.IS_DOWNLOAD?"payments":"products"} className="w-full mt-6">
+                                        <Tabs defaultValue={data.IS_DOWNLOAD&&data.IS_DOWNLOAD==="Y"?"payments":"products"} className="w-full mt-6">
                                             <TabsList>
                                                 <TabsTrigger value="products">Products</TabsTrigger>
-                                                <TabsTrigger disabled={!data.IS_DOWNLOAD} value="payments">Payments</TabsTrigger>
+                                                <TabsTrigger disabled={!data.IS_DOWNLOAD||data.IS_DOWNLOAD==="N"} value="payments">Payments</TabsTrigger>
                                             </TabsList>
                                             <TabsContent value="products">
                                             {!isOrderDataLoading&&<ProposedOrderDetailsDataTable columns={PROPOSED_ORDER_DETAILS_COLS} data={orderState||[]} setData={setOrderState}/>}
@@ -231,7 +234,7 @@ const ProposedOrderDetailsPage=()=>{
                                             </div>
                                         </div>
 
-                                        {userRole===USER_ROLES.DISTRIBUTOR&&!data.IS_DOWNLOAD&&<div className={"flex items-center gap-x-4"}>
+                                        {userRole===USER_ROLES.DISTRIBUTOR&&data.IS_DOWNLOAD==="N"&&<div className={"flex items-center gap-x-4"}>
                                             <Button onClick={()=>{
                                                 saveOrder({
                                                     ...payload,

@@ -33,7 +33,7 @@ export const CATEGORY_COLS: ColumnDef<categoryType>[] = [
         ),
         cell: ({row}) => {
             return(
-                <Badge className={"text-white"}>{row.original.TYPE}</Badge>
+                <Badge className={"text-white"}>{row.original.TYPE??"OTHER"}</Badge>
             )
         },
     },
@@ -51,14 +51,14 @@ export const CATEGORY_COLS: ColumnDef<categoryType>[] = [
                         <DialogHeader>
                             <DialogTitle>Sub Category List</DialogTitle>
                             <DialogDescription>
-                                {row.original.SUBCATEGORIES.length>0&&<div className={"mt-2"}>
+                                {row.original?.SUBCATEGORIES&&row.original?.SUBCATEGORIES?.length>0&&<div className={"mt-2"}>
                                    {row.original.SUBCATEGORIES.map((el,index)=>{
                                        return(
                                            <li key={index}>{el}</li>
                                        )
                                    })}
                                </div>}
-                                {row.original.SUBCATEGORIES.length<=0&&<p>There is No Sub Category Against This Category</p>}
+                                {row.original.SUBCATEGORIES?.length<=0&&<p>There is No Sub Category Against This Category</p>}
                             </DialogDescription>
                         </DialogHeader>
                         <DialogFooter>

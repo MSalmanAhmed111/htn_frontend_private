@@ -5,7 +5,7 @@ import {
     flexRender,
     getCoreRowModel,
     getFilteredRowModel,
-    useReactTable, SortingState, getSortedRowModel, RowData,
+    useReactTable, SortingState, getSortedRowModel,
 } from "@tanstack/react-table"
 
 import {
@@ -25,11 +25,6 @@ interface DataTableProps<TData, TValue> {
     data: TData[]
 }
 
-declare module '@tanstack/react-table' {
-    interface TableMeta<TData extends RowData> {
-        updateData: (rowIndex: number, columnId: string, value: unknown) => void
-    }
-}
 
 function useSkipper() {
     const shouldSkipRef = useRef(true)
@@ -94,7 +89,8 @@ export function SpecialOrderDetailsDataTable<TData, TValue>({
                                 [columnId]: value,
                                 ADV_TAX_AMOUNT:parseFloat(tadvtax.toFixed(2)),
                                 TOT_VALUE:(tgst+tadsrc+tadvtax+totalValue).toFixed(2),
-                                VALUE: `${Math.round(Number(value)*Number(row.RATE))}`
+                                VALUE: `${Math.round(Number(value)*Number(row.RATE))}`,
+                                DIST_ORDR_QTY:Number(value)
                             }
                         }
                         return row

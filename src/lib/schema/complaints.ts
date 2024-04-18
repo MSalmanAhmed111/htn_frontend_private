@@ -5,7 +5,7 @@ export const complaintFormSchema=z.object({
     subject:z.string(),
     category_id:z.string(),
     image:z.any(),
-    subcategory_name:z.string(),
+    subcategory_name:z.string().optional(),
     comp_code:z.string(),
 })
 

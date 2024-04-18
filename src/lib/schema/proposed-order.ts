@@ -19,6 +19,7 @@ export type proposedOrderType = {
     SO_GEN_DATE: null | string;
     SO_PO: null | string;
     CANCEL: null | string;
+    PAYMENT_CONFIRM_DATE:string|null;
     CANCEL_DATE: null | string;
     DOCNO: null | string;
     DUE_DATE: null | string;
@@ -196,6 +197,7 @@ export type proposedOrderPaymentDetailsType = {
     DEPOSIT_SLIP: string;
     DOC_TYPE: string;
     BANK_ID: string;
+    IMAGE_NAME:string|null;
     ID: string;
     // COMP_CODE: string;
 };

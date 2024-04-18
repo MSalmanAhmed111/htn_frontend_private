@@ -5,7 +5,7 @@ import {
     flexRender,
     getCoreRowModel,
     getFilteredRowModel,
-    useReactTable, SortingState, getSortedRowModel, RowData,
+    useReactTable, SortingState, getSortedRowModel,
 } from "@tanstack/react-table"
 
 import {
@@ -23,12 +23,6 @@ import {orderProductsType} from "@/lib/schema/proposed-order.ts";
 interface DataTableProps<TData, TValue> {
     columns: ColumnDef<TData, TValue>[]
     data: TData[]
-}
-
-declare module '@tanstack/react-table' {
-    interface TableMeta<TData extends RowData> {
-        updateData: (rowIndex: number, columnId: string, value: unknown) => void
-    }
 }
 
 function useSkipper() {

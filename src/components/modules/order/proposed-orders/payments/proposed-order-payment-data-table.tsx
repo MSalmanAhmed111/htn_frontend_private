@@ -5,7 +5,7 @@ import {
     flexRender,
     getCoreRowModel,
     getFilteredRowModel,
-    useReactTable, SortingState, getSortedRowModel, RowData,
+    useReactTable, SortingState, getSortedRowModel,
 } from "@tanstack/react-table"
 
 import {
@@ -44,11 +44,6 @@ interface DataTableProps<TData, TValue> {
     netAmount:number;
 }
 
-declare module '@tanstack/react-table' {
-    interface TableMeta<TData extends RowData> {
-        updateData: (rowIndex: number, columnId: string, value: unknown) => void
-    }
-}
 
 function useSkipper() {
     const shouldSkipRef = useRef(true)

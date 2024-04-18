@@ -170,7 +170,7 @@ const useProposedOrderPaymentColumns=(paymentState:proposedOrderPaymentsType[]|u
                     dataCopy.splice(row.index, 1);
                     return(
                         <div className={"flex items-center gap-2"}>
-                            <ViewPaymentImage data={row.original}/>
+                            {paymentState&&<ViewPaymentImage<proposedOrderPaymentsType> index={row.index} docType={"PORDER"} paymentState={paymentState} setPaymentState={setPaymentState} data={row.original}/>}
                             <MdDelete size={20} className={"cursor-pointer"} onClick={()=>setPaymentState(dataCopy)}>Remove</MdDelete>
                         </div>
                     )

@@ -1,5 +1,5 @@
 import axios from "@/lib/config/axios-instance.ts";
-import {useMutation, useQuery} from "@tanstack/react-query";
+import {useMutation, useQuery, useQueryClient} from "@tanstack/react-query";
 import {toast} from "sonner";
 import {errorType} from "@/lib/types";
 import {viewError} from "@/lib/helpers";
@@ -40,11 +40,13 @@ const SpecialOrdersService = () => {
         });
     };
     const useHandleSaveSpecialOrder = () => {
+        const queryClient=useQueryClient();
         function handleSave(data:saveSpecialOrderType): Promise<fetchAllProposedOrdersApiResponse> {
             return axios.post("/api/special-orders/save", data).then((res) => res.data);
         }
         const onSuccess = async () => {
             toast.success("Order Saved Successfully");
+            await queryClient.invalidateQueries({queryKey:["special-order-products"]})
         };
         const onError = (error: errorType) => {
             toast.error(viewError(error.response.data.statusDescription));
