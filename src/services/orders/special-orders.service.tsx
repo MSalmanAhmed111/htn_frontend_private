@@ -47,6 +47,7 @@ const SpecialOrdersService = () => {
         const onSuccess = async () => {
             toast.success("Order Saved Successfully");
             await queryClient.invalidateQueries({queryKey:["special-order-products"]})
+            await queryClient.invalidateQueries({queryKey:["proposed-order-payments-details"]})
         };
         const onError = (error: errorType) => {
             toast.error(viewError(error.response.data.statusDescription));
