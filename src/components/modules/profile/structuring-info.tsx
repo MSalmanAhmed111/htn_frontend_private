@@ -84,6 +84,7 @@ const StructuringInfoForm = ({info}:{info:structuringType|undefined}) => {
                                                     <FormLabel>No. Of Bricks </FormLabel>
                                                     <FormControl>
                                                         <Input
+                                                            value={field.value}
                                                             max={9999}
                                                             min={0}
                                                             type={"number"}
@@ -103,6 +104,7 @@ const StructuringInfoForm = ({info}:{info:structuringType|undefined}) => {
                                                     <FormLabel>No. Of Pharmacies </FormLabel>
                                                     <FormControl>
                                                         <Input
+                                                            value={field.value}
                                                             type={"number"}
                                                             disabled={userRole === USER_ROLES.ADMIN}
                                                             className={'w-full rounded border border-stroke bg-gray px-4.5 py-3 text-black   dark:bg-meta-4 dark:text-white'}
@@ -137,6 +139,7 @@ const StructuringInfoForm = ({info}:{info:structuringType|undefined}) => {
                                                     <FormLabel>No. Of Dedicated Order Brookers</FormLabel>
                                                     <FormControl>
                                                         <Input type={"number"}
+                                                               value={field.value}
                                                                disabled={userRole === USER_ROLES.ADMIN}
                                                                className={'w-full rounded border border-stroke bg-gray px-4.5 py-3 text-black dark:bg-meta-4 dark:text-white'}
                                                                placeholder="Dedicated Order Brookers" onChange={(e)=>field.onChange(Number(e.target.value))} />
@@ -153,6 +156,7 @@ const StructuringInfoForm = ({info}:{info:structuringType|undefined}) => {
                                                     <FormLabel>No. Of Merged Order Brookers</FormLabel>
                                                     <FormControl>
                                                         <Input type={"number"}
+                                                               value={field.value}
                                                                disabled={userRole === USER_ROLES.ADMIN}
                                                                className={'w-full rounded border border-stroke bg-gray px-4.5 py-3 text-black dark:bg-meta-4 dark:text-white'}
                                                                placeholder="Merged Order Brookers" onChange={(e)=>field.onChange(Number(e.target.value))} />
@@ -171,7 +175,7 @@ const StructuringInfoForm = ({info}:{info:structuringType|undefined}) => {
                                                         <Input type={"number"}
                                                                disabled={userRole === USER_ROLES.ADMIN}
                                                                className={'w-full rounded border border-stroke bg-gray px-4.5 py-3 text-black dark:bg-meta-4 dark:text-white'}
-                                                               placeholder="No. Of Deliverymen" onChange={(e)=>field.onChange(Number(e.target.value))} />
+                                                               placeholder="No. Of Deliverymen" value={field.value} onChange={(e)=>field.onChange(Number(e.target.value))} />
                                                     </FormControl>
                                                     <FormMessage/>
                                                 </FormItem>
@@ -193,6 +197,7 @@ const StructuringInfoForm = ({info}:{info:structuringType|undefined}) => {
                                                                         <Input type={"number"}
                                                                                max={9999}
                                                                                min={0}
+                                                                               value={field.value}
                                                                                disabled={userRole === USER_ROLES.ADMIN}
                                                                                className={'w-full rounded border border-stroke bg-gray px-4.5 py-3 text-black dark:bg-meta-4 dark:text-white'}
                                                                                placeholder="No Of Three Wheelers" onChange={(e)=>field.onChange(Number(e.target.value))} />
@@ -211,6 +216,7 @@ const StructuringInfoForm = ({info}:{info:structuringType|undefined}) => {
                                                                         <Input type={"number"}
                                                                                max={9999}
                                                                                min={0}
+                                                                               value={field.value}
                                                                                disabled={userRole === USER_ROLES.ADMIN}
                                                                                className={'w-full rounded border border-stroke bg-gray px-4.5 py-3 text-black dark:bg-meta-4 dark:text-white'}
                                                                                placeholder="No. Of Vans" onChange={(e)=>field.onChange(Number(e.target.value))} />
@@ -228,6 +234,7 @@ const StructuringInfoForm = ({info}:{info:structuringType|undefined}) => {
                                                                     <FormControl>
                                                                         <Input type={"number"}
                                                                                max={9999}
+                                                                               value={field.value}
                                                                                min={0}
                                                                                disabled={userRole === USER_ROLES.ADMIN}
                                                                                className={'w-full rounded border border-stroke bg-gray px-4.5 py-3 text-black dark:bg-meta-4 dark:text-white'}
