@@ -5,7 +5,7 @@ import {
     flexRender,
     getCoreRowModel,
     getFilteredRowModel,
-    useReactTable, getPaginationRowModel, SortingState, getSortedRowModel, RowData,
+    useReactTable, getPaginationRowModel, SortingState, getSortedRowModel,
 } from "@tanstack/react-table"
 import { Input } from "@/components/ui/input.tsx"
 
@@ -22,17 +22,13 @@ import {DataTablePagination} from "@/components/common/data-table/data-table-pag
 import {DataTableViewOptions} from "@/components/common/data-table/data-table-column-toggle.tsx";
 import {distributorType} from "@/lib/schema/distributor.ts";
 import {Button} from "@/components/ui/button.tsx";
+import DistributorService from "@/services/distributor.service.tsx";
+import DefaultLoader from "@/components/common/loaders/default-loader.tsx";
 
 interface DataTableProps<TData, TValue> {
     columns: ColumnDef<TData, TValue>[]
     data: TData[];
     setData:React.Dispatch<SetStateAction<distributorType[]>>
-}
-
-declare module '@tanstack/react-table' {
-    interface TableMeta<TData extends RowData> {
-        updateData: (rowIndex: number, columnId: string, value: unknown) => void
-    }
 }
 
 function useSkipper() {
@@ -93,6 +89,8 @@ export function DistributorDataTable<TData, TValue>({
             },
         },
     })
+    const {useHandleUpdateDistributor}=DistributorService();
+    const {mutate:updateDist,isPending:isUpdateDistPending}=useHandleUpdateDistributor();
     return (
         <div>
         <div className="flex  items-center  py-4">
@@ -156,8 +154,8 @@ export function DistributorDataTable<TData, TValue>({
             <div className={"mt-4"}>
                 <DataTablePagination table={table}/>
             </div>
-            <Button className={"text-white"}>
-                Save Changes
+            <Button disabled={isUpdateDistPending} onClick={()=>updateDist(data as distributorType[])} className={"text-white"}>
+                {isUpdateDistPending?<DefaultLoader/>:"Save Changes"}
             </Button>
         </div>
     )

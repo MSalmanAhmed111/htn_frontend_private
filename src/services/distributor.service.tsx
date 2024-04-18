@@ -9,7 +9,7 @@ import {
     orderSearchSchema
 } from "@/lib/schema/proposed-order.ts";
 import {z} from "zod";
-import {fetchAllDistributorApiResponse} from "@/lib/schema/distributor.ts";
+import {distributorType, fetchAllDistributorApiResponse} from "@/lib/schema/distributor.ts";
 import {useUserStore} from "@/store/user.store.ts";
 import {USER_ROLES} from "@/lib/enums";
 const DistributorService = () => {
@@ -19,6 +19,23 @@ const DistributorService = () => {
 
         function handleLogin(data:z.infer<typeof orderSearchSchema>): Promise<fetchAllProposedOrdersApiResponse> {
             return axios.post("/api/orders/Search", data).then((res) => res.data);
+        }
+        const onSuccess = async () => {
+        };
+        const onError = (error: errorType) => {
+            toast.error(viewError(error.response.data.statusDescription));
+        };
+
+        return useMutation({
+            mutationFn: handleLogin,
+            onError,
+            onSuccess,
+            retry: 0,
+        });
+    };
+    const useHandleUpdateDistributor = () => {
+        function handleLogin(data:distributorType[]): Promise<fetchAllProposedOrdersApiResponse> {
+            return axios.put("/api/distributor", data).then((res) => res.data);
         }
         const onSuccess = async () => {
         };
@@ -47,7 +64,8 @@ const DistributorService = () => {
     };
     return {
         useHandleSearchOrders,
-        useFetchAllDistributors
+        useFetchAllDistributors,
+        useHandleUpdateDistributor
     };
 };
 export default DistributorService;

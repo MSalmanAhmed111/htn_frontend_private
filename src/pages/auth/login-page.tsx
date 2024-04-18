@@ -27,7 +27,7 @@ export function LoginPage() {
         handleLogin(values);
     }
     return (
-        <div className="w-full bg-white lg:grid  lg:grid-cols-2 min-h-[100vh]">
+        <div className="w-full bg-white lg:grid items-center  lg:grid-cols-2 min-h-[100vh]">
             <div className="flex  items-center justify-center py-12">
                 <Form {...form}>
                     <form onSubmit={form.handleSubmit(onSubmit)} className="mx-auto  grid gap-6">
@@ -107,8 +107,8 @@ export function LoginPage() {
                 {/*    height="1080"*/}
                 {/*    className="h-full flarebg w-full object-cover dark:brightness-[0.2] dark:grayscale"*/}
                 {/*/>*/}
-                <div className="h-full bg-zinc-900 w-full object-cover dark:brightness-[0.2] dark:grayscale">
-
+                <div className="h-full bg-white  w-full object-cover dark:brightness-[0.2] dark:grayscale">
+                  <img className={"h-[600px]"} src={"/supply-chain.jpg"}/>
                 </div>
             </div>
         </div>

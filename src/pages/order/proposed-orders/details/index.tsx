@@ -1,4 +1,6 @@
 import {useLocation, useNavigate} from "react-router-dom";
+import { usePDF } from 'react-to-pdf';
+
 import {
     orderProductsType,
     proposedOrderPaymentsType,
@@ -62,6 +64,8 @@ function calculateTotalValues(data: orderProductsType[]) {
 
 
 const ProposedOrderDetailsPage=()=>{
+    const { toPDF, targetRef } = usePDF({filename: 'page.pdf'});
+
     const {useHandleSaveProposedOrder}=ProposedOrderService()
     const {mutate:saveOrder,isPending:isSaveOrderPending}=useHandleSaveProposedOrder();
     const location = useLocation();
@@ -126,160 +130,183 @@ const ProposedOrderDetailsPage=()=>{
                     <div className="col-span-5 xl:col-span-3">
                         <div
                             className="rounded-sm  border border-stroke bg-white shadow-default dark:border-strokedark dark:bg-boxdark">
-                            <div className="border-b border-stroke px-7 py-4 dark:border-strokedark">
+                            <div className="flex justify-between items-center border-b border-stroke px-7 py-4 dark:border-strokedark">
                                 <h3 className="font-medium text-black dark:text-white">
                                     Proposed Orders
                                 </h3>
+                                <Button className={"bg-primary text-white"} onClick={() => toPDF()}>Print & Download</Button>
+
                             </div>
-                            {diffInDays>0&&<Alert variant={"destructive"} className={"w-4/5 m-auto p-4 mt-4"}>
+                            {diffInDays > 0 && <Alert variant={"destructive"} className={"w-4/5 m-auto p-4 mt-4"}>
                                 <AlertTitle>Heads up!</AlertTitle>
                                 <AlertDescription>
                                     Sale Order Due Date Vs Confirmation Date {diffInDays} Days
                                 </AlertDescription>
                             </Alert>}
-                            {paymentDiff>0&&<Alert variant={"destructive"} className={"w-4/5 m-auto p-4 mt-4"}>
+                            {paymentDiff > 0 && <Alert variant={"destructive"} className={"w-4/5 m-auto p-4 mt-4"}>
                                 <AlertTitle>Heads up!</AlertTitle>
                                 <AlertDescription>
-                                   Confirmation Date Vs Payment Date {paymentDiff} Days
+                                    Confirmation Date Vs Payment Date {paymentDiff} Days
                                 </AlertDescription>
                             </Alert>}
-                            <div className="p-7 mb-2">
-                                    <div>
+                            <div  className="p-7 mb-2">
+                                <div>
+                                    <div
+                                        className={"w-full grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-4"}>
+                                        <div className={"mt-2"}>
+                                            <Label>Company Name</Label>
+                                            <Input disabled={true}
+                                                   defaultValue={TokenService.getCompany()?.COMP_DESC}
+                                                   className={'w-full rounded border border-stroke bg-gray px-4.5 py-3 text-black   dark:bg-meta-4 dark:text-white'}></Input>
+                                        </div>
+                                        <div className={"mt-2"}>
+                                            <Label>Distributor Name</Label>
+                                            <Input disabled={true}
+                                                   defaultValue={TokenService.getUser()?.data.userID}
+                                                   className={'w-full rounded border border-stroke bg-gray px-4.5 py-3 text-black   dark:bg-meta-4 dark:text-white'}></Input>
+                                        </div>
+                                        <div className={"mt-2"}>
+                                            <Label>Month</Label>
+                                            <Input disabled={true}
+                                                   defaultValue={data.MON}
+                                                   className={'w-full rounded border border-stroke bg-gray px-4.5 py-3 text-black   dark:bg-meta-4 dark:text-white'}></Input>
+                                        </div>
+                                        <div className={"mt-2"}>
+                                            <Label>Order</Label>
+                                            <Input disabled={true}
+                                                   defaultValue={data.SEQ_ID}
+                                                   className={'w-full rounded border border-stroke bg-gray px-4.5 py-3 text-black   dark:bg-meta-4 dark:text-white'}></Input>
+                                        </div>
+                                        <div className={"mt-2"}>
+                                            <Label>Order Date</Label>
+                                            <Input disabled={true}
+                                                   defaultValue={data.TRN_DATE?.split("T")[0]}
+                                                   className={'w-full rounded border border-stroke bg-gray px-4.5 py-3 text-black   dark:bg-meta-4 dark:text-white'}></Input>
+                                        </div>
+                                        <div className={"mt-2"}>
+                                            <Label>Confirm Date</Label>
+                                            <Input disabled={true}
+                                                   defaultValue={data.CONFIRM_DATE?.split("T")[0] ?? ""}
+                                                   className={'w-full rounded border border-stroke bg-gray px-4.5 py-3 text-black   dark:bg-meta-4 dark:text-white'}></Input>
+                                        </div>
+
+                                    </div>
+                                    <Tabs
+
+                                        defaultValue={data.IS_DOWNLOAD && data.IS_DOWNLOAD === "Y" ? "payments" : "products"}
+                                        className="w-full mt-6">
+                                        <TabsList>
+                                            <TabsTrigger value="products">Products</TabsTrigger>
+                                            <TabsTrigger disabled={!data.IS_DOWNLOAD || data.IS_DOWNLOAD === "N"}
+                                                         value="payments">Payments</TabsTrigger>
+                                        </TabsList>
+                                        <TabsContent  ref={targetRef} value="products">
+                                            {!isOrderDataLoading &&
+                                                <ProposedOrderDetailsDataTable columns={PROPOSED_ORDER_DETAILS_COLS}
+                                                                               data={orderState || []}
+                                                                               setData={setOrderState}/>}
+                                        </TabsContent>
+                                        <TabsContent value="payments">
+                                            {!isOrderDataLoading && paymentState &&
+                                                <ProposedOrderPaymentsDataTable netAmount={totals.totalValue}
+                                                                                master={data}
+                                                                                columns={PROPOSED_ORDER_PAYMENT_COLS}
+                                                                                data={paymentState || []}
+                                                                                setData={setPaymentState}/>}
+                                        </TabsContent>
+                                    </Tabs>
+                                    <div className={"text-zinc-900 mt-6 mb-6"}>
+                                        <h2 className={"text-2xl font-bold"}>Order Details</h2>
                                         <div
-                                            className={"w-full grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-4"}>
+                                            className={"w-full mt-4 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-4"}>
                                             <div className={"mt-2"}>
-                                                <Label>Company Name</Label>
-                                                <Input disabled={true}
-                                                       defaultValue={TokenService.getCompany()?.COMP_DESC}
+                                                <Label>Total Actual Quantity</Label>
+                                                <Input disabled={true} value={totals.totalOrdQty.toLocaleString()}
                                                        className={'w-full rounded border border-stroke bg-gray px-4.5 py-3 text-black   dark:bg-meta-4 dark:text-white'}></Input>
                                             </div>
                                             <div className={"mt-2"}>
-                                                <Label>Distributor Name</Label>
-                                                <Input disabled={true}
-                                                       defaultValue={TokenService.getUser()?.data.userID}
+                                                <Label>Total Actual Amount</Label>
+                                                <Input disabled={true} value={totals.totalValue.toLocaleString()}
                                                        className={'w-full rounded border border-stroke bg-gray px-4.5 py-3 text-black   dark:bg-meta-4 dark:text-white'}></Input>
                                             </div>
                                             <div className={"mt-2"}>
-                                                <Label>Month</Label>
-                                                <Input disabled={true}
-                                                       defaultValue={data.MON}
+                                                <Label>Total Proposed Quantity</Label>
+                                                <Input disabled={true} value={totals.totalDistOrdrQty.toLocaleString()}
                                                        className={'w-full rounded border border-stroke bg-gray px-4.5 py-3 text-black   dark:bg-meta-4 dark:text-white'}></Input>
                                             </div>
                                             <div className={"mt-2"}>
-                                                <Label>Order</Label>
+                                                <Label>Total Proposed Amount</Label>
                                                 <Input disabled={true}
-                                                       defaultValue={data.SEQ_ID}
+                                                       value={totals.totalDsitOrdrValue.toLocaleString()}
                                                        className={'w-full rounded border border-stroke bg-gray px-4.5 py-3 text-black   dark:bg-meta-4 dark:text-white'}></Input>
                                             </div>
                                             <div className={"mt-2"}>
-                                                <Label>Order Date</Label>
+                                                <Label>Difference Quantity</Label>
                                                 <Input disabled={true}
-                                                       defaultValue={data.TRN_DATE?.split("T")[0]}
+                                                       value={Math.abs(totals.totalOrdQty - totals.totalDistOrdrQty).toLocaleString()}
                                                        className={'w-full rounded border border-stroke bg-gray px-4.5 py-3 text-black   dark:bg-meta-4 dark:text-white'}></Input>
                                             </div>
                                             <div className={"mt-2"}>
-                                                <Label>Confirm Date</Label>
+                                                <Label>Difference Amount</Label>
                                                 <Input disabled={true}
-                                                       defaultValue={data.CONFIRM_DATE?.split("T")[0]??""}
+                                                       value={Math.abs(totals.totalValue - totals.totalDsitOrdrValue).toLocaleString()}
                                                        className={'w-full rounded border border-stroke bg-gray px-4.5 py-3 text-black   dark:bg-meta-4 dark:text-white'}></Input>
-                                            </div>
-
-                                        </div>
-                                        <Tabs defaultValue={data.IS_DOWNLOAD&&data.IS_DOWNLOAD==="Y"?"payments":"products"} className="w-full mt-6">
-                                            <TabsList>
-                                                <TabsTrigger value="products">Products</TabsTrigger>
-                                                <TabsTrigger disabled={!data.IS_DOWNLOAD||data.IS_DOWNLOAD==="N"} value="payments">Payments</TabsTrigger>
-                                            </TabsList>
-                                            <TabsContent value="products">
-                                            {!isOrderDataLoading&&<ProposedOrderDetailsDataTable columns={PROPOSED_ORDER_DETAILS_COLS} data={orderState||[]} setData={setOrderState}/>}
-                                            </TabsContent>
-                                            <TabsContent value="payments">
-                                                {!isOrderDataLoading&&paymentState&&<ProposedOrderPaymentsDataTable netAmount={totals.totalValue} master={data}  columns={PROPOSED_ORDER_PAYMENT_COLS} data={paymentState||[]} setData={setPaymentState}/>}
-                                            </TabsContent>
-                                        </Tabs>
-                                        <div className={"text-zinc-900 mt-6 mb-6"}>
-                                            <h2 className={"text-2xl font-bold"}>Order Details</h2>
-                                            <div
-                                                className={"w-full mt-4 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-4"}>
-                                                <div className={"mt-2"}>
-                                                    <Label>Total Actual Quantity</Label>
-                                                    <Input disabled={true} value={totals.totalOrdQty.toLocaleString()}
-                                                           className={'w-full rounded border border-stroke bg-gray px-4.5 py-3 text-black   dark:bg-meta-4 dark:text-white'}></Input>
-                                                </div>
-                                                <div className={"mt-2"}>
-                                                    <Label>Total Actual Amount</Label>
-                                                    <Input disabled={true} value={totals.totalValue.toLocaleString()}
-                                                           className={'w-full rounded border border-stroke bg-gray px-4.5 py-3 text-black   dark:bg-meta-4 dark:text-white'}></Input>
-                                                </div>
-                                                <div className={"mt-2"}>
-                                                    <Label>Total Proposed Quantity</Label>
-                                                    <Input disabled={true} value={totals.totalDistOrdrQty.toLocaleString()}
-                                                           className={'w-full rounded border border-stroke bg-gray px-4.5 py-3 text-black   dark:bg-meta-4 dark:text-white'}></Input>
-                                                </div>
-                                                <div className={"mt-2"}>
-                                                    <Label>Total Proposed Amount</Label>
-                                                    <Input disabled={true} value={totals.totalDsitOrdrValue.toLocaleString()}
-                                                           className={'w-full rounded border border-stroke bg-gray px-4.5 py-3 text-black   dark:bg-meta-4 dark:text-white'}></Input>
-                                                </div>
-                                                <div className={"mt-2"}>
-                                                    <Label>Difference Quantity</Label>
-                                                    <Input disabled={true} value={Math.abs(totals.totalOrdQty-totals.totalDistOrdrQty).toLocaleString()}
-                                                           className={'w-full rounded border border-stroke bg-gray px-4.5 py-3 text-black   dark:bg-meta-4 dark:text-white'}></Input>
-                                                </div>
-                                                <div className={"mt-2"}>
-                                                    <Label>Difference Amount</Label>
-                                                    <Input disabled={true} value={Math.abs(totals.totalValue-totals.totalDsitOrdrValue).toLocaleString()}
-                                                           className={'w-full rounded border border-stroke bg-gray px-4.5 py-3 text-black   dark:bg-meta-4 dark:text-white'}></Input>
-                                                </div>
                                             </div>
                                         </div>
+                                    </div>
 
-                                        {userRole===USER_ROLES.DISTRIBUTOR&&data.IS_DOWNLOAD==="N"&&<div className={"flex items-center gap-x-4"}>
-                                            <Button onClick={()=>{
+                                    {userRole === USER_ROLES.DISTRIBUTOR && data.IS_DOWNLOAD === "N" &&
+                                        <div className={"flex items-center gap-x-4"}>
+                                            <Button onClick={() => {
                                                 saveOrder({
                                                     ...payload,
-                                                    document:orderState,
-                                                    userType:TokenService.getUser()?.data.userType||"",
-                                                    status:1,
-                                                    user_id:TokenService.getUser()?.data.userID||""
+                                                    document: orderState,
+                                                    userType: TokenService.getUser()?.data.userType || "",
+                                                    status: 1,
+                                                    user_id: TokenService.getUser()?.data.userID || ""
                                                 })
-                                            }} type={"button"} className={"text-white"}>{isSaveOrderPending?<DefaultLoader/>:"Save Changes"}</Button>
+                                            }} type={"button"} className={"text-white"}>{isSaveOrderPending ?
+                                                <DefaultLoader/> : "Save Changes"}</Button>
                                             <Dialog>
                                                 <DialogTrigger>
-                                                <Button type={"button"} className={"bg-zinc-900 dark:bg-primary text-white"}>Confirm Order</Button>
+                                                    <Button type={"button"}
+                                                            className={"bg-zinc-900 dark:bg-primary text-white"}>Confirm
+                                                        Order</Button>
                                                 </DialogTrigger>
                                                 <DialogContent>
                                                     <DialogHeader>
                                                         <DialogTitle>Confirm Order</DialogTitle>
                                                         <DialogDescription>
-                                                            This action cannot be undone. This will mark your order as completed and cant be modified
+                                                            This action cannot be undone. This will mark your order as
+                                                            completed and cant be modified
                                                         </DialogDescription>
                                                     </DialogHeader>
                                                     <DialogFooter>
                                                         <Button type={"button"}>No</Button>
-                                                        <Button type={"button"} onClick={()=>{
+                                                        <Button type={"button"} onClick={() => {
                                                             saveOrder({
                                                                 ...payload,
-                                                                userType:TokenService.getUser()?.data.userType||"",
-                                                                status:1,
-                                                                user_id:TokenService.getUser()?.data.userID||""
+                                                                userType: TokenService.getUser()?.data.userType || "",
+                                                                status: 1,
+                                                                user_id: TokenService.getUser()?.data.userID || ""
                                                             })
-                                                        }}>{!isSaveOrderPending?"Yes":<DefaultLoader/>}</Button>
+                                                        }}>{!isSaveOrderPending ? "Yes" : <DefaultLoader/>}</Button>
                                                     </DialogFooter>
                                                 </DialogContent>
                                             </Dialog>
                                         </div>}
-                                    </div>
+                                </div>
                             </div>
                             <div className={"flex justify-center items-center"}>
-                                {userRole===USER_ROLES.ADMIN&&<Button  disabled={isHandleCancelOrderPending} onClick={()=>{
-                                    handleCancelOrder({
-                                        doc_no:data.DOCNO||"",
-                                        doc_type:ORDER_TYPE.PORDER
-                                    })
-                                }} className={"text-white m-4"}>
-                                    {isHandleCancelOrderPending?<DefaultLoader/>:"Cancel Order"}
-                                </Button>}
+                                {userRole === USER_ROLES.ADMIN &&
+                                    <Button disabled={isHandleCancelOrderPending} onClick={() => {
+                                        handleCancelOrder({
+                                            doc_no: data.DOCNO || "",
+                                            doc_type: ORDER_TYPE.PORDER
+                                        })
+                                    }} className={"text-white m-4"}>
+                                        {isHandleCancelOrderPending ? <DefaultLoader/> : "Cancel Order"}
+                                    </Button>}
                             </div>
 
                         </div>
