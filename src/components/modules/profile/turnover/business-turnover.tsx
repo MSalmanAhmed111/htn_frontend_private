@@ -10,12 +10,12 @@ const BusinessTurnoverForm = ({turnover}:{turnover:fetchAllBusinessTurnoverApiRe
     const [turnoverState,setTurnoverState]=useState<businessTurnover[]|undefined>(turnover?.data.map((el)=>{
         return {
             ...el,
-            "2021":el.sales[0].sale,
-            "2022":el.sales[1].sale,
-            "2023":el.sales[2].sale,
-            "2024":el.sales[3].sale,
-            "2025":el.sales[4].sale,
-            "2026":el.sales[5].sale,
+            "2021":el.sales[0]?.sale??0,
+            "2022":el.sales[1]?.sale??0,
+            "2023":el.sales[2]?.sale??0,
+            "2024":el.sales[3]?.sale??0,
+            "2025":el.sales[4]?.sale??0,
+            "2026":el.sales[5]?.sale??0,
         }
     }))
     const TURNOVER_COLS=useTurnoverColumns(turnoverState,setTurnoverState);

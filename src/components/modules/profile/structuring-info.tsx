@@ -89,7 +89,7 @@ const StructuringInfoForm = ({info}:{info:structuringType|undefined}) => {
                                                             type={"number"}
                                                             disabled={userRole === USER_ROLES.ADMIN}
                                                             className={'w-full rounded border border-stroke bg-gray px-4.5 py-3 text-black   dark:bg-meta-4 dark:text-white'}
-                                                            placeholder="No. Of Bricks" {...field} />
+                                                            placeholder="No. Of Bricks" onChange={(e)=>field.onChange(Number(e.target.value))} />
                                                     </FormControl>
                                                     <FormMessage/>
                                                 </FormItem>
@@ -106,7 +106,7 @@ const StructuringInfoForm = ({info}:{info:structuringType|undefined}) => {
                                                             type={"number"}
                                                             disabled={userRole === USER_ROLES.ADMIN}
                                                             className={'w-full rounded border border-stroke bg-gray px-4.5 py-3 text-black   dark:bg-meta-4 dark:text-white'}
-                                                            placeholder="No. Of Pharmacies" {...field} />
+                                                            placeholder="No. Of Pharmacies" onChange={(e)=>field.onChange(Number(e.target.value))} />
                                                     </FormControl>
                                                     <FormMessage/>
                                                 </FormItem>
@@ -139,7 +139,7 @@ const StructuringInfoForm = ({info}:{info:structuringType|undefined}) => {
                                                         <Input type={"number"}
                                                                disabled={userRole === USER_ROLES.ADMIN}
                                                                className={'w-full rounded border border-stroke bg-gray px-4.5 py-3 text-black dark:bg-meta-4 dark:text-white'}
-                                                               placeholder="Dedicated Order Brookers" {...field} />
+                                                               placeholder="Dedicated Order Brookers" onChange={(e)=>field.onChange(Number(e.target.value))} />
                                                     </FormControl>
                                                     <FormMessage/>
                                                 </FormItem>
@@ -155,7 +155,7 @@ const StructuringInfoForm = ({info}:{info:structuringType|undefined}) => {
                                                         <Input type={"number"}
                                                                disabled={userRole === USER_ROLES.ADMIN}
                                                                className={'w-full rounded border border-stroke bg-gray px-4.5 py-3 text-black dark:bg-meta-4 dark:text-white'}
-                                                               placeholder="Merged Order Brookers" {...field} />
+                                                               placeholder="Merged Order Brookers" onChange={(e)=>field.onChange(Number(e.target.value))} />
                                                     </FormControl>
                                                     <FormMessage/>
                                                 </FormItem>
@@ -171,7 +171,7 @@ const StructuringInfoForm = ({info}:{info:structuringType|undefined}) => {
                                                         <Input type={"number"}
                                                                disabled={userRole === USER_ROLES.ADMIN}
                                                                className={'w-full rounded border border-stroke bg-gray px-4.5 py-3 text-black dark:bg-meta-4 dark:text-white'}
-                                                               placeholder="No. Of Deliverymen" {...field} />
+                                                               placeholder="No. Of Deliverymen" onChange={(e)=>field.onChange(Number(e.target.value))} />
                                                     </FormControl>
                                                     <FormMessage/>
                                                 </FormItem>
