@@ -17,7 +17,7 @@ import {
 import AuthService from "@/services/auth.service.tsx";
 import {loginFormSchema} from "@/lib/schema/auth.ts";
 import {Link} from "react-router-dom";
-export function LoginPage() {
+export default function LoginPage() {
     const form = useForm<z.infer<typeof loginFormSchema>>({
         resolver: zodResolver(loginFormSchema),
     })

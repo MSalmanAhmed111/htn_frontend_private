@@ -7,6 +7,9 @@ import {useUserStore} from "@/store/user.store.ts";
 import tokenService from "@/services/token.service.ts";
 import TokenService from "@/services/token.service.ts";
 import {USER_ROLES} from "@/lib/enums";
+import {Suspense} from "react";
+import LoadingPage from "@/components/common/loaders/loading-page.tsx";
+import DashboardLayout from "@/components/layouts/dashboard-layout.tsx";
 
 
 const redirectToUnverifiedRoute=()=>{
@@ -40,7 +43,9 @@ export default function AllRoutes() {
                             <AuthGuard
                                 isRouteAccessible={!isAuthenticated}
                                 redirectRoute={company?ROUTE_PATHS.HOME_PAGE:ROUTE_PATHS.COMPANY_SELECT}
-                                component={route.element}
+                                component={<Suspense fallback={<LoadingPage/>}>
+                                    {route.element}
+                                </Suspense>}
                             />
                         }
                     ></Route>
@@ -53,7 +58,9 @@ export default function AllRoutes() {
                             <AuthGuard
                                 isRouteAccessible={!isVerified&&isAuthenticated}
                                 redirectRoute={company?ROUTE_PATHS.HOME_PAGE:ROUTE_PATHS.COMPANY_SELECT}
-                                component={route.element}
+                                component={<Suspense fallback={<LoadingPage/>}>
+                                    {route.element}
+                                </Suspense>}
                             />
                         }
                     ></Route>
@@ -66,7 +73,9 @@ export default function AllRoutes() {
                             <AuthGuard
                                 isRouteAccessible={isAuthenticated&&!!isVerified}
                                 redirectRoute={!isAuthenticated?ROUTE_PATHS.LOGIN_PAGE:redirectToUnverifiedRoute()}
-                                component={route.element}
+                                component={<Suspense fallback={<DashboardLayout><LoadingPage/></DashboardLayout>}>
+                                    {route.element}
+                                </Suspense>}
                             />
                         }
                     ></Route>
@@ -79,7 +88,11 @@ export default function AllRoutes() {
                             <AuthGuard
                                 isRouteAccessible={isAuthenticated}
                                 redirectRoute={ROUTE_PATHS.LOGIN_PAGE}
-                                component={route.element}
+                                component={
+                                <Suspense fallback={<DashboardLayout><LoadingPage/></DashboardLayout>}>
+                                    {route.element}
+                                </Suspense>
+                            }
                             />
                         }
                     ></Route>

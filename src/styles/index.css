@@ -399,3 +399,9 @@ span.flatpickr-weekday,
 .vertical-timeline-element-date{
   color:#1c1917 !important;
 }
+.filepond--credits{
+  display:none !important;
+}
+.filepond--panel-root {
+  @apply mb-5.5  appearance-none rounded border border-dashed border-primary bg-gray
+}

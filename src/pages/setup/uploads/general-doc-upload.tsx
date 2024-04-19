@@ -9,7 +9,6 @@ import {
 } from "@/components/ui/form";
 import {useForm} from "react-hook-form";
 import {Input} from "@/components/ui/input";
-import BaseDropzone from "@/components/ui/base-dropzone.tsx";
 import DashboardLayout from "@/components/layouts/dashboard-layout.tsx";
 import DefaultLoader from "@/components/common/loaders/default-loader.tsx";
 import UploadsService from "@/services/uploads.service.tsx";
@@ -20,6 +19,7 @@ export const docUploadSchema = z.object({
         .any()
 
 });
+import { FilePond } from 'react-filepond'
 
 const GeneralDocUpload = () => {
     const {useHandleUploadGeneralDoc}=UploadsService();
@@ -79,8 +79,28 @@ const GeneralDocUpload = () => {
                                                 )}
                                             />
                                         </div>
-                                        <BaseDropzone control={form.control} name={"IMAGE"} multiple={true}
-                                                      maxFiles={100}/>
+                                        <FormField
+                                            control={form.control}
+                                            name="IMAGE"
+                                            render={({field}) => (
+                                                <FormItem className={'mb-5.5'}>
+                                                    <FormLabel>Files</FormLabel>
+                                                    <FormControl>
+                                                        <FilePond
+                                                            files={field.value}
+                                                            onupdatefiles={fileItems => {
+                                                                field.onChange(fileItems.map(fileItem => fileItem.file))
+                                                            }}
+                                                            allowMultiple={true}
+                                                            maxFiles={100}
+                                                            name="IMAGE"
+                                                            labelIdle='Drag & Drop your files or <span class="filepond--label-action">Browse</span>'
+                                                        />
+                                                    </FormControl>
+                                                    <FormMessage/>
+                                                </FormItem>
+                                            )}
+                                        />
                                         <div className="flex justify-between gap-4.5">
                                             <button
                                                 className="flex justify-center rounded bg-primary px-6 py-2 font-medium text-gray hover:bg-opacity-90"
