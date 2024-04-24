@@ -35,12 +35,10 @@ const ViewComplaintsPage=()=>{
 
     const comp_code=TokenService.getCompany()?.COMP_CODE;
     const {data:complaintData,isPending:isComplaintDataPending}=useFetchAllComplaints(selectedDistributor||"ALL",comp_code||"002",status);
-    if(isComplaintDataPending){
-        return <LoadingPage/>
-    }
     return(
         <DashboardLayout>
-            <div className={"flex items-center gap-4 mb-2"}>
+            {isComplaintDataPending&&<LoadingPage/>}
+            {!isComplaintDataPending&&<div className={"flex items-center gap-4 mb-2"}>
                 <Select value={status} onValueChange={(e)=>setStatus(e)}>
                     <SelectTrigger className="w-[180px]">
                         <SelectValue placeholder="Query Status" />
@@ -95,9 +93,9 @@ const ViewComplaintsPage=()=>{
                         </Command>
                     </PopoverContent>
                 </Popover>}
-            </div>
+            </div>}
 
-            <ComplaintsDataTable columns={COMPLAINTS_COLS} data={complaintData?.data||[]}/>
+            {!isComplaintDataPending&&<ComplaintsDataTable columns={COMPLAINTS_COLS} data={complaintData?.data||[]}/>}
         </DashboardLayout>
     )
 }

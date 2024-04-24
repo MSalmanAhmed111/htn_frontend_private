@@ -19,7 +19,7 @@ export type Actions = {
 export const useUserStore = create<State & Actions>((set) => ({
     isAuthenticated: !!tokenService.getLocalAccessToken(),
     isVerified:true,
-    userRole:tokenService.getUser()?.data.userType,
+    userRole:tokenService.getUser()?.data?.userType,
     licenseExpiry:tokenService.getUser()?.data.IS_DRUG_LICENSE_EXPIRED||false,
     setLicenseExpiry: (isExpired) => set(() => ({ licenseExpiry: isExpired })),
     setIsAuthenticated: (isAuthenticated) => set(() => ({ isAuthenticated: isAuthenticated })),

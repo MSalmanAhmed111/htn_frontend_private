@@ -1,5 +1,9 @@
 "use client";
-import {businessTurnoverSchema, fetchBankProfile, fetchBankProfileApiResponse} from "@/lib/schema/profile.ts";
+import {
+    bankDetailsSchema,
+    fetchBankProfile,
+    fetchBankProfileApiResponse
+} from "@/lib/schema/profile.ts";
 import ProfileService from "@/services/profile.service.tsx";
 import {useEffect, useState} from "react";
 import {useProfileStore} from "@/store/profile.store.ts";
@@ -58,7 +62,7 @@ const BankDetailsForm = ({bank}:{bank:fetchBankProfileApiResponse|undefined}) =>
                                 userID: TokenService.getUser()?.data.userID || "",
                                 comp_code: "002"
                             }
-                            const parsedData = businessTurnoverSchema.safeParse(payload);
+                            const parsedData = bankDetailsSchema.safeParse(payload);
                             if (parsedData.success) {
                                 handleCreateBank(payload)
                             } else {

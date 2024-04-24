@@ -208,7 +208,7 @@ export function BusinessTurnoverDataTable<TData, TValue>({
                 <Button onClick={() => {
                     const payload={
                         userID: TokenService.getUser()?.data.userID || "",
-                        comp_code: TokenService.getCompany()?.COMP_CODE || "",
+                        comp_code: TokenService.getCompany()?.COMP_CODE || "002",
                         data: data?.map((el: any) => {
                             return {
                                 company_name: el.company_name,
