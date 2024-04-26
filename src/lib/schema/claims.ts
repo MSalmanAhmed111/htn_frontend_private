@@ -1,4 +1,5 @@
 import {z} from "zod";
+import {claimProductType} from "@/lib/schema/products.ts";
 
 
 export const claimsSearchSchema=z.object({
@@ -28,3 +29,26 @@ export type claimSearchType = {
 export type claimSearchApiResponse = {
     data: claimSearchType[];
 };
+
+export const claimMasterSchema=z.object({
+    TRN_DATE:z.string(),
+    TRN_NO:z.string(),
+    CLAIMTYPE:z.string(),
+    TRACKING_NUMBER:z.string(),
+    COURIER_AGENT:z.string(),
+    REMARKS:z.string()
+})
+
+export type saveClaimType={
+    order_status:number;
+    comp_code:string;
+    master:z.infer<typeof claimMasterSchema>;
+    details:claimProductType[];
+}
+
+export type claimTypesType={
+    data:{
+        code:string;
+        name:string;
+    }[]
+}

@@ -1,6 +1,7 @@
 
 import { ROUTE_PATHS } from "./route-paths";
 import React from "react";
+import ClaimDetailsPage from "@/pages/claims/claim-details.tsx";
 const DashboardPage = React.lazy(() => import('@/pages/dashboard'));
 const LoginPage = React.lazy(() => import('@/pages/auth/login-page'));
 const ProfilePage = React.lazy(() => import('@/pages/profile'));
@@ -153,6 +154,11 @@ export const DISTRIBUTOR_ROUTES: RouteShape[] = [
         path: ROUTE_PATHS.GENERAL_DOCS,
         element: <GeneralDocUpload/>,
     },
+    {
+        title: "Claim Details",
+        path: ROUTE_PATHS.CLAIM_DETAILS,
+        element: <ClaimDetailsPage/>,
+    },
 ];
 
 export const ADMIN_ROUTES: RouteShape[] = [
@@ -275,5 +281,10 @@ export const ADMIN_ROUTES: RouteShape[] = [
         title: "General Documents",
         path: ROUTE_PATHS.GENERAL_DOCS,
         element: <GeneralDocUpload/>,
+    },
+    {
+        title: "Claim Details",
+        path: ROUTE_PATHS.CLAIM_DETAILS,
+        element: <ClaimDetailsPage/>,
     },
 ];
