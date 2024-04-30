@@ -11,6 +11,7 @@ import {Button} from "@/components/ui/button.tsx";
 import {claimSearchType} from "@/lib/schema/claims.ts";
 import Moment from "react-moment";
 import {Link} from "react-router-dom";
+import {ROUTE_PATHS} from "@/lib/constants/route-paths.ts";
 export const CLAIMS_COLS: ColumnDef<claimSearchType>[] = [
     {
         accessorKey: "NAME",
@@ -100,7 +101,7 @@ export const CLAIMS_COLS: ColumnDef<claimSearchType>[] = [
         ),
         cell: ({row}) => {
             return(
-                <Link to={`/claims/details?id=${row.original.TRN_NO}`}>
+                <Link to={`${ROUTE_PATHS.ADD_CLAIMS}?id=${row.original.TRN_NO}`}>
                     <Button className={"text-white"}>Edit</Button>
                 </Link>
             )

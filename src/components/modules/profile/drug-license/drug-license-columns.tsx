@@ -19,6 +19,9 @@ import {USER_ROLES} from "@/lib/enums";
 import {Badge} from "@/components/ui/badge.tsx";
 import {CheckIcon} from "lucide-react";
 import {CircleXIcon} from "lucide-react";
+import { IoEyeOutline } from "react-icons/io5";
+import {useNavigate} from "react-router-dom";
+import {ROUTE_PATHS} from "@/lib/constants/route-paths.ts";
 
 export const DRUG_COLS: ColumnDef<licenseType>[] = [
     {
@@ -85,11 +88,12 @@ export const DRUG_COLS: ColumnDef<licenseType>[] = [
         accessorKey: "actions",
         header: "Actions",
         cell: ({row}) => {
+            const navigate=useNavigate();
             const {userRole}=useUserStore();
             const {useHandleApproveDrugLicense}=ProfileService();
             const {mutate,isPending}=useHandleApproveDrugLicense();
             return (
-                <>
+                <div className={"flex gap-2"}>
                     {userRole===USER_ROLES.ADMIN&&<div className={"flex gap-4"}>
                         <Dialog>
                             <DialogTrigger asChild>
@@ -135,7 +139,8 @@ export const DRUG_COLS: ColumnDef<licenseType>[] = [
                             </DialogContent>
                         </Dialog>
                     </div>}
-                </>
+                    <IoEyeOutline size={20} onClick={()=>{navigate(ROUTE_PATHS.ADD_DRUG_LICENSE+`?ID=${row.original.ID}`)}} className={"cursor-pointer"}/>
+                </div>
 
             )
         }

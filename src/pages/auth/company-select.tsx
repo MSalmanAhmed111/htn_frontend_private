@@ -52,6 +52,7 @@ const CompanySelectPage=()=>{
         Cookies.set("company",JSON.stringify(selectedCompany));
         navigate("/dashboard");
     }
+   
     const sortedCompanyData=useMemo(()=>{
         return companyData?.data.sort((a, b) => parseInt(a.DISPLAY_ORDER) - parseInt(b.DISPLAY_ORDER));
     },[companyData])
@@ -70,7 +71,10 @@ const CompanySelectPage=()=>{
                         <div className={"flex  mt-20 justify-center gap-4 items-center flex-wrap"}>
                             {sortedCompanyData?.map((el, index) => {
                                 return (
-                                    <Card key={index} onClick={()=>{
+                                    <Card key={index} onDoubleClick={()=>{
+                                        Cookies.set("company",JSON.stringify(el));
+                                        navigate("/dashboard");
+                                    }} onClick={()=>{
                                         field.onChange(el.COMP_CODE)
                                     }} className={`w-[320px] ${el.COMP_CODE===field.value&&"border-2 ring-2 ring-red-700 border-red-700"}`}>
                                         <CardContent className={"p-4"}>

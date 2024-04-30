@@ -2,7 +2,12 @@
 import {useMutation, useQuery, useQueryClient} from "@tanstack/react-query";
 import axios from "@/lib/config/axios-instance.ts";
 import TokenService from "@/services/token.service.ts";
-import {claimSearchApiResponse, claimTypesType, saveClaimType} from "@/lib/schema/claims.ts";
+import {
+    claimDetailsApiResponse,
+    claimSearchApiResponse,
+    claimTypesType,
+    saveClaimType
+} from "@/lib/schema/claims.ts";
 import {toast} from "sonner";
 import {errorType} from "@/lib/types";
 import {viewError} from "@/lib/helpers";
@@ -20,7 +25,7 @@ const ClaimsService = () => {
         });
     };
     const useFetchClaimDetails = (trn:string) => {
-        function fetchLogs(): Promise<claimSearchApiResponse> {
+        function fetchLogs(): Promise<claimDetailsApiResponse> {
             return axios.get(`/api/claim-order/details/?trn_no=${trn}`).then((res) => res.data);
         }
 

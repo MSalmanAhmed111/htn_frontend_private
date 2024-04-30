@@ -33,9 +33,11 @@ export const imageUploadSchema = z.object({
 
 const AddDrugLicenseForm = () => {
     const {useHandleUploadDoc}=UploadsService();
+    const {useHandleAddDrugLicense,useFetchDrugLicenseDetails}=ProfileService();
     const {mutate:handleUploadDoc,isPending:isUploadDocPending}=useHandleUploadDoc();
     const [searchParams]=useSearchParams();
     const ID=searchParams.get("ID");
+    const {data:licenseData,isPending:isLicenseDataPending}=useFetchDrugLicenseDetails(ID)
     const form = useForm<z.infer<typeof drugLicenseFormSchema>>({
         resolver: zodResolver(drugLicenseFormSchema),
         defaultValues:{
@@ -49,7 +51,20 @@ const AddDrugLicenseForm = () => {
     const bulkUploadForm = useForm<z.infer<typeof imageUploadSchema>>({
         resolver: zodResolver(imageUploadSchema),
     })
-    const {useHandleAddDrugLicense}=ProfileService();
+    useEffect(() => {
+        console.log(licenseData?.data[0].PROPRIETORS)
+        if(licenseData&&licenseData.data&&licenseData.data[0]){
+            const license=licenseData?.data[0];
+            form.setValue("data.FORM_NO",license.FORM_NO||"")
+            form.setValue("data.NATURE_OF_LICENSE",license.NATURE_OF_LICENSE||'')
+            form.setValue("data.DRUG_LICENSE_NO",license.DRUG_LICENSE_NO||"")
+            form.setValue("data.FROMS",license?.FROMS?.substring(0,10)||"")
+            form.setValue("data.TOS",license?.TOS?.substring(0,10)||"")
+            form.setValue("data.DIST_ADDRESS",license.DIST_ADDRESS||"")
+            form.setValue("data.PROPRIETORS",licenseData?.data[0].PROPRIETORS||[{PROPRIETOR_NAME:"",PROPRIETORS_FATHER_NAME:"",CNIC:""}])
+        }
+    }, [licenseData]);
+
     const {mutate:handleSaveLicense,isPending:isHandleAddLicensePending}=useHandleAddDrugLicense();
 
     function onSubmit(data: z.infer<typeof drugLicenseFormSchema>) {
@@ -103,7 +118,7 @@ const AddDrugLicenseForm = () => {
                                                 render={({ field }) => (
                                                     <FormItem className={"mb-2"}>
                                                         <FormLabel>Form No #</FormLabel>
-                                                        <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                                        <Select disabled={!!ID} value={field.value} onValueChange={field.onChange}>
                                                             <FormControl>
                                                                 <SelectTrigger className={"w-full rounded border border-stroke bg-gray px-4.5 py-3 text-black   dark:bg-meta-4 dark:text-white"}>
                                                                     <SelectValue placeholder="Form #" />
@@ -127,7 +142,7 @@ const AddDrugLicenseForm = () => {
                                                 render={({ field }) => (
                                                     <FormItem className={"mb-2"}>
                                                         <FormLabel>Nature Of License</FormLabel>
-                                                        <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                                        <Select  disabled={!!ID}  onValueChange={field.onChange} value={field.value}>
                                                             <FormControl>
                                                                 <SelectTrigger className={"w-full rounded border border-stroke bg-gray px-4.5 py-3 text-black   dark:bg-meta-4 dark:text-white"}>
                                                                     <SelectValue placeholder="Nature Of License" />
@@ -153,6 +168,7 @@ const AddDrugLicenseForm = () => {
                                                         <FormLabel>Drug License No # </FormLabel>
                                                         <FormControl>
                                                             <Input
+                                                                disabled={!!ID}
                                                                 className={'w-full rounded border border-stroke bg-gray px-4.5 py-3 text-black   dark:bg-meta-4 dark:text-white'}
                                                                 placeholder="Drug License No #" {...field} />
                                                         </FormControl>
@@ -168,6 +184,7 @@ const AddDrugLicenseForm = () => {
                                                         <FormLabel>Drug License No # Validity From </FormLabel>
                                                         <FormControl>
                                                             <Input
+                                                                disabled={!!ID}
                                                                 type={"date"}
                                                                 className={'w-full rounded border border-stroke bg-gray px-4.5 py-3 text-black   dark:bg-meta-4 dark:text-white'}
                                                                 placeholder=">Drug License No # Validity From " {...field} />
@@ -184,6 +201,7 @@ const AddDrugLicenseForm = () => {
                                                         <FormLabel>Drug License No # Validity To </FormLabel>
                                                         <FormControl>
                                                             <Input
+                                                                disabled={!!ID}
                                                                 type={"date"}
                                                                 className={'w-full rounded border border-stroke bg-gray px-4.5 py-3 text-black   dark:bg-meta-4 dark:text-white'}
                                                                 placeholder=">Drug License No # Validity To " {...field} />
@@ -200,6 +218,7 @@ const AddDrugLicenseForm = () => {
                                                         <FormLabel>Distributor Address </FormLabel>
                                                         <FormControl>
                                                             <Input
+                                                                disabled={!!ID}
                                                                 className={'w-full rounded border border-stroke bg-gray px-4.5 py-3 text-black   dark:bg-meta-4 dark:text-white'}
                                                                 placeholder="Distributor Address" {...field} />
                                                         </FormControl>
@@ -209,7 +228,7 @@ const AddDrugLicenseForm = () => {
                                             />
                                             <div className={"col-span-3 flex items-center justify-between mb-2 text-zinc-900 dark:text-white font-semibold text-lg"}>
                                                 <h2>Proprietor Details</h2>
-                                                <Button onClick={()=>{
+                                                <Button disabled={!!ID} onClick={()=>{
                                                     append({PROPRIETOR_NAME:"",PROPRIETORS_FATHER_NAME:"",CNIC:""});
                                                 }} type={"button"} className={"text-white"}>Add</Button>
                                             </div>
@@ -224,6 +243,7 @@ const AddDrugLicenseForm = () => {
                                                                     <FormLabel>Proprietor Name </FormLabel>
                                                                     <FormControl>
                                                                         <Input
+                                                                            disabled={!!ID}
                                                                             className={'w-full rounded border border-stroke bg-gray px-4.5 py-3 text-black   dark:bg-meta-4 dark:text-white'}
                                                                             placeholder="Proprietor Name" {...field} />
                                                                     </FormControl>
@@ -239,6 +259,7 @@ const AddDrugLicenseForm = () => {
                                                                     <FormLabel>Proprietor Father Name </FormLabel>
                                                                     <FormControl>
                                                                         <Input
+                                                                            disabled={!!ID}
                                                                             className={'w-full rounded border border-stroke bg-gray px-4.5 py-3 text-black   dark:bg-meta-4 dark:text-white'}
                                                                             placeholder="Proprietor Father Name" {...field} />
                                                                     </FormControl>
@@ -254,7 +275,7 @@ const AddDrugLicenseForm = () => {
                                                                     <FormLabel>CNIC Of
                                                                         Proprietor {index + 1}</FormLabel>
                                                                     <FormControl>
-                                                                        <InputMask mask={"99999-9999-9999"}
+                                                                        <InputMask  disabled={!!ID}  mask={"99999-9999-9999"}
                                                                                    className={'w-full rounded border border-stroke bg-gray px-4.5 py-2.5 !text-sm ring-offset-background text-black dark:bg-meta-4 dark:text-white'}
                                                                                    placeholder="42201-52995-141" {...field}
                                                                                    maskPlaceholder={null}
@@ -269,21 +290,14 @@ const AddDrugLicenseForm = () => {
                                             })}
                                         </div>
 
-                                        <div className="flex justify-between gap-4.5">
-                                            <button
-                                                onClick={() => navigate(ROUTE_PATHS.DRUG_LICENSE)}
-                                                className="flex justify-center rounded border border-stroke px-6 py-2 font-medium text-black hover:shadow-1 dark:border-strokedark dark:text-white"
-                                                type="button"
-                                            >
-                                                Close
-                                            </button>
+                                        {!ID&&<div className="flex justify-between gap-4.5">
                                             <button
                                                 className="flex justify-center rounded bg-primary px-6 py-2 font-medium text-gray hover:bg-opacity-90"
                                                 type="submit"
                                             >
                                                 {isHandleAddLicensePending ? <DefaultLoader/> : "Save Drug License"}
                                             </button>
-                                        </div>
+                                        </div>}
                                     </form>
                                 </Form>
                             </div>

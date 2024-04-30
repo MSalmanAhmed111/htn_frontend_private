@@ -28,23 +28,14 @@ import {claimProductType} from "@/lib/schema/products.ts";
 import LoadingPage from "@/components/common/loaders/loading-page.tsx";
 import {claimMasterSchema} from "@/lib/schema/claims.ts";
 import ClaimsService from "@/services/claims.service.tsx";
+import {useSearchParams} from "react-router-dom";
 
 
 
 
 const AddClaimForm = () => {
-    const form = useForm<z.infer<typeof claimMasterSchema>>({
-        resolver: zodResolver(claimMasterSchema),
-        defaultValues:{
-            TRN_DATE:"",
-            TRN_NO:"",
-            CLAIMTYPE:"",
-            TRACKING_NUMBER:"",
-            COURIER_AGENT:"",
-            REMARKS:""
-        }
-    })
-
+    const [searchParams]=useSearchParams();
+    const trn=searchParams.get("id");
 
     const {useFetchClaimProducts}=ProductService();
     const {data:products,isLoading:isProductsPending}=useFetchClaimProducts({comp_code:TokenService.getCompany()?.COMP_CODE||""});
@@ -53,27 +44,38 @@ const AddClaimForm = () => {
     const {useHandleSaveClaim,useFetchClaimTypes,useFetchClaimDetails}=ClaimsService();
     const {mutate:handleSaveClaim,isPending:isHandleSaveClaimPending}=useHandleSaveClaim();
     const {data:claimTypeData}=useFetchClaimTypes();
-    const {data:claimDetail,isLoading:isClaimDetailLoading}=useFetchClaimDetails("401");
+    const {data:claimDetail,isLoading:isClaimDetailLoading}=useFetchClaimDetails(trn);
     function onSubmit(data: z.infer<typeof claimMasterSchema>) {
        handleSaveClaim({
            master:{...data},
            details:productState,
            comp_code:TokenService.getCompany()?.COMP_CODE||"",
-           order_status:1
+           order_status:2
        })
     }
     useEffect(() => {
         // if(products){
         //    setProductState(products.data)
         // }
-        if(claimDetail){
-            setProductState(claimDetail.data)
+        if(trn){
+            setProductState(claimDetail?.data?.detail)
         }
         else{
             setProductState(products?.data)
         }
     }, [claimDetail,products]);
-    if(isProductsPending){
+    const form = useForm<z.infer<typeof claimMasterSchema>>({
+        resolver: zodResolver(claimMasterSchema),
+        defaultValues:{
+            TRN_DATE:claimDetail?.data?.master?.TRN_DATE||"",
+            TRN_NO:claimDetail?.data?.master?.TRN_NO.toString()||"",
+            CLAIMTYPE:claimDetail?.data?.master?.CLAIMTYPE||"",
+            TRACKING_NUMBER:claimDetail?.data.master?.TRACKING_NUMBER||"",
+            COURIER_AGENT:claimDetail?.data?.master?.COURIER_AGENT||"",
+            REMARKS:claimDetail?.data?.master?.REMARKS||""
+        }
+    })
+    if(isProductsPending||isClaimDetailLoading){
         return (
             <DashboardLayout>
                 <LoadingPage/>

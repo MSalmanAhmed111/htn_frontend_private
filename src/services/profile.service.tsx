@@ -212,6 +212,18 @@ const ProfileService = () => {
             retry: 0,
         });
     };
+    const useFetchDrugLicenseDetails = (id:string|null) => {
+        function fetchDrugLicense(): Promise<fetchAllLicenseApiRes> {
+            return axios.get(`/api/drug/details?id=${id}`).then((res) => res.data);
+        }
+
+        return useQuery({
+            queryFn: fetchDrugLicense,
+            queryKey: [`drug-license`,id],
+            enabled:!!id,
+            retry: 0,
+        });
+    };
     const useHandleAddDrugLicense = () => {
         function handleLogin(data:z.infer<typeof drugLicenseFormSchema>): Promise<fetchAllLicenseApiRes> {
             const mutatedData={
@@ -314,7 +326,8 @@ const ProfileService = () => {
         useHandleApproveDrugLicense,
         useHandleApproveUserProfile,
         useFetchStructuringInfo,
-        useHandleSaveStructuringInfo
+        useHandleSaveStructuringInfo,
+        useFetchDrugLicenseDetails
     };
 };
 export default ProfileService;

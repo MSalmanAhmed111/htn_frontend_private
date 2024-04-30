@@ -1,7 +1,8 @@
-"use client"
 import { ColumnDef } from "@tanstack/react-table"
 import Moment from "react-moment";
 import {replenishmentType} from "@/lib/schema/replenishments.ts";
+import {NavLink} from "react-router-dom";
+import {ROUTE_PATHS} from "@/lib/constants/route-paths.ts";
 export const REPLENISHMENTS_COLS: ColumnDef<replenishmentType>[] = [
     {
         accessorKey: "fst_ord_qty",
@@ -58,4 +59,13 @@ export const REPLENISHMENTS_COLS: ColumnDef<replenishmentType>[] = [
             )
         },
     },
+    {
+        accessorKey: "actions",
+        header: "Subcategories",
+        cell: () => {
+            return (
+              <NavLink to={ROUTE_PATHS.DISTRIBUTOR_REPLENISHMENTS} className={"text-primary"}>View</NavLink>
+            )
+        },
+    }
 ]

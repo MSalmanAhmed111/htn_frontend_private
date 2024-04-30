@@ -17,7 +17,55 @@ export const CLAIM_PRODUCTS_COLS: ColumnDef<claimProductType>[] = [
     },
     {
         accessorKey: "RATE",
-        header:"Order Value",
+        header:"Rate",
+        cell:({row})=>{
+            return <p>{Number(row.original.RATE).toLocaleString()}</p>
+        },
+        footer: ({ table }) => {
+            return(
+                <p>
+                    {table.getFilteredRowModel().rows.reduce((total, row) => total + Number(row.getValue('RATE')), 0).toLocaleString()}
+                </p>
+            )
+        },
+    },
+    {
+        accessorKey: "ORD_QTY",
+        header: "Quantity",
+        footer: ({ table }) => {
+            return(
+                <p>
+                    {table.getFilteredRowModel().rows.reduce((total, row) => total + Number(row.getValue('ORD_QTY')), 0).toLocaleString()}
+                </p>
+            )
+        },
+        cell: ({ getValue, row: { index,original }, column, table }) => {
+            const initialValue = getValue()
+            const {userRole}=useUserStore();
+            const {id}= column;
+            const [value, setValue] = useState(initialValue)
+            const onBlur = () => {
+                table.options.meta?.updateData(index, id, value)
+            }
+            useEffect(() => {
+                setValue(initialValue)
+            }, [initialValue])
+            return(
+                <Input
+                    className={"min-w-[75px]"}
+                    min={original.ORD_QTY}
+                    disabled={userRole===USER_ROLES.ADMIN}
+                    value={Number(value)}
+                    onChange={e => setValue(e.target.value)}
+                    onBlur={onBlur}
+                    type={"number"}
+                />
+            )
+        },
+    },
+    {
+        accessorKey: "VALUE",
+        header:"Claim Value",
         cell:({row})=>{
             return <p>{Number(row.original.RATE).toLocaleString()}</p>
         },
@@ -26,75 +74,6 @@ export const CLAIM_PRODUCTS_COLS: ColumnDef<claimProductType>[] = [
                 <p>
                     {table.getFilteredRowModel().rows.reduce((total, row) => total + Number(row.getValue('VALUE')), 0).toLocaleString()}
                 </p>
-            )
-        },
-    },
-    {
-        accessorKey: "ORD_QTY",
-        header: "Dist Order Qty",
-        footer: ({ table }) => {
-            return(
-                <p>
-                    {table.getFilteredRowModel().rows.reduce((total, row) => total + Number(row.getValue('DIST_ORDR_QTY')), 0).toLocaleString()}
-                </p>
-            )
-        },
-        cell: ({ getValue, row: { index,original }, column, table }) => {
-            const initialValue = getValue()
-            const {userRole}=useUserStore();
-            const {id}= column;
-            const [value, setValue] = useState(initialValue)
-            const onBlur = () => {
-                table.options.meta?.updateData(index, id, value)
-            }
-            useEffect(() => {
-                setValue(initialValue)
-            }, [initialValue])
-            return(
-                <Input
-                    className={"min-w-[75px]"}
-                    min={original.ORD_QTY}
-                    disabled={userRole===USER_ROLES.ADMIN}
-                    value={Number(value)}
-                    onChange={e => setValue(e.target.value)}
-                    onBlur={onBlur}
-                    type={"number"}
-                />
-            )
-        },
-    },
-
-    {
-        accessorKey: "ORD_QTY",
-        header: "Dist Order Qty",
-        footer: ({ table }) => {
-            return(
-                <p>
-                    {table.getFilteredRowModel().rows.reduce((total, row) => total + Number(row.getValue('DIST_ORDR_QTY')), 0).toLocaleString()}
-                </p>
-            )
-        },
-        cell: ({ getValue, row: { index,original }, column, table }) => {
-            const initialValue = getValue()
-            const {userRole}=useUserStore();
-            const {id}= column;
-            const [value, setValue] = useState(initialValue)
-            const onBlur = () => {
-                table.options.meta?.updateData(index, id, value)
-            }
-            useEffect(() => {
-                setValue(initialValue)
-            }, [initialValue])
-            return(
-                <Input
-                    className={"min-w-[75px]"}
-                    min={original.ORD_QTY}
-                    disabled={userRole===USER_ROLES.ADMIN}
-                    value={Number(value)}
-                    onChange={e => setValue(e.target.value)}
-                    onBlur={onBlur}
-                    type={"number"}
-                />
             )
         },
     },
@@ -115,12 +94,12 @@ export const CLAIM_PRODUCTS_COLS: ColumnDef<claimProductType>[] = [
             return(
                 <Input
                     className={"min-w-[75px]"}
-                    min={original.ORD_QTY}
                     disabled={userRole===USER_ROLES.ADMIN}
-                    value={Number(value)}
+                    value={value as string}
                     onChange={e => setValue(e.target.value)}
                     onBlur={onBlur}
-                    type={"number"}
+                    type={"text"}
+                    placeholder={"Invoice No."}
                 />
             )
         },
@@ -142,12 +121,12 @@ export const CLAIM_PRODUCTS_COLS: ColumnDef<claimProductType>[] = [
             return(
                 <Input
                     className={"min-w-[75px]"}
-                    min={original.ORD_QTY}
                     disabled={userRole===USER_ROLES.ADMIN}
-                    value={Number(value)}
+                    value={value as string}
                     onChange={e => setValue(e.target.value)}
                     onBlur={onBlur}
                     type={"text"}
+                    placeholder={"Remarks"}
                 />
             )
         },

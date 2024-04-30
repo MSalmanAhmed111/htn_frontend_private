@@ -29,4 +29,6 @@ export const ROUTE_PATHS = {
     SPECIAL_ORDERS_DETAIL:"/orders/special-orders-detail",
     SPECIAL_ORDERS_ADD:"/orders/special-orders-add",
     REPLENISHMENTS:"/replenishments",
+    DISTRIBUTOR_REPLENISHMENTS:"/replenishments/dist",
+    PRODUCT_REPLENISHMENTS:"/replenishments/products"
 } as const;

@@ -38,8 +38,6 @@ const ProductService = () => {
                         BATCHNO:"",
                         EXPIRYDATE:"",
                         ORD_QTY:"",
-                        MSTR_CRTN:"",
-                        PACK_SIZE:"",
                         RATE:item.DP,
                         VALUE:"",
                         INVOICE_NO:"",

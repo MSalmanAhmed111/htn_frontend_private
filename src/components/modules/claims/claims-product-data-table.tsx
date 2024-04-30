@@ -1,6 +1,4 @@
 
-"use client"
-
 import {
     ColumnDef,
     flexRender,
@@ -19,7 +17,7 @@ import {
 } from "@/components/ui/table.tsx"
 import React, {useState, useEffect, useRef, useCallback, SetStateAction} from "react";
 import {DataTableViewOptions} from "@/components/common/data-table/data-table-column-toggle.tsx";
-import {productType} from "@/lib/schema/products.ts";
+import {claimProductType} from "@/lib/schema/products.ts";
 
 interface DataTableProps<TData, TValue> {
     columns: ColumnDef<TData, TValue>[]
@@ -46,7 +44,7 @@ export function ClaimsProductsDataTable<TData, TValue>({
                                                                  columns,
                                                                  data,
                                                                  setData
-                                                             }: DataTableProps<TData, TValue>&{setData:React.Dispatch<SetStateAction<productType[]>>}) {
+                                                             }: DataTableProps<TData, TValue>&{setData:React.Dispatch<SetStateAction<claimProductType[]>>}) {
 
     // const [orderData,setOrderData]=useState(data);
     const [autoResetPageIndex, skipAutoResetPageIndex] = useSkipper()
@@ -76,7 +74,8 @@ export function ClaimsProductsDataTable<TData, TValue>({
                 // Skip page index reset until after next rerender
                 skipAutoResetPageIndex()
                 setData(old =>
-                    old?.map((row, index) => {
+                    old.map((row, index) => {
+                       const val=Number(value)*Number(row.RATE);
                         if (index === rowIndex) {
                             return {
                                 ...old[rowIndex]!,
@@ -86,26 +85,6 @@ export function ClaimsProductsDataTable<TData, TValue>({
                         return row
                     })
                 )
-                // setData(old =>
-                //     old.map((row, index) => {
-                //         const totalValue=Number(row.MSTR_CRTN)*Number(value)*Number(row.RATE);
-                //         const tgst=(totalValue/100)*Number(row.SALESTAXPER);
-                //         const tadsrc=(totalValue/100)*Number(row.ADDSURC);
-                //         let tadvtax = totalValue + tgst+tadsrc;
-                //         tadvtax=(tadvtax /100) * Number(row.ADV_TAX_PER);
-                //         if (index === rowIndex) {
-                //             return {
-                //                 ...old[rowIndex]!,
-                //                 [columnId]: value,
-                //                 DSIT_ORDR_VALUE: totalValue.toFixed(2),
-                //                 ADV_TAX_AMOUNT:tadvtax.toFixed(2),
-                //                 TOT_QTY:Number(value).toFixed(2),
-                //                 TOT_VALUE:(totalValue+tgst+tadsrc+tadvtax).toFixed(2)
-                //             }
-                //         }
-                //         return row
-                //     })
-                // )
             },
         },
         debugTable: true,
