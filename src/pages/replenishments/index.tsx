@@ -14,7 +14,9 @@ const ReplenishmentsPage=()=>{
     const {data:replenishmentData,isLoading:isReplenishmentDataLoading}=useFetchReplenishments(year,month);
     const {mutate:handleGenerateReplenishment,isPending:isHandleGenerateReplenishmentPending}=useHandleGenerateReplenishments();
     if(isReplenishmentDataLoading){
-        return  <LoadingPage/>
+        return  <DashboardLayout>
+            <LoadingPage/>
+        </DashboardLayout>
     }
     return(
         <DashboardLayout>

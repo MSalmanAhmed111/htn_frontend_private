@@ -42,13 +42,19 @@ const StaffDetailsForm = ({staff}:{staff:fetchAllStaffApiResponse|undefined}) =>
     const form = useForm<z.infer<typeof staffDetailsSchema>>({
         resolver: zodResolver(staffDetailsSchema),
         defaultValues:{
-            data:staff?staff.data.map((el)=>{
+            data:staff?STAFF_LIST.map((_,index)=>{
                 return{
-                    contact_no: el.contact_no,
-                    designation: el.designation,
-                    name_of_dist_team:el.name_of_dist_team
+                    contact_no: staff?.data[index].contact_no||"",
+                    designation: staff?.data[index].designation||"",
+                    name_of_dist_team:staff?.data[index].name_of_dist_team||""
                 }
-            }):[{contact_no: "",designation:"",name_of_dist_team:""}],
+            }):STAFF_LIST.map(()=>{
+                return{
+                    contact_no: "",
+                    designation: "",
+                    name_of_dist_team:""
+                }
+            }),
             comp_code: payload.COMP_CODE,
             userID: payload.userID
         }
@@ -67,6 +73,7 @@ const StaffDetailsForm = ({staff}:{staff:fetchAllStaffApiResponse|undefined}) =>
     const [isEdit,setIsEdit]=useState(pathname===ROUTE_PATHS.PROFILE_VERIFY);
     useEffect(() => {
         if(isHandleCreateStaffSuccess){
+            console.log("test")
             if(pathname===ROUTE_PATHS.PROFILE_VERIFY){
                 setStep(step + 1);
             }

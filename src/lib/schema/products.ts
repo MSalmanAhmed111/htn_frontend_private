@@ -6,6 +6,17 @@ export type fetchAllProductsApiResponse= {
     statusDescription: string;
 }
 
+interface Batch {
+    DIST_CODE: string;
+    CODE: string;
+    BATCH_NO: string;
+    EXP_DATE: string;
+    COMP_CODE: string;
+    RATE: string;
+    PCODE: string;
+}
+
+
 export type productType={
     NAME: string;
     CODE: string;
@@ -41,5 +52,21 @@ export type productType={
     ADDSURC: string;
     ADV_TAX: string;
     ADVTAX_F: string;
+    BATCHES:Batch[];
     ADVTAX_NF: string;
 }
+
+export type claimProductType={
+    BATCHNO:string;
+    EXPIRYDATE:string;
+    ORD_QTY:string;
+    MSTR_QTY:string;
+    PACK_SIZE:string;
+    RATE:string;
+    VALUE:string;
+    INVOICE_NO:string;
+    REMARKS:string;
+    COMP_CODE:string;
+    BATCH:Batch[];
+}
+

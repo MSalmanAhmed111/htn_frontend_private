@@ -2,6 +2,7 @@
 import { ColumnDef } from "@tanstack/react-table"
 import {queryItemType} from "@/lib/schema/complaints.ts";
 import { Textarea } from "@/components/ui/textarea"
+import { VscCommentUnresolved } from "react-icons/vsc";
 
 import {
     Tooltip,
@@ -13,7 +14,7 @@ import {truncateString} from "@/lib/helpers";
 import {Badge} from "@/components/ui/badge.tsx";
 import {useUserStore} from "@/store/user.store.ts";
 import {
-    Dialog,
+    Dialog, DialogClose,
     DialogContent,
     DialogDescription, DialogFooter,
     DialogHeader,
@@ -26,22 +27,14 @@ import {Button} from "@/components/ui/button.tsx";
 import DefaultLoader from "@/components/common/loaders/default-loader.tsx";
 import ComplaintService from "@/services/complaints.service.tsx";
 import {useState} from "react";
+import Moment from "react-moment";
 export const COMPLAINTS_COLS: ColumnDef<queryItemType>[] = [
     {
         accessorKey: "SUBJECT",
         header:"Subject",
         cell: ({row}) => {
-            return(
-                <>
-                    <TooltipProvider>
-                        <Tooltip>
-                            <TooltipTrigger>{truncateString(row.original.SUBJECT,20)}</TooltipTrigger>
-                            <TooltipContent>
-                                <p>{row.original.SUBJECT}</p>
-                            </TooltipContent>
-                        </Tooltip>
-                    </TooltipProvider>
-                </>
+            return (
+                <p>{truncateString(row.original.SUBJECT, 20)}</p>
             )
         },
     },
@@ -50,16 +43,7 @@ export const COMPLAINTS_COLS: ColumnDef<queryItemType>[] = [
         header:"Comments",
         cell: ({row}) => {
             return(
-                <>
-                    <TooltipProvider>
-                        <Tooltip>
-                            <TooltipTrigger>{truncateString(row.original.COMMENTS,20)}</TooltipTrigger>
-                            <TooltipContent>
-                                <p>{row.original.COMMENTS}</p>
-                            </TooltipContent>
-                        </Tooltip>
-                    </TooltipProvider>
-                </>
+                <p>{truncateString(row.original.COMMENTS,20)}</p>
             )
         },
     },
@@ -77,17 +61,11 @@ export const COMPLAINTS_COLS: ColumnDef<queryItemType>[] = [
         },
     },
     {
-        accessorKey: "CATEGORY",
-        header:"Category",
-    },
-    {
-        accessorKey: "SUBCATEGORY_NAME",
-        header:"SubCategory",
+        accessorKey: "CREATED_DATE",
+        header:"Created On",
         cell: ({row}) => {
             return(
-                <>
-                    {row.original.SUBCATEGORY_NAME||"-"}
-                </>
+               <Moment date={row.original.CREATED_DATE} format={"MM/DD/YYYY"}></Moment>
             )
         },
     },
@@ -113,8 +91,53 @@ export const COMPLAINTS_COLS: ColumnDef<queryItemType>[] = [
             return(
                 <div className={"flex gap-4"}>
                     <Dialog>
-                        {userRole===USER_ROLES.ADMIN&&<DialogTrigger  asChild>
+                        <DialogTrigger  asChild>
                             <IoEyeOutline className={"text-zinc-900 cursor-pointer"} size={20}/>
+                        </DialogTrigger>
+                        <DialogContent className="text-zinc-900 sm:max-w-[425px]">
+                            <DialogHeader>
+                                <DialogTitle>{row.original.SUBJECT}</DialogTitle>
+                            </DialogHeader>
+                            <div className={"flex flex-col"}>
+                                <h2 className={"font-semibold text-primary"}>Complaint Message:</h2>
+                                <p className={"text-black"}>{row.original.COMMENTS}</p>
+                            </div>
+                            <div className={"flex flex-col"}>
+                                <h2 className={"font-semibold text-primary"}>Complaint Type:</h2>
+                                <p className={"text-black"}>{row.original.TYPE}</p>
+                            </div>
+                            <div className={"flex flex-col"}>
+                                <h2 className={"font-semibold text-primary"}>Category:</h2>
+                                <p className={"text-black"}>{row.original.CATEGORY}</p>
+                            </div>
+                            <div className={"flex flex-col"}>
+                                <h2 className={"font-semibold text-primary"}>Sub Categories:</h2>
+                                {row.original.SUBCATEGORIES&&Array.isArray(row.original.SUBCATEGORIES)&&row.original.SUBCATEGORIES.length>0&&<div>
+                                    {row.original.SUBCATEGORIES.map((el,index)=>{
+                                        return(
+                                            <Badge className={"text-white"} key={index}>{el}</Badge>
+                                        )
+                                    })}
+                                </div>}
+                            </div>
+                            <div className={"flex flex-col"}>
+                                <h2 className={"font-semibold text-primary"}>Created By:</h2>
+                                <p className={"text-black"}>{row.original.CREATED_BY}</p>
+                            </div>
+                            <div className={"flex flex-col"}>
+                                <h2 className={"font-semibold text-primary"}>Created Date:</h2>
+                                <Moment date={row.original.CREATED_DATE} format={"MM/DD/YYYY"}></Moment>
+                            </div>
+                            <DialogFooter className={"flex"}>
+                                <DialogClose asChild={true}>
+                                    <Button className={"text-white"} type="button">Close</Button>
+                                </DialogClose>
+                            </DialogFooter>
+                        </DialogContent>
+                    </Dialog>
+                    <Dialog>
+                        {userRole === USER_ROLES.ADMIN && <DialogTrigger asChild>
+                            <VscCommentUnresolved className={"text-zinc-900 cursor-pointer"} size={20}/>
                         </DialogTrigger>}
                         <DialogContent className="text-zinc-900 sm:max-w-[425px]">
                             <DialogHeader>
@@ -126,7 +149,9 @@ export const COMPLAINTS_COLS: ColumnDef<queryItemType>[] = [
                             </DialogHeader>
                             <DialogFooter className={"flex"}>
                                 <Button onClick={()=>updateStatus({qry_id:row.original.QRY_ID||"",status:"RESOLVED",comment:comments})} className={"text-white"} type="button">{isUpdateStatusPending?<DefaultLoader/>:"Confirm"}</Button>
-                                <Button className={"text-white"} type="button">Close</Button>
+                                <DialogClose asChild={true}>
+                                    <Button className={"text-white"} type="button">Close</Button>
+                                </DialogClose>
                             </DialogFooter>
                         </DialogContent>
                     </Dialog>

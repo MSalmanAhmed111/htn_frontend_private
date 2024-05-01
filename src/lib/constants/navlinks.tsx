@@ -53,10 +53,10 @@ export const ROUTES = [
                 route: ROUTE_PATHS.SPECIAL_ORDERS,
                 title: "Special Orders",
             },
-            {
-                route: "/orders/afghanistan-orders",
-                title: "Afghanistan Orders",
-            },
+            // {
+            //     route: "/orders/afghanistan-orders",
+            //     title: "Afghanistan Orders",
+            // },
             {
                 route: "/orders/download-documents",
                 title: "Download Documents",
@@ -114,7 +114,7 @@ export const ROUTES = [
     },
     {
         title: "Replenishments",
-        roles:[USER_ROLES.ADMIN],
+        roles:[USER_ROLES.ADMIN,USER_ROLES.DISTRIBUTOR],
         route: ROUTE_PATHS.REPLENISHMENTS,
         icon: <RxDashboard/>,
     },

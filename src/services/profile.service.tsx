@@ -16,9 +16,11 @@ import {
 import {toast} from "sonner";
 import {errorType, userPayloadType} from "@/lib/types";
 import {viewError} from "@/lib/helpers";
-import {useSearchParams} from "react-router-dom";
+import {useLocation, useSearchParams} from "react-router-dom";
+import {ROUTE_PATHS} from "@/lib/constants/route-paths.ts";
 const ProfileService = () => {
     const queryClient=useQueryClient();
+    const {pathname}=useLocation();
     const [searchParams,setSearchParams]=useSearchParams();
     const useFetchProfileData = (data:userPayloadType) => {
         function fetchProfile(): Promise<profileDataApiResponse> {
@@ -96,7 +98,9 @@ const ProfileService = () => {
         }
         const onSuccess = async () => {
             toast.success("Profile Updated Successfully");
-            // await queryClient.invalidateQueries({queryKey:["distributor-profile"]})
+            if(pathname!==ROUTE_PATHS.PROFILE_VERIFY){
+                await queryClient.invalidateQueries({queryKey:["distributor-profile"]})
+            }
         };
         const onError = (error: errorType) => {
             toast.error(viewError(error.response.data.statusDescription));
@@ -115,7 +119,9 @@ const ProfileService = () => {
         }
         const onSuccess = async () => {
             toast.success("Bank Details Updated Successfully");
-            await queryClient.invalidateQueries({queryKey:["distributor-bank"]})
+            if(pathname!==ROUTE_PATHS.PROFILE_VERIFY){
+                await queryClient.invalidateQueries({queryKey:["distributor-bank"]})
+            }
         };
         const onError = (error: errorType) => {
             toast.error(viewError(error.response.data.statusDescription));
@@ -135,7 +141,10 @@ const ProfileService = () => {
         }
         const onSuccess = async () => {
             toast.success("Identity Details Updated Successfully");
-            await queryClient.invalidateQueries({queryKey:["distributor-identity"]})
+            if(pathname!==ROUTE_PATHS.PROFILE_VERIFY){
+                await queryClient.invalidateQueries({queryKey:["distributor-identity"]})
+            }
+
         };
         const onError = (error: errorType) => {
             toast.error(viewError(error.response.data.statusDescription));
@@ -154,7 +163,9 @@ const ProfileService = () => {
         }
         const onSuccess = async () => {
             toast.success("Identity Details Updated Successfully");
-            await queryClient.invalidateQueries({queryKey:["distributor-turnover"]})
+            if(pathname!==ROUTE_PATHS.PROFILE_VERIFY){
+                await queryClient.invalidateQueries({queryKey:["distributor-turnover"]})
+            }
         };
         const onError = (error: errorType) => {
             toast.error(viewError(error.response.data.statusDescription));
@@ -174,7 +185,9 @@ const ProfileService = () => {
         }
         const onSuccess = async () => {
             toast.success("Staff Updated Successfully");
-            await queryClient.invalidateQueries({queryKey:["distributor-staff"]})
+            if(pathname!==ROUTE_PATHS.PROFILE_VERIFY){
+                await queryClient.invalidateQueries({queryKey:["distributor-staff"]})
+            }
         };
         const onError = (error: errorType) => {
             toast.error(viewError(error.response.data.statusDescription));
@@ -196,6 +209,18 @@ const ProfileService = () => {
             queryFn: fetchDrugLicense,
             queryKey: [`drug-license`,data.USER_ID,data.COMP_CODE],
             enabled:!!data.COMP_CODE&&!!data.USER_ID,
+            retry: 0,
+        });
+    };
+    const useFetchDrugLicenseDetails = (id:string|null) => {
+        function fetchDrugLicense(): Promise<fetchAllLicenseApiRes> {
+            return axios.get(`/api/drug/details?id=${id}`).then((res) => res.data);
+        }
+
+        return useQuery({
+            queryFn: fetchDrugLicense,
+            queryKey: [`drug-license`,id],
+            enabled:!!id,
             retry: 0,
         });
     };
@@ -270,7 +295,9 @@ const ProfileService = () => {
         }
         const onSuccess = async () => {
             toast.success("Structuring Info Updated Successfully");
-            // await queryClient.invalidateQueries({queryKey:["distributor-profile"]})
+           if(pathname!==ROUTE_PATHS.PROFILE_VERIFY){
+               await queryClient.invalidateQueries({queryKey:["structuring"]})
+           }
         };
         const onError = (error: errorType) => {
             toast.error(viewError(error.response.data.statusDescription));
@@ -299,7 +326,8 @@ const ProfileService = () => {
         useHandleApproveDrugLicense,
         useHandleApproveUserProfile,
         useFetchStructuringInfo,
-        useHandleSaveStructuringInfo
+        useHandleSaveStructuringInfo,
+        useFetchDrugLicenseDetails
     };
 };
 export default ProfileService;

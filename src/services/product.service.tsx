@@ -1,7 +1,7 @@
 
 import axios from "@/lib/config/axios-instance.ts";
 import {useQuery} from "@tanstack/react-query";
-import {fetchAllProductsApiResponse} from "@/lib/schema/products.ts";
+import {claimProductType, fetchAllProductsApiResponse} from "@/lib/schema/products.ts";
 import TokenService from "@/services/token.service.ts";
 import {useCallback} from "react";
 import TaxService from "@/services/orders/tax.service.tsx";
@@ -18,6 +18,35 @@ const ProductService = () => {
             enabled:!!data.comp_code,
             queryKey: [`products`],
             retry: 0,
+        });
+    };
+    const useFetchClaimProducts = (data:{comp_code:string|undefined}) => {
+        function fetchProfile(): Promise<{data:claimProductType[]}> {
+            return axios.get(`/api/product/by-batch?comp_code=${data.comp_code}`).then((res) => res.data);
+        }
+
+        return useQuery({
+            queryFn: fetchProfile,
+            enabled:!!data.comp_code,
+            queryKey: [`claim-products`,data.comp_code],
+            retry: 0,
+            select: useCallback(
+                (el:fetchAllProductsApiResponse) => ({
+                    ...el,
+                    data: el.data.map((item) => ({
+                        PRODUCT:item.CODE,
+                        BATCHNO:"",
+                        EXPIRYDATE:"",
+                        ORD_QTY:"",
+                        RATE:item.DP,
+                        VALUE:"",
+                        INVOICE_NO:"",
+                        REMARKS:"",
+                        COMP_CODE:item.COMP_CODE
+                    })),
+                }),
+                []
+            ),
         });
     };
     const useFetchCompanyProducts = (data:{comp_code:string|undefined}) => {
@@ -76,10 +105,10 @@ const ProductService = () => {
         });
 
     };
-
     return {
         useFetchAllProducts,
-        useFetchCompanyProducts
+        useFetchCompanyProducts,
+        useFetchClaimProducts
     };
 };
 export default ProductService;

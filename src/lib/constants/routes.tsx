@@ -1,6 +1,7 @@
 
 import { ROUTE_PATHS } from "./route-paths";
 import React from "react";
+import ClaimDetailsPage from "@/pages/claims/claim-details.tsx";
 const DashboardPage = React.lazy(() => import('@/pages/dashboard'));
 const LoginPage = React.lazy(() => import('@/pages/auth/login-page'));
 const ProfilePage = React.lazy(() => import('@/pages/profile'));
@@ -29,6 +30,9 @@ const AddSpecialOrder = React.lazy(() => import('@/pages/order/special-orders/ad
 const Replenishments = React.lazy(() => import('@/pages/replenishments'));
 const ViewComplaintsPage = React.lazy(() => import('@/pages/complaint/view-complaints.tsx'));
 const GeneralDocUpload = React.lazy(() => import('@/pages/setup/uploads/general-doc-upload.tsx'));
+const DistributorReplenishments = React.lazy(() => import('@/pages/replenishments/distributor-replenishments.tsx'));
+const ProductReplenishments = React.lazy(() => import('@/pages/replenishments/product-replenishments.tsx'));
+
 
 type RouteShape = {
     title: string;
@@ -153,6 +157,26 @@ export const DISTRIBUTOR_ROUTES: RouteShape[] = [
         path: ROUTE_PATHS.GENERAL_DOCS,
         element: <GeneralDocUpload/>,
     },
+    {
+        title: "Claim Details",
+        path: ROUTE_PATHS.CLAIM_DETAILS,
+        element: <ClaimDetailsPage/>,
+    },
+    {
+        title: "Replenishments",
+        path: ROUTE_PATHS.REPLENISHMENTS,
+        element: <Replenishments/>,
+    },
+    {
+        title: "Distributor Replenishments",
+        path: ROUTE_PATHS.DISTRIBUTOR_REPLENISHMENTS,
+        element: <DistributorReplenishments/>,
+    },
+    {
+        title: "Product Replenishments",
+        path: ROUTE_PATHS.PRODUCT_REPLENISHMENTS,
+        element: <ProductReplenishments/>,
+    },
 ];
 
 export const ADMIN_ROUTES: RouteShape[] = [
@@ -275,5 +299,20 @@ export const ADMIN_ROUTES: RouteShape[] = [
         title: "General Documents",
         path: ROUTE_PATHS.GENERAL_DOCS,
         element: <GeneralDocUpload/>,
+    },
+    {
+        title: "Claim Details",
+        path: ROUTE_PATHS.CLAIM_DETAILS,
+        element: <ClaimDetailsPage/>,
+    },
+    {
+        title: "Distributor Replenishments",
+        path: ROUTE_PATHS.DISTRIBUTOR_REPLENISHMENTS,
+        element: <DistributorReplenishments/>,
+    },
+    {
+        title: "Product Replenishments",
+        path: ROUTE_PATHS.PRODUCT_REPLENISHMENTS,
+        element: <ProductReplenishments/>,
     },
 ];

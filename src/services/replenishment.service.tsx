@@ -18,6 +18,17 @@ const ReplenishmentService = () => {
             retry: 0,
         });
     };
+
+    const useFetchDistributorReplenishments = (year:string,month:string) => {
+        function fetchProfile(): Promise<fetchAllReplenishmentsApiResponse> {
+            return axios.get(`/api/replinishment/dist-details/?comp_code=${TokenService.getCompany()?.COMP_CODE}&year=${year}&month=${month}`).then((res) => res.data);
+        }
+        return useQuery({
+            queryFn: fetchProfile,
+            queryKey: [`replenishments-dist`,year,month],
+            retry: 0,
+        });
+    };
     const useHandleGenerateReplenishments= () => {
 
         function handleLogin(): Promise<any> {
@@ -40,7 +51,8 @@ const ReplenishmentService = () => {
     };
     return {
         useFetchReplenishments,
-        useHandleGenerateReplenishments
+        useHandleGenerateReplenishments,
+        useFetchDistributorReplenishments
     };
 };
 export default ReplenishmentService;

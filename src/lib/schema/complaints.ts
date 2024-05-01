@@ -33,5 +33,8 @@ export type queryItemType = {
     SUBCATEGORY_NAME: string | null;
     QRY_ID: string | null;
     IMAGE: string | null;
+    SUBCATEGORIES:string[];
+    TYPE:string;
+    CATEGORY:string;
     IMAGE_ID: string | null;
 };

@@ -18,6 +18,8 @@ export const ROUTE_PATHS = {
     VIEW_COMPLAINT:"/complaints/view-complaint",
     ADD_CLAIMS:"/claims/add",
     VIEW_CLAIMS:"/claims/view",
+    CLAIM_DETAILS:"/claims/details",
+    GENERAL_DOCS:"/setup/gen-docs",
     ADD_INTIMATION_CLAIMS:"/intimation-claims/add",
     VIEW_INTIMATION_CLAIMS:"/intimation-claims/view",
     PROFILE_VERIFY:"/auth/profile-verify",
@@ -27,6 +29,6 @@ export const ROUTE_PATHS = {
     SPECIAL_ORDERS_DETAIL:"/orders/special-orders-detail",
     SPECIAL_ORDERS_ADD:"/orders/special-orders-add",
     REPLENISHMENTS:"/replenishments",
-    GENERAL_DOCS:"/setup/gen-docs"
-
+    DISTRIBUTOR_REPLENISHMENTS:"/replenishments/dist",
+    PRODUCT_REPLENISHMENTS:"/replenishments/products"
 } as const;
