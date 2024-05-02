@@ -29,6 +29,7 @@ import {specialOrderMasterType} from "@/lib/schema/special-order.ts";
 import {Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle} from "@/components/ui/dialog.tsx";
 import {USER_ROLES} from "@/lib/enums";
 import {useUserStore} from "@/store/user.store.ts";
+import {exportToExcel} from "@/lib/helpers/export-to-xls.ts";
 
 interface DataTableProps<TData, TValue> {
     columns: ColumnDef<TData, TValue>[]
@@ -128,9 +129,13 @@ export function SpecialOrderPaymentDataTable<TData extends proposedOrderPaymentD
             <div className={"mb-2"}>
                 <DataTableViewOptions table={table}/>
             </div>
-            {userRole===USER_ROLES.DISTRIBUTOR&&<Button className={"text-white mb-2"} onClick={()=>appendRow()}>
-                Add
-            </Button>}
+           <div className={"flex items-center gap-2 mb-2"}>
+               {userRole===USER_ROLES.DISTRIBUTOR&&<Button className={"text-white "} onClick={()=>appendRow()}>
+                   Add
+               </Button>}
+               <Button className={"bg-primary text-white"} onClick={() => exportToExcel(data,`PAY-${master.DOCNO}`)}>Export as Excel</Button>
+           </div>
+
             <div className="rounded-md">
                 <Table className={"bg-white"}>
                     <TableHeader>

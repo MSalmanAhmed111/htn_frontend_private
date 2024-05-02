@@ -2,6 +2,7 @@ import { RxDashboard } from "react-icons/rx";
 import {USER_ROLES} from "@/lib/enums";
 import {ROUTE_PATHS} from "@/lib/constants/route-paths.ts";
 import { MdAddShoppingCart } from "react-icons/md";
+import { IoCloudDownloadOutline } from "react-icons/io5";
 
 
 export const ROUTES = [
@@ -57,11 +58,6 @@ export const ROUTES = [
             //     route: "/orders/afghanistan-orders",
             //     title: "Afghanistan Orders",
             // },
-            {
-                route: "/orders/download-documents",
-                title: "Download Documents",
-            },
-
         ],
     },
     {
@@ -117,5 +113,18 @@ export const ROUTES = [
         roles:[USER_ROLES.ADMIN,USER_ROLES.DISTRIBUTOR],
         route: ROUTE_PATHS.REPLENISHMENTS,
         icon: <RxDashboard/>,
+    },
+    {
+        route: "/downloads",
+        icon: <IoCloudDownloadOutline/>,
+        title: "Downloads",
+        roles:[USER_ROLES.ADMIN,USER_ROLES.DISTRIBUTOR],
+        children: [
+            {
+                route:ROUTE_PATHS.DOWNLOAD_DOCUMENTS,
+                title: "Download Documents",
+            },
+
+        ],
     },
 ];

@@ -37,6 +37,7 @@ import useSpecialOrderPaymentCols from "@/components/modules/order/special-order
 import OrderService from "@/services/orders/order.service.tsx";
 import {Alert, AlertDescription, AlertTitle} from "@/components/ui/alert.tsx";
 import moment from "moment";
+import {exportToExcel} from "@/lib/helpers/export-to-xls.ts";
 
 function calculateTotalValues(data: specialProductsType[]) {
     let totalValue = 0;
@@ -153,6 +154,7 @@ const SpecialOrderDetailsPage=()=>{
                                                          value="payments">Payments</TabsTrigger>
                                         </TabsList>
                                         <TabsContent value="products">
+                                            <Button className={"bg-primary text-white"} onClick={() => exportToExcel(orderState,`${data.DOCNO}`)}>Export as Excel</Button>
                                             {!isOrderDataLoading &&
                                                 <SpecialOrderDetailsDataTable columns={SPECIAL_ORDER_DETAIL_COLS}
                                                                               data={orderState || []}

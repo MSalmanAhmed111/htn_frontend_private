@@ -40,6 +40,7 @@ import {
 import OrderService from "@/services/orders/order.service.tsx";
 import useProposedOrderPaymentColumns
     from "@/components/modules/order/proposed-orders/payments/proposed-order-payment-cols.tsx";
+import {exportToExcel} from "@/lib/helpers/export-to-xls.ts";
 
 function calculateTotalValues(data: orderProductsType[]) {
     let totalOrdQty = 0;
@@ -64,7 +65,7 @@ function calculateTotalValues(data: orderProductsType[]) {
 
 
 const ProposedOrderDetailsPage=()=>{
-    const { toPDF, targetRef } = usePDF({filename: 'page.pdf'});
+    const { targetRef } = usePDF({filename: 'page.pdf'});
 
     const {useHandleSaveProposedOrder}=ProposedOrderService()
     const {mutate:saveOrder,isPending:isSaveOrderPending}=useHandleSaveProposedOrder();
@@ -134,7 +135,6 @@ const ProposedOrderDetailsPage=()=>{
                                 <h3 className="font-medium text-black dark:text-white">
                                     Proposed Orders
                                 </h3>
-                                <Button className={"bg-primary text-white"} onClick={() => toPDF()}>Print & Download</Button>
 
                             </div>
                             {diffInDays > 0 && <Alert variant={"destructive"} className={"w-4/5 m-auto p-4 mt-4"}>
@@ -201,6 +201,7 @@ const ProposedOrderDetailsPage=()=>{
                                                          value="payments">Payments</TabsTrigger>
                                         </TabsList>
                                         <TabsContent  ref={targetRef} value="products">
+                                            <Button className={"bg-primary text-white"} onClick={() => exportToExcel(orderState,`${data.DOCNO}`)}>Export as Excel</Button>
                                             {!isOrderDataLoading &&
                                                 <ProposedOrderDetailsDataTable columns={PROPOSED_ORDER_DETAILS_COLS}
                                                                                data={orderState || []}

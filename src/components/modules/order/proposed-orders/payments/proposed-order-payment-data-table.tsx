@@ -35,6 +35,7 @@ import TokenService from "@/services/token.service.ts";
 import DefaultLoader from "@/components/common/loaders/default-loader.tsx";
 import {useUserStore} from "@/store/user.store.ts";
 import {USER_ROLES} from "@/lib/enums";
+import {exportToExcel} from "@/lib/helpers/export-to-xls.ts";
 
 interface DataTableProps<TData, TValue> {
     columns: ColumnDef<TData, TValue>[]
@@ -134,9 +135,13 @@ export function ProposedOrderPaymentsDataTable<TData, TValue>({
             <div className={"mb-2"}>
                 <DataTableViewOptions table={table}/>
             </div>
-            {userRole===USER_ROLES.DISTRIBUTOR&&<Button className={"text-white mb-2"} onClick={()=>appendRow()}>
-                Add
-            </Button>}
+           <div className={"flex gap-2"}>
+               {userRole===USER_ROLES.DISTRIBUTOR&&<Button className={"text-white mb-2"} onClick={()=>appendRow()}>
+                   Add
+               </Button>}
+               <Button className={"bg-primary text-white"} onClick={() => exportToExcel(data,`PAY-${master.DOCNO}`)}>Export as Excel</Button>
+           </div>
+
             <div className="rounded-md">
                 <Table className={"bg-white"}>
                     <TableHeader>

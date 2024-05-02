@@ -17,13 +17,13 @@ import React, {useEffect} from "react";
 import DashboardLayout from "@/components/layouts/dashboard-layout.tsx";
 import tokenService from "@/services/token.service.ts";
 import DefaultLoader from "@/components/common/loaders/default-loader.tsx";
-import {useNavigate, useSearchParams} from "react-router-dom";
-import {ROUTE_PATHS} from "@/lib/constants/route-paths.ts";
+import {useSearchParams} from "react-router-dom";
 import UploadsService from "@/services/uploads.service.tsx";
 import {Select, SelectContent, SelectItem, SelectTrigger, SelectValue} from "@/components/ui/select.tsx";
-import {DRUG_LICENSE_NATURE, FORM_NO} from "@/lib/constants";
+import {DRUG_LICENSE_NATURE, FORM_NO, MEDIA_BASEURL} from "@/lib/constants";
 import {Button} from "@/components/ui/button.tsx";
 import InputMask from "react-input-mask";
+import LoadingPage from "@/components/common/loaders/loading-page.tsx";
 
 export const imageUploadSchema = z.object({
     IMAGE: z
@@ -37,7 +37,7 @@ const AddDrugLicenseForm = () => {
     const {mutate:handleUploadDoc,isPending:isUploadDocPending}=useHandleUploadDoc();
     const [searchParams]=useSearchParams();
     const ID=searchParams.get("ID");
-    const {data:licenseData,isPending:isLicenseDataPending}=useFetchDrugLicenseDetails(ID)
+    const {data:licenseData,isLoading:isLicenseDataPending}=useFetchDrugLicenseDetails(ID)
     const form = useForm<z.infer<typeof drugLicenseFormSchema>>({
         resolver: zodResolver(drugLicenseFormSchema),
         defaultValues:{
@@ -52,7 +52,6 @@ const AddDrugLicenseForm = () => {
         resolver: zodResolver(imageUploadSchema),
     })
     useEffect(() => {
-        console.log(licenseData?.data[0].PROPRIETORS)
         if(licenseData&&licenseData.data&&licenseData.data[0]){
             const license=licenseData?.data[0];
             form.setValue("data.FORM_NO",license.FORM_NO||"")
@@ -61,7 +60,7 @@ const AddDrugLicenseForm = () => {
             form.setValue("data.FROMS",license?.FROMS?.substring(0,10)||"")
             form.setValue("data.TOS",license?.TOS?.substring(0,10)||"")
             form.setValue("data.DIST_ADDRESS",license.DIST_ADDRESS||"")
-            form.setValue("data.PROPRIETORS",licenseData?.data[0].PROPRIETORS||[{PROPRIETOR_NAME:"",PROPRIETORS_FATHER_NAME:"",CNIC:""}])
+            form.setValue("data.PROPRIETORS",license?.PROPRIETORS??[{PROPRIETOR_NAME:"",PROPRIETORS_FATHER_NAME:"",CNIC:""}])
         }
     }, [licenseData]);
 
@@ -79,7 +78,6 @@ const AddDrugLicenseForm = () => {
         formData.append("DOC_TYPE","DRUG LICENSE")
         handleUploadDoc(formData);
     }
-    const navigate=useNavigate();
     const {control}=form;
     const { fields, append } = useFieldArray({
         control,
@@ -87,15 +85,22 @@ const AddDrugLicenseForm = () => {
     });
     const proprietors=form.watch("data.PROPRIETORS");
     useEffect(() => {
-        proprietors.forEach((el,index)=>{
-            if(el.CNIC.includes("-")){
-                form.setError(`data.PROPRIETORS.${index}.CNIC`,{
-                    type:"manual",
-                    message:"Invalid CNIC Format"
-                })
-            }
-        })
+        // proprietors?.forEach((el,index)=>{
+        //     if(el?.CNIC?.includes("-")){
+        //         form.setError(`data.PROPRIETORS.${index}.CNIC`,{
+        //             type:"manual",
+        //             message:"Invalid CNIC Format"
+        //         })
+        //     }
+        // })
     }, [proprietors]);
+    if(isLicenseDataPending){
+        return(
+            <DashboardLayout>
+                <LoadingPage/>
+            </DashboardLayout>
+        )
+    }
     return (
         <DashboardLayout>
             <div className="w-full mx-auto">
@@ -308,12 +313,15 @@ const AddDrugLicenseForm = () => {
                             className="rounded-sm border border-stroke bg-white shadow-default dark:border-strokedark dark:bg-boxdark">
                             <div className="border-b border-stroke px-7 py-4 dark:border-strokedark">
                                 <h3 className="font-medium text-black dark:text-white">
-                                   Upload Drug License
+                                    {licenseData?.data[0]?.IMAGE?"Drug License":"Upload Drug License"}
                                 </h3>
                             </div>
-                            <div className="p-7">
+                            {licenseData?.data[0]?.IMAGE&&<div>
+                                <img src={`${MEDIA_BASEURL}/${licenseData?.data[0]?.IMAGE}`} alt={"license"}/>
+                            </div>}
+                            {!licenseData?.data[0]?.IMAGE&&<div className="p-7">
                                 <form onSubmit={bulkUploadForm.handleSubmit(onUploadSubmit)}>
-                                    <BaseDropzone control={bulkUploadForm.control} name={"IMAGE"} multiple={true}
+                                    <BaseDropzone  control={bulkUploadForm.control} name={"IMAGE"} multiple={true}
                                                   maxFiles={1}/>
 
                                     {ID&&<div className="flex justify-end gap-4.5">
@@ -332,7 +340,7 @@ const AddDrugLicenseForm = () => {
                                         </button>
                                     </div>}
                                 </form>
-                            </div>
+                            </div>}
                         </div>
                     </div>
                 </div>
