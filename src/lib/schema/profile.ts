@@ -224,6 +224,8 @@ export type licenseType={
     PROPRIETORS_FATHER_NAME: string | null;
     CNIC: string | null;
     DIST_ADDRESS: string | null;
+    PROPRIETORS:any;
+    IMAGE:string;
     STATUS:string|null;
 }
 

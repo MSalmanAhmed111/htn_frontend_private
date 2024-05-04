@@ -7,7 +7,7 @@ export const ROUTE_PATHS = {
     COMPANY:"/setup/company",
     PRODUCT:"/setup/products",
     CATEGORY:"/setup/category",
-    DOWNLOAD_DOCUMENTS:"/orders/download-documents",
+    DOWNLOAD_DOCUMENTS:"/downloads/download-documents",
     COMPANY_SELECT:"/company-select",
     PROPOSED_ORDERS:"/orders/proposed-orders",
     PROPOSED_ORDERS_DETAIL:"/orders/proposed-orders-detail",

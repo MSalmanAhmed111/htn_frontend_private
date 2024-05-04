@@ -5,9 +5,12 @@ import {toast} from "sonner";
 import {errorType} from "@/lib/types";
 import {viewError} from "@/lib/helpers";
 import TokenService from "@/services/token.service.ts";
-import {fetchAllReplenishmentsApiResponse} from "@/lib/schema/replenishments.ts";
+import {fetchAllDistReplenishmentsApiResponse, fetchAllReplenishmentsApiResponse} from "@/lib/schema/replenishments.ts";
+import {useUserStore} from "@/store/user.store.ts";
+import {USER_ROLES} from "@/lib/enums";
 const ReplenishmentService = () => {
     const queryClient=useQueryClient();
+    const {userRole}=useUserStore();
     const useFetchReplenishments = (year:string,month:string) => {
         function fetchProfile(): Promise<fetchAllReplenishmentsApiResponse> {
             return axios.get(`/api/replinishment?comp_code=${TokenService.getCompany()?.COMP_CODE}&year=${year}&month=${month}`).then((res) => res.data);
@@ -19,13 +22,13 @@ const ReplenishmentService = () => {
         });
     };
 
-    const useFetchDistributorReplenishments = (year:string,month:string) => {
-        function fetchProfile(): Promise<fetchAllReplenishmentsApiResponse> {
-            return axios.get(`/api/replinishment/dist-details/?comp_code=${TokenService.getCompany()?.COMP_CODE}&year=${year}&month=${month}`).then((res) => res.data);
+    const useFetchDistributorReplenishments = (year:string,month:string,selectedDistributor:string|undefined) => {
+        function fetchProfile(): Promise<fetchAllDistReplenishmentsApiResponse> {
+            return axios.get(`/api/replinishment/dist-details/?comp_code=${TokenService.getCompany()?.COMP_CODE}&year=${year}&month=${month}${userRole===USER_ROLES.ADMIN?`&dist_code=${selectedDistributor}`:""}`).then((res) => res.data);
         }
         return useQuery({
             queryFn: fetchProfile,
-            queryKey: [`replenishments-dist`,year,month],
+            queryKey: [`replenishments-dist`,year,month,selectedDistributor],
             retry: 0,
         });
     };
