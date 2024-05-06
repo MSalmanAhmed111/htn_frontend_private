@@ -16,7 +16,10 @@ import {Textarea} from "@/components/ui/textarea.tsx";
 
 export const docUploadSchema = z.object({
     IMAGE: z
-        .any()
+        .any(),
+        title:z.string(),
+        description:z.string(),
+        doc_type:z.string()
 
 });
 import { FilePond } from 'react-filepond'
@@ -28,10 +31,17 @@ const GeneralDocUpload = () => {
         const formData=new FormData();
         data.IMAGE.map((el:File,index:number)=>{
             formData.append(`data[${index}][image]`,el)
+            formData.append(`data[${index}][title]`,data.title)
+            formData.append(`data[${index}][description]`,data.description)
+            formData.append(`data[${index}][doc_type]`,data.doc_type)
+
         })
+        formData.append("title",data.title);
+        formData.append("description",data.description)
+        formData.append("doc_type",data.doc_type)
         handleUploadDoc(formData);
     }
-    const form=useForm()
+    const form=useForm<z.infer<typeof docUploadSchema>>()
     return (
         <DashboardLayout>
             <div className="w-full mx-auto">
@@ -58,6 +68,21 @@ const GeneralDocUpload = () => {
                                                             <Input
                                                                 className={'w-full rounded border border-stroke bg-gray px-4.5 py-3 text-black   dark:bg-meta-4 dark:text-white'}
                                                                 placeholder="Title" {...field} />
+                                                        </FormControl>
+                                                        <FormMessage/>
+                                                    </FormItem>
+                                                )}
+                                            />
+                                            <FormField
+                                                control={form.control}
+                                                name="doc_type"
+                                                render={({field}) => (
+                                                    <FormItem className={'mb-5.5'}>
+                                                        <FormLabel>Document Type</FormLabel>
+                                                        <FormControl>
+                                                            <Input
+                                                                className={'w-full rounded border border-stroke bg-gray px-4.5 py-3 text-black   dark:bg-meta-4 dark:text-white'}
+                                                                placeholder="Document Type" {...field} />
                                                         </FormControl>
                                                         <FormMessage/>
                                                     </FormItem>

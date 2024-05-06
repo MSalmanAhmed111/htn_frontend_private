@@ -337,7 +337,7 @@ const GeneralInfoForm = ({profile}:{profile:profileDataApiResponse|undefined}) =
                                                     name={`strn`}
                                                     render={({field}) => (
                                                         <FormItem className={'mb-5.5'}>
-                                                            <FormLabel>NTN</FormLabel>
+                                                            <FormLabel>STRN</FormLabel>
                                                             <FormControl>
                                                                 <Input type={"number"}
                                                                        disabled={userRole === USER_ROLES.ADMIN}

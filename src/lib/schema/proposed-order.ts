@@ -1,5 +1,5 @@
 import {z} from "zod";
-import {specialProductsType} from "@/lib/schema/special-order.ts";
+import {specialOrderMasterType, specialProductsType} from "@/lib/schema/special-order.ts";
 export type proposedOrderType = {
     COMP_CODE: string;
     DIST: string;
@@ -110,11 +110,13 @@ export type orderProductsType= {
 export type fetchOrderProductsApiResponse= {
     statusCode: number;
     statusDescription: string;
+    master:proposedOrderType;
     data: orderProductsType[];
 }
 export type fetchSpecialOrderProductsApiResponse= {
     statusCode: number;
     statusDescription: string;
+    master:specialOrderMasterType;
     data: specialProductsType[];
 }
 export type orderProductsPayloadType={

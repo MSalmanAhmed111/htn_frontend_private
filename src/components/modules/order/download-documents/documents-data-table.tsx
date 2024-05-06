@@ -49,8 +49,8 @@ export function DocumentsDataTable<TData, TValue>({
     const [visibleCols,setVisibleCols]=useState(
         {
             INVOICE_DATE:docType==="INVOICE",
-            FROM:docType!=="INVOICE",
-            TO:docType!=="INVOICE",
+            FROM:docType==="DISPATCH"||docType==="LEDGER",
+            TO:docType==="DISPATCH"||docType==="LEDGER",
             STATUS:docType!=="DISPATCH",
             INVOICE_NO:docType==="INVOICE",
             DOC_NUMBER:docType==="INVOICE"
@@ -59,8 +59,8 @@ export function DocumentsDataTable<TData, TValue>({
     useEffect(() => {
         setVisibleCols({
             INVOICE_DATE:docType==="INVOICE",
-            FROM:docType!=="INVOICE",
-            TO:docType!=="INVOICE",
+            FROM:docType==="DISPATCH"||docType==="LEDGER",
+            TO:docType==="DISPATCH"||docType==="LEDGER",
             STATUS:docType!=="DISPATCH",
             INVOICE_NO:docType==="INVOICE",
             DOC_NUMBER:docType==="INVOICE"
@@ -100,6 +100,11 @@ export function DocumentsDataTable<TData, TValue>({
                     <SelectItem value="INVOICE">INVOICE</SelectItem>
                     <SelectItem value="LEDGER">LEDGER</SelectItem>
                     <SelectItem value="DISPATCH">DISPATCH REPORT</SelectItem>
+                    <SelectItem value="PENDING REPORT">PENDING REPORT</SelectItem>
+                    <SelectItem value="CREDIT NUMBER">CREDIT NUMBER</SelectItem>
+                    <SelectItem value="SALES CERTIFICATE">SALES CERTIFICATE</SelectItem>
+                    <SelectItem value="ANNOUNCEMENT">ANNOUNCEMENTS</SelectItem>
+                    <SelectItem value="TAX EXEMPTION">TAX EXEMPTION CERTIFICATE</SelectItem>
                 </SelectContent>
             </Select>
         </div>

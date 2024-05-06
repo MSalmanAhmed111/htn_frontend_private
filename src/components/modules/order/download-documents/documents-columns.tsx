@@ -27,6 +27,9 @@ import {USER_ROLES} from "@/lib/enums";
 import {Badge} from "@/components/ui/badge.tsx";
 import {extractDateFromDoc, removeDuplicateFileExtensions, truncateString} from "@/lib/helpers";
 import Moment from "react-moment";
+import { MEDIA_BASEURL } from "@/lib/constants";
+import { useState } from "react";
+import { DialogClose } from "@radix-ui/react-dialog";
 
 export const DOCUMENT_COLS: ColumnDef<documentType>[] = [
     {
@@ -41,10 +44,14 @@ export const DOCUMENT_COLS: ColumnDef<documentType>[] = [
                 <>
                     {docType==="INVOICE"&&<Badge className={"bg-[#0369a1] hover:bg-[#0369a1]/80"}  variant={"success"}><a href={row.original.FILE_URL} download>{docType}</a></Badge>}
                     {docType==="LEDGER"&& <Badge className={"bg-[#9d174d] hover:bg-[#9d174d]/80"} variant={"success"}><a
-                        href={row.original.FILE_URL.replace("#","%23")}  target="_blank">{docType}</a></Badge>}
+                        href={row.original.FILE_URL}  target="_blank">{docType}</a></Badge>}
                     {docType === "DISPATCH" &&
                         <Badge className={"bg-[#3730a3] hover:bg-[#3730a3]/80"} variant={"success"}><a
                             href={row.original.FILE_URL.replace("#","%23")} target="_blank">{docType}</a></Badge>}
+
+                        {docType !== "DISPATCH" &&docType !== "INVOICE" &&docType !== "LEDGER" &&
+                        <Badge className={"bg-[#3730a3] hover:bg-[#3730a3]/80"} variant={"success"}><a
+                            href={`${MEDIA_BASEURL}/${row.original.FILE_NAME}`} target="_blank">{docType}</a></Badge>}
                 </>
 
             )
@@ -177,7 +184,10 @@ export const DOCUMENT_COLS: ColumnDef<documentType>[] = [
                         </DialogHeader>
                         <DialogFooter className={"flex"}>
                             <Button onClick={()=>handleSaveDoc({id:row.original.ID})} className={"text-white"} type="button">{isSaveDocPending?<DefaultLoader/>:"Confirm"}</Button>
+                            <DialogClose>
                             <Button className={"text-white"} type="button">Close</Button>
+                            </DialogClose>
+                        
                         </DialogFooter>
                     </DialogContent>
                 </Dialog>

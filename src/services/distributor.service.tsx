@@ -35,7 +35,7 @@ const DistributorService = () => {
     };
     const useHandleUpdateDistributor = () => {
         function handleLogin(data:distributorType[]): Promise<fetchAllProposedOrdersApiResponse> {
-            return axios.put("/api/distributor", data).then((res) => res.data);
+            return axios.put("/api/distributor", {data:data}).then((res) => res.data);
         }
         const onSuccess = async () => {
         };

@@ -80,19 +80,24 @@ const SpecialOrderDetailsPage=()=>{
         }
     }, [orderData]);
     const totals = useMemo(() => calculateTotalValues(orderState), [orderState]);
+    const master=useMemo(()=>{
+        if(!isOrderDataLoading&&orderData){
+            return orderData.master;
+        }
 
+    },[orderData,isOrderDataLoading])
     useEffect(() => {
         if(paymentDetails){
             setPaymentState(paymentDetails.data)
         }
     }, [paymentDetails]);
 
-    const date2 = moment(data.CONFIRM_DATE);
-    const paymentDate=moment(data.PAYMENT_CONFIRM_DATE);
+    const date2 = moment(master?.CONFIRM_DATE);
+    const paymentDate=moment(master?.PAYMENT_CONFIRM_DATE);
     const paymentDiff = date2.diff(paymentDate, 'days');
 
     const SPECIAL_ORDER_PAYMENT_COLS=useSpecialOrderPaymentCols(paymentState,setPaymentState);
-
+  
     if(isOrderDataLoading){
         return <LoadingPage/>
     }
@@ -135,13 +140,13 @@ const SpecialOrderDetailsPage=()=>{
                                         <div className={"mt-2"}>
                                             <Label>Order #</Label>
                                             <Input disabled={true}
-                                                   defaultValue={data?.DOCNO}
+                                                   defaultValue={master?.DOCNO}
                                                    className={'w-full rounded border border-stroke bg-gray px-4.5 py-3 text-black   dark:bg-meta-4 dark:text-white'}></Input>
                                         </div>
                                         <div className={"mt-2"}>
                                             <Label>Order Date</Label>
                                             <Input disabled={true}
-                                                   defaultValue={data.TRN_DATE?.split("T")[0]}
+                                                   defaultValue={master?.TRN_DATE?.split("T")[0]}
                                                    className={'w-full rounded border border-stroke bg-gray px-4.5 py-3 text-black   dark:bg-meta-4 dark:text-white'}></Input>
                                         </div>
                                         <div className={"mt-2"}>
@@ -152,25 +157,25 @@ const SpecialOrderDetailsPage=()=>{
                                         </div>
                                     </div>
                                     <Tabs
-                                        defaultValue={data.CONFIRM && data.CONFIRM === "YES" ? "payments" : "products"}
+                                        defaultValue={master?.CONFIRM && master?.CONFIRM === "YES" ? "payments" : "products"}
                                         className="w-full mt-6">
                                         <TabsList>
                                             <TabsTrigger value="products">Products</TabsTrigger>
-                                            <TabsTrigger disabled={!data.CONFIRM || data.CONFIRM === "NO"}
+                                            <TabsTrigger disabled={!master?.CONFIRM || master?.CONFIRM === "NO"}
                                                          value="payments">Payments</TabsTrigger>
                                         </TabsList>
                                         <TabsContent value="products">
-                                            <Button className={"bg-primary text-white"} onClick={() => exportToExcel(orderState,`${data.DOCNO}`)}>Export as Excel</Button>
+                                            <Button className={"bg-primary text-white"} onClick={() => exportToExcel(orderState,`${master?.DOCNO}`)}>Export as Excel</Button>
                                             {!isOrderDataLoading &&
                                                 <SpecialOrderDetailsDataTable columns={SPECIAL_ORDER_DETAIL_COLS}
                                                                               data={orderState || []}
                                                                               setData={setOrderState}/>}
-                                            {userRole === USER_ROLES.DISTRIBUTOR && data.CONFIRM==="NO"&&
+                                            {userRole === USER_ROLES.DISTRIBUTOR && master?.CONFIRM==="NO"&&
                                                 <div className={"flex items-center gap-x-4"}>
                                                     <Button onClick={() => {
                                                         saveOrder({
                                                             status: 5,
-                                                            master: data,
+                                                            master: master,
                                                             document: orderState,
                                                             comp_code: TokenService.getCompany()?.COMP_CODE,
                                                             seq_id: "113",
@@ -199,7 +204,7 @@ const SpecialOrderDetailsPage=()=>{
                                                                 <Button className={"text-white"} type={"button"}
                                                                         onClick={() => {
                                                                             saveOrder({
-                                                                                master: data,
+                                                                                master: master,
                                                                                 status: 1,
                                                                                 comp_code: TokenService.getCompany()?.COMP_CODE || "",
                                                                                 seq_id: "113"
@@ -222,10 +227,10 @@ const SpecialOrderDetailsPage=()=>{
                                 </div>
 
                                 <div className={"flex justify-center items-center"}>
-                                    {userRole === USER_ROLES.ADMIN &&
+                                    {userRole === USER_ROLES.ADMIN &&master?.CONFIRM==="NO"&&
                                         <Button disabled={isHandleCancelOrderPending} onClick={() => {
                                             handleCancelOrder({
-                                                doc_no: data.DOCNO || "",
+                                                doc_no: master?.DOCNO || "",
                                                 doc_type: ORDER_TYPE.SPECIAL
                                             })
                                         }} className={"text-white m-4"}>

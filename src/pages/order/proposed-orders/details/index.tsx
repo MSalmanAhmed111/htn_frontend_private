@@ -111,16 +111,22 @@ const ProposedOrderDetailsPage=()=>{
     const {useHandleCancelOrder}=OrderService();
     const {mutate:handleCancelOrder,isPending:isHandleCancelOrderPending}=useHandleCancelOrder()
     const PROPOSED_ORDER_PAYMENT_COLS=useProposedOrderPaymentColumns(paymentState,setPaymentState);
+    const master=useMemo(()=>{
+        if(!isOrderDataLoading&&orderData){
+            return orderData.master;
+        }
+
+    },[orderData,isOrderDataLoading])
 
     if(isOrderDataLoading){
         return <LoadingPage/>
     }
-    const date2 = moment(data.CONFIRM_DATE);
-    const date1 = moment(data.TRN_DATE.replace("0023","2023"))
+    const date2 = moment(master?.CONFIRM_DATE);
+    const date1 = moment(master?.TRN_DATE.replace("0023","2023"))
 
     const diffInDays = date2.diff(date1, 'days');
 
-    const paymentDate=moment(data.PAYMENT_CONFIRM_DATE);
+    const paymentDate=moment(master?.PAYMENT_CONFIRM_DATE);
     const paymentDiff = date2.diff(paymentDate, 'days');
 
 
@@ -168,36 +174,36 @@ const ProposedOrderDetailsPage=()=>{
                                         <div className={"mt-2"}>
                                             <Label>Month</Label>
                                             <Input disabled={true}
-                                                   defaultValue={data.MON}
+                                                   defaultValue={master?.MON}
                                                    className={'w-full rounded border border-stroke bg-gray px-4.5 py-3 text-black   dark:bg-meta-4 dark:text-white'}></Input>
                                         </div>
                                         <div className={"mt-2"}>
                                             <Label>Order #</Label>
                                             <Input disabled={true}
-                                                   defaultValue={data?.DOCNO?.toString()||"None"}
+                                                   defaultValue={master?.DOCNO?.toString()||"None"}
                                                    className={'w-full rounded border border-stroke bg-gray px-4.5 py-3 text-black   dark:bg-meta-4 dark:text-white'}></Input>
                                         </div>
                                         <div className={"mt-2"}>
                                             <Label>Order Date</Label>
                                             <Input disabled={true}
-                                                   defaultValue={data.TRN_DATE?.split("T")[0]}
+                                                   defaultValue={master?.TRN_DATE?.split("T")[0]}
                                                    className={'w-full rounded border border-stroke bg-gray px-4.5 py-3 text-black   dark:bg-meta-4 dark:text-white'}></Input>
                                         </div>
                                         <div className={"mt-2"}>
                                             <Label>Confirm Date</Label>
                                             <Input disabled={true}
-                                                   defaultValue={data.CONFIRM_DATE?.split("T")[0] ?? ""}
+                                                   defaultValue={master?.CONFIRM_DATE?.split("T")[0] ?? ""}
                                                    className={'w-full rounded border border-stroke bg-gray px-4.5 py-3 text-black   dark:bg-meta-4 dark:text-white'}></Input>
                                         </div>
 
                                     </div>
                                     <Tabs
 
-                                        defaultValue={data.IS_DOWNLOAD && data.IS_DOWNLOAD === "Y" ? "payments" : "products"}
+                                        defaultValue={master?.IS_DOWNLOAD && master?.IS_DOWNLOAD === "Y" ? "payments" : "products"}
                                         className="w-full mt-6">
                                         <TabsList>
                                             <TabsTrigger value="products">Products</TabsTrigger>
-                                            <TabsTrigger disabled={!data.IS_DOWNLOAD || data.IS_DOWNLOAD === "N"}
+                                            <TabsTrigger disabled={!master?.IS_DOWNLOAD || master?.IS_DOWNLOAD === "N"}
                                                          value="payments">Payments</TabsTrigger>
                                         </TabsList>
                                         <TabsContent  ref={targetRef} value="products">
@@ -208,9 +214,9 @@ const ProposedOrderDetailsPage=()=>{
                                                                                setData={setOrderState}/>}
                                         </TabsContent>
                                         <TabsContent value="payments">
-                                            {!isOrderDataLoading && paymentState &&
+                                            {!isOrderDataLoading && paymentState &&master&&
                                                 <ProposedOrderPaymentsDataTable netAmount={totals.totalValue}
-                                                                                master={data}
+                                                                                master={master}
                                                                                 columns={PROPOSED_ORDER_PAYMENT_COLS}
                                                                                 data={paymentState || []}
                                                                                 setData={setPaymentState}/>}
@@ -256,14 +262,14 @@ const ProposedOrderDetailsPage=()=>{
                                         </div>
                                     </div>
 
-                                    {userRole === USER_ROLES.DISTRIBUTOR && data.IS_DOWNLOAD === "N" &&
+                                    {userRole === USER_ROLES.DISTRIBUTOR && master?.IS_DOWNLOAD === "N" &&
                                         <div className={"flex items-center gap-x-4"}>
                                             <Button onClick={() => {
                                                 saveOrder({
                                                     ...payload,
                                                     document: orderState,
                                                     userType: TokenService.getUser()?.data.userType || "",
-                                                    status: 1,
+                                                    status: -1,
                                                     user_id: TokenService.getUser()?.data.userID || ""
                                                 })
                                             }} type={"button"} className={"text-white"}>{isSaveOrderPending ?
@@ -299,10 +305,10 @@ const ProposedOrderDetailsPage=()=>{
                                 </div>
                             </div>
                             <div className={"flex justify-center items-center"}>
-                                {userRole === USER_ROLES.ADMIN &&
+                                {userRole === USER_ROLES.ADMIN &&master?.IS_DOWNLOAD === "N"&&
                                     <Button disabled={isHandleCancelOrderPending} onClick={() => {
                                         handleCancelOrder({
-                                            doc_no: data.DOCNO || "",
+                                            doc_no: master.DOCNO || "",
                                             doc_type: ORDER_TYPE.PORDER
                                         })
                                     }} className={"text-white m-4"}>
