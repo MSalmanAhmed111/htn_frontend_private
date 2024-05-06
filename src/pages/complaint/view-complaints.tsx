@@ -45,6 +45,8 @@ const ViewComplaintsPage=()=>{
                     </SelectTrigger>
                     <SelectContent>
                         <SelectItem value="PENDING">PENDING</SelectItem>
+                        <SelectItem value="IN PROCESS">IN PROCESS</SelectItem>
+                        <SelectItem value="REJECTED">REJECTED</SelectItem>
                         <SelectItem value="RESOLVED">RESOLVED</SelectItem>
                     </SelectContent>
                 </Select>

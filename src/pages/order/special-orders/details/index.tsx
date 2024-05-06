@@ -133,6 +133,12 @@ const SpecialOrderDetailsPage=()=>{
                                                    className={'w-full rounded border border-stroke bg-gray px-4.5 py-3 text-black   dark:bg-meta-4 dark:text-white'}></Input>
                                         </div>
                                         <div className={"mt-2"}>
+                                            <Label>Order #</Label>
+                                            <Input disabled={true}
+                                                   defaultValue={data?.DOCNO}
+                                                   className={'w-full rounded border border-stroke bg-gray px-4.5 py-3 text-black   dark:bg-meta-4 dark:text-white'}></Input>
+                                        </div>
+                                        <div className={"mt-2"}>
                                             <Label>Order Date</Label>
                                             <Input disabled={true}
                                                    defaultValue={data.TRN_DATE?.split("T")[0]}

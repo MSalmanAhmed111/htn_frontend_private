@@ -3,10 +3,11 @@ import {z} from "zod";
 export const complaintFormSchema=z.object({
     comment:z.string({required_error:"Comment Is Required"}),
     subject:z.string(),
-    category_id:z.string(),
+    category_id:z.string().min(1,"Category Is Required"),
     image:z.any(),
     subcategory_name:z.string().optional(),
     comp_code:z.string(),
+    category_type:z.string().min(1,"Category Type Is Required")
 })
 
 export type fetchAlLComplaintsApiResponse = {

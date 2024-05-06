@@ -30,7 +30,8 @@ const AddComplaint = () => {
         }
     })
     const {useFetchAllCategories}=CategoryService()
-    const {data:categoryData}=useFetchAllCategories()
+    const categoryType=form.watch("category_type")
+    const {data:categoryData}=useFetchAllCategories(categoryType)
     const {useHandleCreateComplaint}=ComplaintsService();
     const {mutate:handleCreateComplaint,isPending:isHandleCreateComplaintPending}=useHandleCreateComplaint();
 
@@ -79,6 +80,30 @@ const AddComplaint = () => {
                                             />
                                             <FormField
                                                 control={form.control}
+                                                name="category_type"
+                                                render={({ field }) => (
+                                                    <FormItem className={"mb-5.5"}>
+                                                        <FormLabel>Category Type</FormLabel>
+                                                        <Select onValueChange={field.onChange}>
+                                                            <FormControl>
+                                                                <SelectTrigger className={"w-full rounded border border-stroke bg-gray px-4.5 py-3 text-black   dark:bg-meta-4 dark:text-white"}>
+                                                                    <SelectValue placeholder="Select Category Type" />
+                                                                </SelectTrigger>
+                                                            </FormControl>
+                                                            <SelectContent>
+                                                                {["WAREHOUSE","DISTRIBUTION"].map((el,index)=>{
+                                                                    return(
+                                                                        <SelectItem key={index} value={el}>{el}</SelectItem>
+                                                                    )
+                                                                })}
+                                                            </SelectContent>
+                                                        </Select>
+                                                        <FormMessage />
+                                                    </FormItem>
+                                                )}
+                                            />
+                                            {categoryType&&<FormField
+                                                control={form.control}
                                                 name="category_id"
                                                 render={({ field }) => (
                                                     <FormItem className={"mb-5.5"}>
@@ -100,7 +125,7 @@ const AddComplaint = () => {
                                                         <FormMessage />
                                                     </FormItem>
                                                 )}
-                                            />
+                                            />}
                                             {selectedCategoryData&&selectedCategoryData?.SUBCATEGORIES?.length>0&&<FormField
                                                 control={form.control}
                                                 name="subcategory_name"

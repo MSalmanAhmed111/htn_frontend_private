@@ -11,15 +11,18 @@ import {errorType} from "@/lib/types";
 import {viewError} from "@/lib/helpers";
 const CategoryService = () => {
     const queryClient=useQueryClient();
-    const useFetchAllCategories = () => {
+    const useFetchAllCategories = (categoryType:string) => {
         function fetchAllProducts(): Promise<fetchAllCategoriesApiResponse> {
             let url = `/api/category/all`;
+            if(categoryType){
+                url+=`?category_type=${categoryType}`
+            }
             return axios.get(url).then((res) => res.data);
         }
 
         return useQuery({
             queryFn: fetchAllProducts,
-            queryKey: [`categories`],
+            queryKey: [`categories`,categoryType],
             retry: 0,
         });
     };

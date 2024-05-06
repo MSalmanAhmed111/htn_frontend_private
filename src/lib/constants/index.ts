@@ -1,5 +1,5 @@
 
-export const BASE_URL="https://4b88-202-47-45-101.ngrok-free.app"
+export const BASE_URL="http://localhost:5002"
 export const MONTHS = [
     { name: 'January', number: "01" },
     { name: 'February', number: "02" },

@@ -43,9 +43,7 @@ const AddDrugLicenseForm = () => {
         defaultValues:{
             comp_code: tokenService.getCompany()?.COMP_CODE,
             userID:tokenService.getUser()?.data.userID,
-            data:{
-                PROPRIETORS:[{PROPRIETOR_NAME:"",PROPRIETORS_FATHER_NAME:"",CNIC:""}]
-            }
+        
         }
     })
     const bulkUploadForm = useForm<z.infer<typeof imageUploadSchema>>({

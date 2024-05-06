@@ -172,9 +172,9 @@ const ProposedOrderDetailsPage=()=>{
                                                    className={'w-full rounded border border-stroke bg-gray px-4.5 py-3 text-black   dark:bg-meta-4 dark:text-white'}></Input>
                                         </div>
                                         <div className={"mt-2"}>
-                                            <Label>Order</Label>
+                                            <Label>Order #</Label>
                                             <Input disabled={true}
-                                                   defaultValue={data.SEQ_ID}
+                                                   defaultValue={data?.DOCNO?.toString()||"None"}
                                                    className={'w-full rounded border border-stroke bg-gray px-4.5 py-3 text-black   dark:bg-meta-4 dark:text-white'}></Input>
                                         </div>
                                         <div className={"mt-2"}>
