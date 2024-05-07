@@ -44,10 +44,10 @@ export const DOCUMENT_COLS: ColumnDef<documentType>[] = [
                 <>
                     {docType==="INVOICE"&&<Badge className={"bg-[#0369a1] hover:bg-[#0369a1]/80"}  variant={"success"}><a href={row.original.FILE_URL} download>{docType}</a></Badge>}
                     {docType==="LEDGER"&& <Badge className={"bg-[#9d174d] hover:bg-[#9d174d]/80"} variant={"success"}><a
-                        href={row.original.FILE_URL}  target="_blank">{docType}</a></Badge>}
+                        href={`${MEDIA_BASEURL}/${row.original.FILE_NAME.replace("#","%23")}`} target="_blank">{docType}</a></Badge>}
                     {docType === "DISPATCH" &&
                         <Badge className={"bg-[#3730a3] hover:bg-[#3730a3]/80"} variant={"success"}><a
-                            href={row.original.FILE_URL.replace("#","%23")} target="_blank">{docType}</a></Badge>}
+                        href={`${MEDIA_BASEURL}/${row.original.FILE_NAME.replace("#","%23")}`} target="_blank">{docType}</a></Badge>}
 
                         {docType !== "DISPATCH" &&docType !== "INVOICE" &&docType !== "LEDGER" &&
                         <Badge className={"bg-[#3730a3] hover:bg-[#3730a3]/80"} variant={"success"}><a
