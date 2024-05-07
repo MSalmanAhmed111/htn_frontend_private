@@ -28,7 +28,6 @@ import {Badge} from "@/components/ui/badge.tsx";
 import {extractDateFromDoc, removeDuplicateFileExtensions, truncateString} from "@/lib/helpers";
 import Moment from "react-moment";
 import { MEDIA_BASEURL } from "@/lib/constants";
-import { useState } from "react";
 import { DialogClose } from "@radix-ui/react-dialog";
 
 export const DOCUMENT_COLS: ColumnDef<documentType>[] = [
